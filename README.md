@@ -2,10 +2,10 @@
 
 **Connect. Share. Discover. Grow.**
 
-Project maintained by Xontopglobal.
+Project owner / developer contact: **Israel Sunny**
+Organization: Organization: **Xontopglobal**
+Contact: xontopglobal@gmail.com · +2348115459455
 
-For project inquiries, please contact the organization through its
-official public contact channels.
 ## Product direction
 Android first, responsive web alongside it, iOS later. Mavora is planned as a global social network with profiles, feed, groups, messaging, business listings, a product/service discovery marketplace, Free and Premium accounts, and administrator-reviewed advertising.
 

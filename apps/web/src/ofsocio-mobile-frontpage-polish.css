@@ -1,0 +1,177 @@
+/* OFSOCIO mobile/front-page finishing pass — padding, hierarchy, and touch targets. */
+.ofsocio-app .live-profile-content .live-activity-card,
+.ofsocio-app .live-profile-edit,
+.ofsocio-app .profile-private-account,
+.ofsocio-app .live-story-upload {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+.ofsocio-app .live-profile-content .live-activity-card {
+  padding: clamp(18px, 3vw, 26px) !important;
+}
+.ofsocio-app .live-profile-content .live-activity-card p,
+.ofsocio-app .live-profile-content .live-activity-card h2,
+.ofsocio-app .live-profile-content .live-activity-card h3 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.ofsocio-app .live-profile-summary .live-profile-bio {
+  max-width: 68ch !important;
+  padding: 0 !important;
+  margin: 10px 0 0 !important;
+}
+/* The Home/front page has its own clear visual identity without changing its content. */
+.ofsocio-app.view-home .view-heading {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: clamp(20px, 3.5vw, 32px) !important;
+  border: 1px solid #dfe5ff !important;
+  border-radius: 22px !important;
+  background: radial-gradient(ellipse at 92% 8%, rgba(13,158,152,.13), transparent 36%), linear-gradient(125deg,#fff 0%,#f3f5ff 62%,#eefaf8 100%) !important;
+  box-shadow: 0 12px 30px rgba(48,65,150,.07) !important;
+}
+.ofsocio-app.view-home .view-heading h1 {
+  font-size: clamp(30px, 4vw, 44px) !important;
+  line-height: 1.08 !important;
+  margin: 7px 0 9px !important;
+}
+.ofsocio-app.view-home .view-heading p {
+  max-width: 52ch !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+}
+.ofsocio-app .mobile-brand {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 0 4px !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation !important;
+}
+.ofsocio-app .mobile-brand .ofsocio-wordmark {
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.065em !important;
+  line-height: 1 !important;
+}
+.ofsocio-app .mobile-brand:active {
+  transform: scale(.96) !important;
+  background: #eef0ff !important;
+}
+.ofsocio-app .mobile-brand:focus-visible {
+  outline: 3px solid #cbd4ff !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 680px) {
+  .ofsocio-app .workspace,
+  .ofsocio-app .main-column,
+  .ofsocio-app .live-profile,
+  .ofsocio-app .live-profile-content,
+  .ofsocio-app .live-profile-summary {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .ofsocio-app .live-profile-summary { padding: 18px 18px 20px !important; }
+  .ofsocio-app .live-profile-content { padding: 14px 12px 18px !important; }
+  .ofsocio-app .live-profile-content .live-activity-card { padding: 18px !important; }
+  .ofsocio-app .live-profile-actions { justify-content: flex-start !important; gap: 8px !important; }
+  .ofsocio-app .live-profile-actions .button,
+  .ofsocio-app .live-profile-actions label.button { min-height: 42px !important; padding: 10px 12px !important; font-size: 12px !important; }
+  .ofsocio-app.view-home .view-heading { margin: 12px 0 18px !important; padding: 22px 18px !important; border-radius: 18px !important; }
+  .ofsocio-app.view-home .view-heading h1 { font-size: 32px !important; }
+  .ofsocio-app.view-home .view-heading p { font-size: 14px !important; }
+  .ofsocio-app .composer,
+  .ofsocio-app .post,
+  .ofsocio-app .mobile-suggestions { padding: 15px !important; }
+  .ofsocio-app .post-copy { padding: 0 !important; overflow-wrap: anywhere !important; }
+}
+@media (max-width: 380px) {
+  .ofsocio-app .topbar { gap: 6px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  .ofsocio-app .mobile-brand .ofsocio-wordmark { font-size: 17px !important; }
+  .ofsocio-app .global-search { padding: 0 8px !important; }
+  .ofsocio-app .global-search input { font-size: 12px !important; }
+  .ofsocio-app .live-profile-summary { padding-left: 14px !important; padding-right: 14px !important; }
+  .ofsocio-app .live-profile-content { padding-left: 9px !important; padding-right: 9px !important; }
+}
+
+/* Signature footer card — matches the supplied OFSOCIO footer reference. */
+.ofsocio-app .member-brand-footer {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 30px 0 18px !important;
+  padding: clamp(24px, 5vw, 38px) clamp(16px, 4vw, 30px) !important;
+  border: 1px solid #e3e6f2 !important;
+  border-top: 1px solid #e3e6f2 !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f7f8ff 58%, #f1fbfa 100%) !important;
+  box-shadow: 0 12px 32px rgba(40, 52, 112, .07) !important;
+  color: #59657d !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+}
+.ofsocio-app .member-brand-footer > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.ofsocio-app .member-brand-footer .ofsocio-footer-logo {
+  display: block !important;
+  margin: 0 !important;
+  font-size: clamp(32px, 7vw, 42px) !important;
+  line-height: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.065em !important;
+}
+.ofsocio-app .member-brand-footer .ofsocio-tagline {
+  display: block !important;
+  margin: 0 !important;
+  color: #69758d !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase !important;
+}
+.ofsocio-app .member-brand-footer address {
+  max-width: 46ch !important;
+  margin: 2px auto 0 !important;
+  color: #68758b !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  line-height: 1.75 !important;
+  overflow-wrap: anywhere !important;
+}
+.ofsocio-app .member-brand-footer small {
+  display: block !important;
+  margin-top: 2px !important;
+  color: #3e4c68 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+@media (max-width: 680px) {
+  .ofsocio-app .member-brand-footer {
+    gap: 10px !important;
+    margin: 22px 0 14px !important;
+    padding: 26px 18px !important;
+    border-radius: 20px !important;
+  }
+  .ofsocio-app .member-brand-footer address { font-size: 11px !important; }
+  .ofsocio-app .member-brand-footer small { font-size: 11px !important; }
+}

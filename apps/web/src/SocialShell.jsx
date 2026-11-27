@@ -9,11 +9,16 @@ import LiveCirclesView from './LiveCirclesView';
 import { LiveMessagesView, LiveGroupsView, LiveBusinessView } from './LiveSocialFeatures';
 import './social.css';
 import './ofsocio-professional-theme.css';
+import './mobile-responsive-final.css';
+import './ofsocio-ui-ux-polish-v8.css';
+import './ofsocio-signature-brand-v10.css';
+import './ofsocio-mobile-frontpage-polish.css';
+import BusinessDashboard from './BusinessDashboard';
 
 const navigation = [
   { section: 'YOUR SPACE', items: [['discover', '⌕', 'Discover'], ['friends', '◉', 'Circles'], ['reels', '▶', 'Reels'], ['messages', '✉', 'Messages']] },
-  { section: 'COMMUNITIES', items: [['groups', '◫', 'Groups'], ['events', '▣', 'Events'], ['live', '●', 'Live'], ['business', '◇', 'Business'] ] },
-  { section: 'ACCOUNT', items: [['profile', '◍', 'Your profile'], ['membership', '✦', 'Membership'], ['kyc', '▧', 'Verification']] },
+  { section: 'COMMUNITIES', items: [['groups', '◫', 'Groups'], ['events', '▣', 'Events'], ['live', '●', 'Live'], ['dashboard', '▥', 'Business Dashboard'], ['business', '◇', 'Business'] ] },
+  { section: 'ACCOUNT', items: [['profile', '◍', 'Your profile'], ['membership', '✦', 'Upgrade'], ['kyc', '▧', 'Verification']] },
   { section: 'CARE', items: [['support', '?', 'Customer Service'], ['faq', '≡', 'Help & FAQ'], ['security', '⌑', 'Security Centre'], ['privacy', '◈', 'Privacy Centre']] }
 ];
 
@@ -164,14 +169,15 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
       ], eligibility: 'Available to every member. No paid membership or identity verification required for core social features.'
     },
     {
-      code: 'premium', name: 'Ofsocio Premium', stage: 'STAGE 02 · CREATOR', color: 'premium',
-      price: null, summary: 'Creator-focused tools for members who want to grow and understand their audience.',
+      code: 'premium', name: 'Ofsocio Pro', stage: 'STAGE 02 · CREATOR PRO', color: 'premium',
+      price: null, summary: 'A creator growth plan for members who want to publish exclusive work, build an audience and grow their professional presence.',
       benefits: [
-        ['Creator identity', 'Enhanced creator profile presentation', 'Premium profile styling and creator tools'],
-        ['Audience insights', 'Expanded content performance insights when analytics are connected', 'Creator growth and audience engagement tools'],
-        ['Creation and discovery', 'Premium creator features as they become available', 'Eligible promotional tools subject to review'],
+        ['Creator identity', 'Enhanced creator profile presentation', 'Premium profile styling and creator tools', 'Ofsocio Pro creator badge and profile highlights'],
+        ['Audience insights', 'Expanded content performance insights when analytics are connected', 'Creator growth and audience engagement tools', 'Audience engagement and content performance summaries'],
+        ['Exclusive creator content', 'Publish members-only articles, tutorials and behind-the-scenes posts', 'Share downloadable resources and exclusive content collections', 'Offer premium-only lessons, templates and member offers'],
+        ['Creator growth', 'Eligible post and product promotion tools subject to review', 'Campaign insights when reporting is connected'],
         ['Trust requirements', 'Individual identity verification for features that require it']
-      ], eligibility: 'Some benefits require verified identity, enabled analytics or an approved promotion workflow. Unavailable tools must be labelled and not presented as active.'
+      ], eligibility: 'Exclusive content publishing requires an active Ofsocio Pro entitlement. Promotion requires an approved campaign, verified payment and staff review. Analytics and ad delivery are shown only when connected.'
     },
     {
       code: 'business_pro', name: 'Ofsocio Business / Pro', stage: 'STAGE 03 · BUSINESS', color: 'pro',
@@ -189,20 +195,21 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
   const price = catalog?.prices?.find(item => item.plan_code === activePlan.code && item.country_code === countryCode && item.billing_period === billingPeriod && (!profile?.preferred_currency || item.currency === profile.preferred_currency));
   const priceLabel = activePlan.code === 'free' ? 'Always free' : price ? `${price.currency} ${Number(price.amount).toLocaleString()} / ${billingPeriod}` : 'Price not configured for your region';
   return <>
-    <div className="view-heading"><div><div className="eyebrow">MEMBERSHIP FOR EVERY STAGE</div><h1>Membership</h1><p>Choose the package that matches how you use Ofsocio. Each plan has its own benefits and eligibility requirements.</p></div></div>
+    <div className="view-heading"><div><div className="eyebrow">YOUR OFSOCIO UPGRADE</div><h1>Upgrade</h1><p>Choose the tools and benefits that match your creator or business goals.</p></div></div>
     <div className="segmented billing-period" aria-label="Billing period">{['monthly', 'annual'].map(period => <button className={billingPeriod === period ? 'active' : ''} onClick={() => setBillingPeriod(period)} key={period} type="button">{period === 'monthly' ? 'Monthly' : 'Annual'}</button>)}</div>
     <div className="membership-grid">{plans.map(plan => {
       const configured = catalog?.plans?.find(item => item.code === plan.code);
+      const displayName = plan.code === 'premium' ? plan.name : (configured?.display_name || plan.name);
       const planPrice = catalog?.prices?.find(item => item.plan_code === plan.code && item.country_code === countryCode && item.billing_period === billingPeriod && (!profile?.preferred_currency || item.currency === profile.preferred_currency));
       const planPriceLabel = plan.code === 'free' ? 'Always free' : planPrice ? `${planPrice.currency} ${Number(planPrice.amount).toLocaleString()} / ${billingPeriod}` : 'Regional price not configured';
       return <article className={`plan-card panel ${selected === plan.code ? 'selected' : ''}`} key={plan.code}>
         <div className={`plan-symbol ${plan.color}`}>{plan.color === 'free' ? '○' : plan.color === 'premium' ? '✦' : '◇'}</div>
-        <span className="eyebrow">{plan.stage}</span><h2>{configured?.display_name || plan.name}</h2><p className="plan-price">{planPriceLabel}</p><p className="plan-summary">{plan.summary}</p>
-        <ul>{plan.benefits.flatMap(group => group.slice(1)).slice(0,5).map(feature => <li key={feature}><span>✓</span>{feature}</li>)}</ul>
-        <button className={`button ${plan.code === 'free' ? 'outline' : 'primary'} full-button`} type="button" onClick={() => { setSelected(plan.code); if (plan.code !== 'free' && planPrice) onCheckout?.(plan.code, billingPeriod); }}>{selected === plan.code ? 'Selected package' : plan.code === 'free' ? 'Choose Free' : planPrice ? 'Choose package' : 'View package benefits'}</button>
+        <span className="eyebrow">{plan.stage}</span><h2>{displayName}</h2><p className="plan-price">{planPriceLabel}</p><p className="plan-summary">{plan.summary}</p>
+        <ul>{plan.benefits.flatMap(group => group.slice(1)).slice(0, plan.code === 'premium' ? 7 : 5).map(feature => <li key={feature}><span>✓</span>{feature}</li>)}</ul>
+        <button className={`button ${plan.code === 'free' ? 'outline' : 'primary'} full-button`} type="button" onClick={() => { setSelected(plan.code); if (plan.code !== 'free' && planPrice) onCheckout?.(plan.code, billingPeriod); }}>{selected === plan.code ? 'Selected package' : plan.code === 'free' ? 'Choose Free' : planPrice ? 'Upgrade' : 'Explore plan'}</button>
       </article>;
     })}</div>
-    <section className="membership-details panel" aria-live="polite"><div className="membership-details-head"><div><span className="eyebrow">PACKAGE DETAILS</span><h2>{activePlan.name}</h2><p>{activePlan.summary}</p></div><span className="plan-price">{priceLabel}</span></div>
+    <section className="membership-details panel" aria-live="polite"><div className="membership-details-head"><div><span className="eyebrow">PACKAGE DETAILS</span><h2>{activePlan.code === 'premium' ? 'Ofsocio Pro' : activePlan.name}</h2><p>{activePlan.summary}</p></div><span className="plan-price">{priceLabel}</span></div>
       <div className="membership-benefit-groups">{activePlan.benefits.map(group => <article className="membership-benefit-group" key={group[0]}><h3>{group[0]}</h3><ul>{group.slice(1).map(item => <li key={item}><span>✓</span>{item}</li>)}</ul></article>)}</div>
       <div className="membership-eligibility"><strong>Eligibility and availability</strong><p>{activePlan.eligibility}</p></div>
     </section>
@@ -339,7 +346,7 @@ function Sidebar({ view, setView, onSignOut, preview, exitLabel, currentUser, re
 
 function RightRail({ view, currentUser, remoteProfile }) {
   const name = remoteProfile?.username || remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Ofsocio member';
-  return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-block"><div className="rail-heading"><div><span className="eyebrow">DISCOVER</span><h3>Find good people</h3></div></div><p className="support-note">Search by username or display name to find members and follow or request to follow them.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Search members ↗</button></div><div className="rail-promo"><span className="promo-star">✦</span><span className="eyebrow">A LITTLE MORE ROOM TO GROW</span><h3>Make more of what you share.</h3><p>Explore creator tools with Ofsocio Premium.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore Premium ↗</button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo">ofsocio</strong><span>Social · Business · Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About · Community · Privacy · Terms<br/>© 2026 Ofsocio</small></footer></aside>;
+  return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-block"><div className="rail-heading"><div><span className="eyebrow">DISCOVER</span><h3>Find good people</h3></div></div><p className="support-note">Search by username or display name to find members and follow or request to follow them.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Search members ↗</button></div><div className="rail-promo"><span className="promo-star">✦</span><span className="eyebrow">A LITTLE MORE ROOM TO GROW</span><h3>Make more of what you share.</h3><p>Explore Ofsocio Pro creator tools.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore Ofsocio Pro ↗</button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo">ofsocio</strong><span>Social · Business · Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About · Community · Privacy · Terms<br/>© 2026 Ofsocio</small></footer></aside>;
 }
 
 export default function SocialShell({ preview = false, onExit, accessToken, exitLabel, supabase, currentUser }) {
@@ -551,7 +558,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
   }, []);
 
   const toggleFollowing = (name) => setFollowing((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
-  const titles = { home: 'Your Space', discover: 'Discover', friends: 'Circles', reels: 'Reels', messages: 'Messages', groups: 'Groups', events: 'Events', live: 'Live', business: 'Business', profile: 'Your profile', membership: 'Membership', premium: 'Ofsocio Premium', kyc: 'Verification', support: 'Customer Service', faq: 'Help & FAQ', security: 'Security Centre', privacy: 'Privacy Centre' };
+  const titles = { home: 'Your Space', discover: 'Discover', friends: 'Circles', reels: 'Reels', messages: 'Messages', groups: 'Groups', events: 'Events', live: 'Live', business: 'Business', dashboard: 'Business Dashboard', profile: 'Your profile', membership: 'Upgrade', premium: 'Ofsocio Pro', kyc: 'Verification', support: 'Customer Service', faq: 'Help & FAQ', security: 'Security Centre', privacy: 'Privacy Centre' };
 
   return <div className={`ofsocio-app view-${view}`}>
     <Sidebar view={view} setView={navigate} onSignOut={onExit} preview={preview} exitLabel={exitLabel} currentUser={currentUser} remoteProfile={remoteProfile}/>
@@ -571,6 +578,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
         {view === 'groups' && <GroupsView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
         {view === 'reels' && <LiveReelsView userId={currentUser?.id} startCreate={startReelCreation}/>}
         {view === 'business' && <BusinessView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
+        {view === 'dashboard' && <BusinessDashboard user={currentUser} supabase={supabase} onNavigate={navigate}/>}
         {view === 'membership' && <MembershipView catalog={membershipCatalog} profile={remoteProfile} initialPlan={membershipFocus} onCheckout={accessToken && !preview ? startCheckout : undefined}/>}
         {view === 'kyc' && <KycView applications={kycApplications} onSubmitApplication={accessToken && !preview ? submitKyc : undefined}/>}
         

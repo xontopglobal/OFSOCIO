@@ -1,0 +1,115 @@
+/* Ofsocio member experience — cohesive v8 visual refinement */
+.ofsocio-app{
+  --ofs-primary:#2858c5;--ofs-primary-dark:#1f469f;--ofs-teal:#128b91;--ofs-ink:#18243a;--ofs-muted:#64748b;--ofs-line:#e1e7f0;--ofs-canvas:#f5f7fb;
+  background:var(--ofs-canvas)!important;color:var(--ofs-ink)!important;font-family:Inter,"Segoe UI",system-ui,sans-serif!important;
+}
+.ofsocio-app .app-body,.ofsocio-app .main-column{background:var(--ofs-canvas)!important}
+.ofsocio-app .workspace{gap:26px!important}
+.ofsocio-app .panel,.ofsocio-app .post,.ofsocio-app .composer,.ofsocio-app .live-activity-card,.ofsocio-app .discover-search,.ofsocio-app .discover-topics,.ofsocio-app .discover-member-card,.ofsocio-app .discover-destination,.ofsocio-app .support-main,.ofsocio-app .support-sidebar{border:1px solid var(--ofs-line)!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 22px rgba(20,37,68,.045)!important}
+.ofsocio-app .view-heading{margin:8px 0 24px!important}
+.ofsocio-app .view-heading h1{font-size:clamp(27px,3vw,35px)!important;letter-spacing:-.04em!important;font-weight:760!important;color:var(--ofs-ink)!important}
+.ofsocio-app .view-heading p{color:#59677c!important;line-height:1.65!important}
+.ofsocio-app .button.primary,.ofsocio-app button.button.primary,.ofsocio-app .top-create{background:var(--ofs-primary)!important;border:1px solid var(--ofs-primary)!important;color:#fff!important;font-weight:700!important;box-shadow:0 4px 12px rgba(40,88,197,.15)!important}
+.ofsocio-app .button.primary:hover:not(:disabled),.ofsocio-app .top-create:hover{background:var(--ofs-primary-dark)!important;border-color:var(--ofs-primary-dark)!important}
+.ofsocio-app .button.primary:disabled{background:#dce4f2!important;border-color:#dce4f2!important;color:#64748b!important;box-shadow:none!important}
+.ofsocio-app .button.outline{background:#fff!important;border:1px solid #cbd5e1!important;color:#334155!important}
+.ofsocio-app input,.ofsocio-app textarea,.ofsocio-app select{background:#fff!important;color:#18243a!important;border:1px solid #cbd5e1!important;border-radius:11px!important}
+.ofsocio-app input::placeholder,.ofsocio-app textarea::placeholder{color:#8a96a8!important;opacity:1!important}
+.ofsocio-app input:focus-visible,.ofsocio-app textarea:focus-visible,.ofsocio-app select:focus-visible,.ofsocio-app button:focus-visible{outline:3px solid #dbeafe!important;outline-offset:2px!important}
+.ofsocio-app .live-profile{overflow:hidden;border:1px solid var(--ofs-line)!important;border-radius:20px!important;background:#fff!important;box-shadow:0 6px 24px rgba(20,37,68,.05)!important;padding:0!important}
+.ofsocio-app .live-profile-cover{height:clamp(145px,22vw,220px)!important;border:0!important;border-radius:0!important;background:linear-gradient(125deg,#17315d 0%,#315fc4 55%,#168c91 100%)!important}
+.ofsocio-app .live-profile-cover:after{background:radial-gradient(circle at 78% 20%,rgba(255,255,255,.22),transparent 33%),linear-gradient(120deg,transparent 40%,rgba(8,31,71,.15))!important}
+.ofsocio-app .live-profile-cover-upload{top:14px!important;right:14px!important;background:rgba(19,35,66,.82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.48)!important;backdrop-filter:blur(8px)!important;min-height:38px!important;border-radius:10px!important;font-size:12px!important}
+.ofsocio-app .live-profile-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:18px!important;margin:-42px 22px 0!important;padding:0!important;flex-wrap:wrap!important}
+.ofsocio-app .live-profile-avatar{flex:0 0 100px!important;width:100px!important;height:100px!important;border:5px solid #fff!important;background:#eaf0fb!important;color:#2858c5!important;box-shadow:0 4px 16px rgba(20,37,68,.12)!important;font-size:28px!important}
+.ofsocio-app .live-profile-actions{display:flex!important;flex:1 1 300px!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;padding:0 0 6px!important}
+.ofsocio-app .live-profile-actions .button{min-height:40px!important;padding:9px 13px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap!important}
+.ofsocio-app .live-profile-summary{padding:18px 24px 22px!important;background:#fff!important}
+.ofsocio-app .live-profile-summary h1{font-size:clamp(23px,2.4vw,30px)!important;letter-spacing:-.035em!important;font-weight:760!important;color:#18243a!important;margin:0 0 5px!important}
+.ofsocio-app .live-profile-summary p{font-size:14px!important;line-height:1.65!important;color:#64748b!important;margin:5px 0!important;overflow-wrap:anywhere!important}
+.ofsocio-app .live-profile-summary p:nth-of-type(2){color:#435168!important;max-width:720px!important}
+.ofsocio-app .live-profile-stats{display:flex!important;flex-wrap:wrap!important;gap:12px 26px!important;margin-top:18px!important;padding-top:16px!important;border-top:1px solid #edf0f5!important;color:#64748b!important;font-size:13px!important}
+.ofsocio-app .live-profile-stats span{color:#64748b!important}
+.ofsocio-app .live-profile-stats strong{color:#18243a!important;font-size:17px!important;font-weight:760!important;margin-right:4px!important}
+.ofsocio-app .live-profile-tabs{display:flex!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:thin!important;border-bottom:1px solid #e4e9f1!important;margin:0!important;padding:0 16px!important;background:#fff!important}
+.ofsocio-app .live-profile-tabs button{flex:0 0 auto!important;min-height:54px!important;padding:15px 19px!important;margin:0!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#536176!important;font-size:14px!important;font-weight:680!important;letter-spacing:.01em!important;text-transform:none!important;opacity:1!important}
+.ofsocio-app .live-profile-tabs button:hover{color:#2858c5!important;background:#f7f9fe!important}
+.ofsocio-app .live-profile-tabs button.active{color:#2858c5!important;border-bottom-color:#2858c5!important;background:#f8faff!important;font-weight:780!important}
+.ofsocio-app .live-profile-content{display:grid!important;gap:14px!important;padding:18px 20px 22px!important;background:#f8fafd!important}
+.ofsocio-app .live-profile-content .live-activity-card{margin:0!important;padding:20px!important;border-radius:15px!important;background:#fff!important;color:#18243a!important}
+.ofsocio-app .live-profile-content .live-activity-card h2,.ofsocio-app .live-profile-content .live-activity-card h3{color:#18243a!important;font-size:17px!important}
+.ofsocio-app .live-profile-content .live-activity-card p{color:#526174!important;font-size:14px!important;line-height:1.7!important}
+.ofsocio-app .live-profile-content .live-post-media{border-radius:13px!important;background:#eef2f7!important}
+.ofsocio-app .live-profile-content .empty-state{padding:30px 20px!important;border:1px dashed #cbd5e1!important;border-radius:14px!important;background:#fff!important;color:#64748b!important}
+.ofsocio-app .live-story-upload{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(180px,1.15fr) auto!important;align-items:center!important;gap:14px!important;margin:16px 20px!important;padding:18px!important;border:1px solid #e1e7f0!important;border-radius:15px!important;background:#fff!important;box-shadow:0 4px 16px rgba(20,37,68,.035)!important}
+.ofsocio-app .live-story-upload>div{min-width:0!important;display:grid!important;gap:6px!important}
+.ofsocio-app .live-story-upload strong{font-size:14px!important;font-weight:750!important;color:#18243a!important}
+.ofsocio-app .live-story-upload small{font-size:12px!important;line-height:1.55!important;color:#64748b!important}
+.ofsocio-app .live-story-upload input:not([type=file]){width:100%!important;min-width:0!important;min-height:44px!important;padding:11px 13px!important;background:#fff!important;color:#18243a!important;border:1px solid #cbd5e1!important;border-radius:10px!important;font-size:13px!important}
+.ofsocio-app .live-story-upload .button,.ofsocio-app .live-story-upload label.button,.ofsocio-app .live-story-upload label{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:11px 16px!important;border-radius:10px!important;background:#2858c5!important;border:1px solid #2858c5!important;color:#fff!important;font-size:13px!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer!important}
+.ofsocio-app .live-story-upload .button:hover{background:#1f469f!important}
+.ofsocio-app .live-profile-edit{background:#fff!important;border:1px solid #e1e7f0!important;border-radius:16px!important;padding:22px!important;box-shadow:0 5px 20px rgba(20,37,68,.04)!important}
+.ofsocio-app .live-profile-edit label{color:#334155!important;font-size:13px!important;font-weight:650!important}
+.ofsocio-app .live-profile-edit input,.ofsocio-app .live-profile-edit textarea{color:#18243a!important;background:#fff!important;border:1px solid #cbd5e1!important;border-radius:10px!important;min-height:44px!important}
+.ofsocio-app .profile-private-account{margin:16px 20px!important;padding:20px!important;background:#fff!important}
+.ofsocio-app .profile-private-account h2{color:#18243a!important;font-size:19px!important}
+.ofsocio-app .profile-private-account p,.ofsocio-app .profile-private-account small{color:#64748b!important;line-height:1.65!important}
+.ofsocio-app .profile-private-grid{gap:12px!important}
+.ofsocio-app .profile-private-grid>div{padding:13px!important;border:1px solid #e7ecf3!important;border-radius:11px!important;background:#f8fafd!important;min-width:0!important}
+.ofsocio-app .profile-private-grid small{display:block!important;color:#64748b!important;font-size:11px!important;margin-bottom:6px!important}
+.ofsocio-app .profile-private-grid strong{color:#263449!important;font-size:13px!important;overflow-wrap:anywhere!important}
+.ofsocio-app .profile-email-change{gap:12px!important}
+.ofsocio-app .profile-email-change label{color:#334155!important;font-size:13px!important;font-weight:650!important}
+.ofsocio-app .profile-email-change .button{color:#334155!important;background:#fff!important}
+.ofsocio-app .create-post-page{padding:24px!important;gap:16px!important}
+.ofsocio-app .create-post-page textarea{min-height:180px!important;padding:16px!important;line-height:1.65!important;border-radius:13px!important;background:#fff!important;color:#18243a!important}
+.ofsocio-app .composer-file-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;padding:10px 15px!important;border-radius:10px!important;background:#2858c5!important;color:#fff!important;border:1px solid #2858c5!important;font-size:13px!important;font-weight:700!important;cursor:pointer!important}
+.ofsocio-app .create-post-file-name{color:#334155!important;background:#f1f5fb!important;border:1px solid #dbe3ee!important;border-radius:9px!important;padding:8px 11px!important;overflow-wrap:anywhere!important}
+.ofsocio-app .composer-actions{gap:12px!important;align-items:center!important}
+.ofsocio-app .create-post-limit{color:#64748b!important;font-size:12px!important;line-height:1.5!important}
+.ofsocio-app .discover-search,.ofsocio-app .discover-topics{padding:22px!important}
+.ofsocio-app .discover-search label{color:#334155!important;font-weight:700!important}
+.ofsocio-app .discover-search small{color:#64748b!important;line-height:1.6!important}
+.ofsocio-app .discover-topic-chips button{background:#f7f9fd!important;color:#334155!important;border:1px solid #dbe3ee!important;border-radius:999px!important}
+.ofsocio-app .discover-topic-chips button:hover{background:#edf3ff!important;border-color:#b8caed!important;color:#2858c5!important}
+.ofsocio-app .discover-destination{display:flex!important;align-items:center!important;gap:14px!important;padding:18px!important;text-align:left!important;color:#18243a!important}
+.ofsocio-app .discover-destination strong{color:#18243a!important;font-size:15px!important}
+.ofsocio-app .discover-destination small{color:#64748b!important;line-height:1.5!important}
+.ofsocio-app .discover-destination-icon{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;border-radius:13px!important;background:#edf3ff!important;color:#2858c5!important;font-size:20px!important;flex:0 0 44px!important}
+.ofsocio-app .discover-destination>b{color:#2858c5!important;margin-left:auto!important}
+.ofsocio-app .support-main,.ofsocio-app .support-sidebar{padding:22px!important}
+.ofsocio-app .support-main :is(h1,h2,h3),.ofsocio-app .support-sidebar :is(h1,h2,h3){color:#18243a!important}
+.ofsocio-app .support-main p,.ofsocio-app .support-sidebar p{color:#64748b!important;line-height:1.65!important}
+.ofsocio-app .mobile-nav{background:rgba(255,255,255,.98)!important;border-top:1px solid #e1e7f0!important;box-shadow:0 -7px 24px rgba(20,37,68,.07)!important;backdrop-filter:blur(14px)!important}
+.ofsocio-app .mobile-nav button{color:#68768b!important}
+.ofsocio-app .mobile-nav button.active{color:#2858c5!important;background:#edf3ff!important}
+.ofsocio-app .mobile-menu{background:#fff!important;border:1px solid #dbe3ee!important;box-shadow:0 18px 48px rgba(20,37,68,.2)!important}
+.ofsocio-app .mobile-menu button{color:#334155!important}
+@media(max-width:760px){
+ .ofsocio-app .workspace{padding:16px 12px 92px!important}
+ .ofsocio-app .live-profile{border-radius:16px!important}
+ .ofsocio-app .live-profile-cover{height:145px!important}
+ .ofsocio-app .live-profile-head{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin:-38px 14px 0!important;align-items:start!important}
+ .ofsocio-app .live-profile-avatar{width:84px!important;height:84px!important;flex-basis:84px!important}
+ .ofsocio-app .live-profile-actions{display:flex!important;flex:1 1 auto!important;width:100%!important;justify-content:flex-start!important;gap:7px!important;padding:0!important}
+ .ofsocio-app .live-profile-actions .button{min-height:38px!important;padding:8px 10px!important;font-size:11px!important}
+ .ofsocio-app .live-profile-summary{padding:16px 16px 18px!important}
+ .ofsocio-app .live-profile-summary h1{font-size:24px!important}
+ .ofsocio-app .live-profile-stats{gap:10px 18px!important;font-size:12px!important}
+ .ofsocio-app .live-profile-stats strong{font-size:15px!important}
+ .ofsocio-app .live-profile-tabs{padding:0 6px!important}
+ .ofsocio-app .live-profile-tabs button{flex:1 0 auto!important;min-height:50px!important;padding:13px 12px!important;font-size:13px!important}
+ .ofsocio-app .live-profile-content{padding:12px!important}
+ .ofsocio-app .live-story-upload{grid-template-columns:minmax(0,1fr)!important;margin:12px!important;padding:15px!important;gap:11px!important}
+ .ofsocio-app .live-story-upload .button,.ofsocio-app .live-story-upload label{width:100%!important}
+ .ofsocio-app .profile-private-account{margin:12px!important;padding:16px!important}
+ .ofsocio-app .create-post-page{padding:15px!important}
+ .ofsocio-app .composer-actions{align-items:stretch!important;flex-direction:column!important}
+ .ofsocio-app .composer-actions .button{width:100%!important}
+}
+@media(max-width:390px){
+ .ofsocio-app .live-profile-actions .button{padding:7px 8px!important;font-size:10px!important}
+ .ofsocio-app .live-profile-tabs button{padding-inline:9px!important;font-size:12px!important}
+ .ofsocio-app .live-profile-stats{gap:9px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){.ofsocio-app *{scroll-behavior:auto!important;transition:none!important}}

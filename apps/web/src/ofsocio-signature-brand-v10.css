@@ -1,0 +1,113 @@
+/* Ofsocio Signature Brand System v10
+   Distinctive social + professional + commerce identity.
+   Layered over existing UI: visual-only, no auth/data/API changes.
+*/
+.ofsocio-app{
+  --ofs-brand:#3f50dc;
+  --ofs-brand-deep:#2836a8;
+  --ofs-brand-soft:#edf0ff;
+  --ofs-teal:#0d9e98;
+  --ofs-teal-soft:#e8f8f6;
+  --ofs-gold:#e4a52f;
+  --ofs-ink:#18233b;
+  --ofs-muted:#5d6b82;
+  --ofs-canvas:#f7f8fc;
+  --ofs-surface:#ffffff;
+  --ofs-line:#e3e7f0;
+  background:var(--ofs-canvas)!important;
+  color:var(--ofs-ink)!important;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif!important;
+}
+.ofsocio-app .app-body,
+.ofsocio-app .main-column,
+.ofsocio-app .workspace{background:var(--ofs-canvas)!important}
+.ofsocio-app .desktop-sidebar{
+  background:#fff!important;
+  border-right:1px solid #e5e8f1!important;
+  box-shadow:4px 0 24px rgba(34,48,95,.035)!important;
+}
+.ofsocio-app .wordmark{color:var(--ofs-ink)!important;letter-spacing:-.045em!important;font-weight:850!important}
+.ofsocio-app .ofsocio-wordmark{
+  background:linear-gradient(105deg,var(--ofs-brand) 0%,#5268ef 48%,var(--ofs-teal) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+  letter-spacing:-.055em!important;font-weight:900!important;
+}
+.ofsocio-app .ofsocio-tagline{letter-spacing:.045em!important;font-weight:650!important}
+.ofsocio-app .brand-tag-social{color:var(--ofs-brand)!important}
+.ofsocio-app .brand-tag-business{color:var(--ofs-teal)!important}
+.ofsocio-app .brand-tag-commerce{color:#a66c08!important}
+.ofsocio-app .tag-separator{color:#aab3c3!important}
+.ofsocio-app .account-chip{
+  background:#f9faff!important;border:1px solid #e8ebf5!important;border-radius:15px!important;
+}
+.ofsocio-app .side-link{border-radius:12px!important;color:#59667d!important}
+.ofsocio-app .side-link:hover{background:#f4f6ff!important;color:var(--ofs-ink)!important}
+.ofsocio-app .side-link.active{
+  background:linear-gradient(90deg,#edf0ff 0%,#f4f5ff 100%)!important;
+  color:var(--ofs-brand-deep)!important;
+  box-shadow:inset 3px 0 var(--ofs-brand)!important;
+}
+.ofsocio-app .side-link.active .side-icon{color:var(--ofs-brand)!important}
+.ofsocio-app .topbar{
+  background:rgba(255,255,255,.94)!important;
+  border-bottom:1px solid #e7eaf2!important;
+  box-shadow:0 5px 22px rgba(27,42,90,.025)!important;
+}
+.ofsocio-app .global-search{
+  background:#f7f8fc!important;border-color:#e1e6f0!important;border-radius:14px!important;
+}
+.ofsocio-app .global-search:focus-within{
+  border-color:#aeb9ff!important;box-shadow:0 0 0 3px rgba(63,80,220,.09)!important;
+}
+.ofsocio-app .top-create,
+.ofsocio-app .button.primary{
+  background:var(--ofs-brand)!important;border-color:var(--ofs-brand)!important;
+  color:#fff!important;border-radius:12px!important;font-weight:750!important;
+  box-shadow:0 5px 13px rgba(63,80,220,.16)!important;
+}
+.ofsocio-app .top-create:hover,
+.ofsocio-app .button.primary:hover:not(:disabled){background:var(--ofs-brand-deep)!important}
+.ofsocio-app .button.outline{
+  background:#fff!important;border-color:#d7def2!important;color:var(--ofs-brand-deep)!important;
+}
+.ofsocio-app .icon-button{border-radius:13px!important}
+.ofsocio-app .view-heading h1{color:var(--ofs-ink)!important;letter-spacing:-.045em!important}
+.ofsocio-app .view-heading p{color:var(--ofs-muted)!important}
+.ofsocio-app .eyebrow{color:var(--ofs-teal)!important;letter-spacing:.13em!important}
+.ofsocio-app .panel,
+.ofsocio-app .post,
+.ofsocio-app .composer,
+.ofsocio-app .stories-panel{
+  background:#fff!important;border:1px solid #e4e8f1!important;border-radius:18px!important;
+  box-shadow:0 5px 22px rgba(30,44,89,.035)!important;
+}
+.ofsocio-app .post:hover{box-shadow:0 8px 28px rgba(30,44,89,.06)!important}
+.ofsocio-app .composer textarea{background:transparent!important}
+.ofsocio-app .story-ring.add-ring,
+.ofsocio-app .story-add{
+  background:var(--ofs-brand-soft)!important;color:var(--ofs-brand)!important;
+  border-color:#cdd4ff!important;
+}
+.ofsocio-app .stories-status{background:var(--ofs-teal-soft)!important;color:#087a75!important;border-color:#c5ebe6!important}
+.ofsocio-app .live-mark i{background:var(--ofs-teal)!important}
+.ofsocio-app .profile-tabs button.active,
+.ofsocio-app .live-profile-tabs button.active,
+.ofsocio-app .segmented button.active{
+  color:var(--ofs-brand-deep)!important;background:var(--ofs-brand-soft)!important;
+}
+.ofsocio-app .profile-progress strong{color:var(--ofs-brand)!important}
+.ofsocio-app .mobile-nav{
+  background:rgba(255,255,255,.97)!important;border-top:1px solid #e4e8f1!important;
+  box-shadow:0 -7px 24px rgba(30,44,89,.045)!important;
+}
+.ofsocio-app .mobile-nav button.active{color:var(--ofs-brand)!important;background:#edf0ff!important}
+.ofsocio-app .mobile-more{color:var(--ofs-brand)!important;border-color:#dfe4f3!important}
+.ofsocio-app :focus-visible{outline:3px solid #8995ff!important;outline-offset:3px!important}
+@media(max-width:760px){
+  .ofsocio-app .topbar{background:#fff!important}
+  .ofsocio-app .workspace{padding-top:22px!important}
+  .ofsocio-app .panel,.ofsocio-app .post,.ofsocio-app .composer{border-radius:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ofsocio-app *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
