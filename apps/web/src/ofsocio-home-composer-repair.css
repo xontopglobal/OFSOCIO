@@ -1,0 +1,193 @@
+/* Home feed composer: distinct attachment/story controls and a readable primary action. */
+.ofsocio-app .composer {
+  min-width: 0;
+  align-items: flex-start;
+}
+.ofsocio-app .composer-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ofsocio-app .composer textarea {
+  width: 100%;
+  min-width: 0;
+  color: #172b4d !important;
+  background: #f8faff !important;
+  border: 1px solid #dbe4f1 !important;
+  border-radius: 14px !important;
+  padding: 14px 15px !important;
+  line-height: 1.55 !important;
+}
+.ofsocio-app .composer textarea::placeholder {
+  color: #6d7c92 !important;
+  opacity: 1 !important;
+}
+.ofsocio-app .composer-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0;
+}
+.ofsocio-app .composer-tools {
+  display: flex !important;
+  flex: 1 1 100%;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px 10px !important;
+  min-width: 0;
+}
+.ofsocio-app .composer-tools button,
+.ofsocio-app .composer-tools .composer-file-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  border: 1px solid #d9e2f0 !important;
+  border-radius: 10px !important;
+  background: #f7f9fd !important;
+  color: #29466f !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  cursor: pointer;
+}
+.ofsocio-app .composer-tools button:hover,
+.ofsocio-app .composer-tools .composer-file-button:hover {
+  background: #edf3ff !important;
+  border-color: #bdcdef !important;
+  color: #254fc0 !important;
+}
+.ofsocio-app .composer-audience-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 3px;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+.ofsocio-app .composer-selected-media {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #dbe4f1;
+  border-radius: 10px;
+  background: #f5f8fd;
+  color: #40536e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ofsocio-app .composer-selected-media button {
+  flex: 0 0 30px;
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #53657d;
+  border: 1px solid #dbe4f1;
+}
+.ofsocio-app .composer-actions .composer-share-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  min-width: 148px;
+  min-height: 44px !important;
+  padding: 11px 18px !important;
+  border: 1px solid #2d55cb !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #315bd7, #2549bd) !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 5px 13px rgba(45, 85, 203, .18) !important;
+}
+.ofsocio-app .composer-actions .composer-share-button span {
+  display: inline !important;
+  color: #fff !important;
+}
+.ofsocio-app .composer-actions .composer-share-button:disabled {
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+.ofsocio-app .feed-toolbar {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .ofsocio-app .composer {
+    display: flex !important;
+    gap: 10px !important;
+    padding: 13px !important;
+  }
+  .ofsocio-app .composer > .avatar {
+    flex: 0 0 34px;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .ofsocio-app .composer textarea {
+    min-height: 88px !important;
+    height: auto !important;
+    padding: 12px !important;
+    font-size: 15px !important;
+  }
+  .ofsocio-app .composer-actions {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .ofsocio-app .composer-tools {
+    flex: 1 1 auto;
+    gap: 8px !important;
+  }
+  .ofsocio-app .composer-tools button,
+  .ofsocio-app .composer-tools .composer-file-button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+  .ofsocio-app .composer-audience-label {
+    flex: 1 1 100%;
+    padding-inline: 2px;
+  }
+  .ofsocio-app .composer-actions .composer-share-button {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 46px !important;
+  }
+  .ofsocio-app .app-body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  .ofsocio-app .workspace {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+  }
+  .ofsocio-app .mobile-nav {
+    z-index: 80 !important;
+    min-height: 66px !important;
+    height: calc(66px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: max(7px, env(safe-area-inset-bottom)) !important;
+    background: rgba(255,255,255,.98) !important;
+    backdrop-filter: blur(16px);
+  }
+}
+@media (min-width: 681px) {
+  .ofsocio-app .composer-actions {
+    flex-direction: row !important;
+  }
+  .ofsocio-app .composer-tools {
+    flex: 1 1 auto;
+  }
+}
