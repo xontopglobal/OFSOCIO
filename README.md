@@ -2,8 +2,8 @@
 
 **Connect. Share. Discover. Grow.**
 
-Project owner / developer contact: **Israel Sunny**
-Organization: Organization: **Xontopglobal**
+Project owner / developer contact: **Israel Sunny**  
+Organization: **Xontopglobal**  
 Contact: xontopglobal@gmail.com · +2348115459455
 
 ## Product direction
