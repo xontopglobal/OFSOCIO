@@ -1,0 +1,78 @@
+
+/* OFSOCIO Android device-fit and home-card readability pass. */
+.ofsocio-app, .ofsocio-app * { box-sizing:border-box; }
+.ofsocio-app { width:100%; max-width:100%; overflow-x:clip; }
+.ofsocio-app .view-heading, .ofsocio-app .view-heading > div,
+.ofsocio-app .main-column, .ofsocio-app .workspace,
+.ofsocio-app .right-rail, .ofsocio-app .rail-promo { min-width:0; }
+.ofsocio-app .view-heading h1 { color:#172746 !important; opacity:1 !important; }
+.ofsocio-app .view-heading p { color:#52627e !important; opacity:1 !important; }
+.ofsocio-app.view-home .view-heading {
+ background:radial-gradient(ellipse at 92% 8%,rgba(13,158,152,.16),transparent 38%),linear-gradient(125deg,#fff 0%,#f2f5ff 62%,#eaf8f7 100%) !important;
+ border:1px solid #d9e2f5 !important;
+}
+.ofsocio-app.view-home .view-heading h1 {
+ max-width:19ch; font-size:clamp(28px,3.4vw,43px) !important;
+ line-height:1.12 !important; letter-spacing:-.035em !important; text-wrap:balance;
+}
+.ofsocio-app.view-home .view-heading p { max-width:52ch; font-size:clamp(14px,1.25vw,16px) !important; line-height:1.6 !important; color:#52627e !important; }
+.ofsocio-app .rail-promo h3 { color:#172746 !important; line-height:1.25 !important; }
+.ofsocio-app .rail-promo p { color:#52627e !important; line-height:1.55 !important; }
+.ofsocio-app button, .ofsocio-app a, .ofsocio-app input, .ofsocio-app select { touch-action:manipulation; }
+.ofsocio-app img, .ofsocio-app video { max-width:100%; height:auto; }
+.ofsocio-app input, .ofsocio-app textarea, .ofsocio-app select { min-width:0; max-width:100%; }
+@media (max-width:480px) {
+ .ofsocio-app { font-size:15px; }
+ .ofsocio-app .topbar { grid-template-columns:auto minmax(0,1fr) 40px !important; gap:6px !important; padding-inline:7px !important; min-height:56px !important; height:auto !important; }
+ .ofsocio-app .mobile-brand { min-width:0 !important; width:auto !important; padding-inline:2px !important; }
+ .ofsocio-app .mobile-brand .ofsocio-wordmark { font-size:clamp(15px,4.4vw,19px) !important; }
+ .ofsocio-app .global-search { min-width:0 !important; width:100% !important; height:40px !important; }
+ .ofsocio-app .global-search input { min-width:0 !important; font-size:16px !important; }
+ .ofsocio-app .top-create { width:40px !important; min-width:40px !important; height:40px !important; }
+ .ofsocio-app .workspace { width:100% !important; max-width:100% !important; margin:0 !important; padding:9px 7px calc(104px + env(safe-area-inset-bottom)) !important; }
+ .ofsocio-app .main-column { width:100% !important; max-width:100% !important; margin:0 !important; padding:clamp(9px,3vw,13px) !important; border-radius:15px !important; }
+ .ofsocio-app.view-home .view-heading { margin:2px 0 13px !important; padding:19px 15px !important; border-radius:16px !important; }
+ .ofsocio-app.view-home .view-heading h1 { font-size:clamp(25px,7.2vw,33px) !important; line-height:1.13 !important; max-width:17ch !important; text-wrap:balance !important; }
+ .ofsocio-app.view-home .view-heading p { font-size:14px !important; line-height:1.5 !important; }
+ .ofsocio-app .stories-strip { max-width:100% !important; }
+ .ofsocio-app .composer, .ofsocio-app .post, .ofsocio-app .rail-card, .ofsocio-app .rail-promo { min-width:0 !important; max-width:100% !important; }
+ .ofsocio-app .composer { padding:10px !important; gap:7px !important; }
+ .ofsocio-app .composer textarea { font-size:16px !important; min-height:76px !important; }
+ .ofsocio-app .composer-tools { flex-wrap:wrap !important; }
+ .ofsocio-app .composer-tools > * { min-width:0 !important; }
+ .ofsocio-app .mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr)) !important; padding-left:max(5px,env(safe-area-inset-left)) !important; padding-right:max(5px,env(safe-area-inset-right)) !important; }
+ .ofsocio-app .mobile-nav button { min-width:0 !important; min-height:54px !important; font-size:clamp(9px,2.7vw,11px) !important; }
+ .ofsocio-app .mobile-nav button span { font-size:20px !important; }
+ .ofsocio-app .live-profile, .ofsocio-app .live-profile-content, .ofsocio-app .live-profile-summary, .ofsocio-app .profile-private-account, .ofsocio-app .live-story-upload { min-width:0 !important; max-width:100% !important; }
+ .ofsocio-app .live-profile-actions { flex-wrap:wrap !important; }
+ .ofsocio-app .live-profile-actions > * { max-width:100% !important; }
+ .ofsocio-app .kyc-fields, .ofsocio-app .kyc-file-grid { grid-template-columns:minmax(0,1fr) !important; }
+ .ofsocio-app .kyc-file-field input[type=file] { width:100% !important; min-width:0 !important; font-size:13px !important; }
+ .ofsocio-app .member-brand-footer { margin-top:18px !important; padding:20px 12px !important; }
+}
+@media (max-width:360px) {
+ .ofsocio-app .topbar { gap:4px !important; padding-inline:5px !important; }
+ .ofsocio-app .mobile-brand .ofsocio-wordmark { font-size:15px !important; }
+ .ofsocio-app .global-search { padding-inline:6px !important; }
+ .ofsocio-app .global-search input { font-size:14px !important; }
+ .ofsocio-app .top-create { width:36px !important; min-width:36px !important; height:38px !important; }
+ .ofsocio-app .workspace { padding-inline:5px !important; }
+ .ofsocio-app .main-column { padding:8px !important; }
+ .ofsocio-app .view-home .view-heading { padding:17px 13px !important; }
+ .ofsocio-app .view-home .view-heading h1 { font-size:25px !important; }
+ .ofsocio-app .mobile-nav button { font-size:9px !important; }
+}
+@media (min-width:481px) and (max-width:760px) {
+ .ofsocio-app .workspace { padding:12px 12px calc(108px + env(safe-area-inset-bottom)) !important; }
+ .ofsocio-app .main-column { padding:15px !important; }
+ .ofsocio-app.view-home .view-heading { padding:24px 20px !important; }
+ .ofsocio-app.view-home .view-heading h1 { font-size:clamp(30px,5.4vw,38px) !important; }
+}
+@media (min-width:761px) and (max-width:1024px) {
+ .ofsocio-app .workspace { grid-template-columns:minmax(0,1fr) !important; max-width:900px !important; margin-inline:auto !important; }
+ .ofsocio-app .right-rail { display:none !important; }
+}
+@media (max-width:760px) {
+ .ofsocio-app [role=dialog], .ofsocio-app .modal, .ofsocio-app .popover, .ofsocio-app .mobile-menu { max-width:calc(100vw - 16px) !important; }
+ .ofsocio-app p, .ofsocio-app label, .ofsocio-app small, .ofsocio-app h1, .ofsocio-app h2, .ofsocio-app h3 { overflow-wrap:anywhere; }
+}

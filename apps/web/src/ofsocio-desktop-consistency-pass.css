@@ -1,0 +1,110 @@
+/* OFSOCIO desktop-only page consistency pass.
+   Deliberately scoped above tablet width so the approved mobile UX is unchanged. */
+@media (min-width: 1024px) {
+  .ofsocio-app .workspace {
+    width: 100%;
+    max-width: 1540px;
+    margin-inline: auto;
+    padding: 28px clamp(24px, 2.6vw, 42px) 64px;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .ofsocio-app .main-column {
+    min-width: 0;
+    width: 100%;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #fff !important;
+    box-shadow: 0 8px 28px rgba(24, 40, 75, .045);
+  }
+
+  .ofsocio-app .right-rail {
+    min-width: 0;
+    width: 100%;
+    padding-top: 4px;
+  }
+
+  .ofsocio-app .view-heading {
+    margin: 4px 0 22px !important;
+  }
+
+  .ofsocio-app .view-heading h1 {
+    font-size: clamp(29px, 2.25vw, 36px) !important;
+    line-height: 1.18 !important;
+  }
+
+  /* A single active state only; Reels is not permanently selected. */
+  .ofsocio-app .desktop-sidebar .side-link {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #53627a !important;
+  }
+  .ofsocio-app .desktop-sidebar .side-link:hover {
+    background: #f5f7fc !important;
+    color: #1d2b45 !important;
+  }
+  .ofsocio-app .desktop-sidebar .side-link.active {
+    background: #edf1ff !important;
+    border-color: #dce3ff !important;
+    color: #2c49b8 !important;
+    box-shadow: inset 3px 0 #315fc4 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Keep member pages visually related instead of switching to unrelated canvases. */
+  .ofsocio-app.view-discover .workspace,
+  .ofsocio-app.view-friends .workspace,
+  .ofsocio-app.view-kyc .workspace,
+  .ofsocio-app.view-profile .workspace {
+    background: #f5f7fb !important;
+  }
+  .ofsocio-app.view-discover .main-column,
+  .ofsocio-app.view-friends .main-column,
+  .ofsocio-app.view-kyc .main-column,
+  .ofsocio-app.view-profile .main-column {
+    background: #fff !important;
+    border-color: #e2e8f0 !important;
+  }
+  .ofsocio-app.view-friends .main-column {
+    padding: 24px !important;
+  }
+  .ofsocio-app.view-friends .segmented {
+    border-bottom: 1px solid #e6ebf3;
+    margin-bottom: 16px;
+  }
+  .ofsocio-app.view-friends .segmented button.active {
+    background: #edf1ff !important;
+    color: #294bb8 !important;
+    border-bottom: 2px solid #315fc4 !important;
+  }
+
+  /* KYC should read as a guided, trustworthy process on desktop. */
+  .ofsocio-app.view-kyc .main-column {
+    padding: 24px !important;
+  }
+  .ofsocio-app.view-kyc .kyc-status-panel,
+  .ofsocio-app.view-kyc .kyc-form,
+  .ofsocio-app.view-kyc .verification-card {
+    padding: 22px !important;
+    margin-bottom: 16px !important;
+  }
+  .ofsocio-app.view-kyc .kyc-fields,
+  .ofsocio-app.view-kyc .kyc-file-grid {
+    gap: 16px !important;
+  }
+  .ofsocio-app.view-kyc label {
+    line-height: 1.5;
+  }
+  .ofsocio-app.view-kyc input:not([type="checkbox"]):not([type="file"]),
+  .ofsocio-app.view-kyc select {
+    min-height: 44px !important;
+  }
+
+  .ofsocio-app .member-brand-footer {
+    margin-top: 24px;
+  }
+}

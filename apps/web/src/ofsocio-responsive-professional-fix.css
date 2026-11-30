@@ -1,0 +1,79 @@
+/* OFSOCIO responsive UX refinement — mobile-first behavior with desktop workspace layouts */
+.ofsocio-app .mobile-chat-back{display:none!important}
+.ofsocio-app .live-message-layout{grid-template-columns:minmax(280px,32%) minmax(0,1fr)!important;min-height:500px!important}
+.ofsocio-app .live-message-list{min-width:0!important}
+.ofsocio-app .live-chat{min-width:0!important}
+.ofsocio-app .live-message-list .live-feature-empty{min-width:0!important;overflow-wrap:anywhere!important}
+.ofsocio-app .live-message-list .live-feature-empty p{max-width:100%!important}
+.ofsocio-app .live-chat-history{min-height:260px!important;max-height:62vh!important}
+.ofsocio-app .live-chat-compose input{font-size:15px!important}
+.ofsocio-app .business-complete-form{width:100%!important;max-width:100%!important}
+.ofsocio-app .business-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+.ofsocio-app .business-detail-field{min-width:0!important}
+.ofsocio-app .business-detail-field:has(textarea){grid-column:1/-1!important}
+.ofsocio-app .business-detail-field input,.ofsocio-app .business-detail-field select,.ofsocio-app .business-detail-field textarea{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.ofsocio-app .business-complete-actions{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:12px!important}
+.ofsocio-app .business-complete-actions p{margin:0!important;line-height:1.6!important}
+.ofsocio-app .business-complete-actions .button{width:auto!important;min-width:150px!important}
+.ofsocio-app .kyc-form,.ofsocio-app .kyc-status-panel{min-width:0!important}
+.ofsocio-app .kyc-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+.ofsocio-app .kyc-fields label{min-width:0!important}
+.ofsocio-app .kyc-fields input,.ofsocio-app .kyc-fields select{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.ofsocio-app .kyc-fields label:has(textarea){grid-column:1/-1!important}
+.ofsocio-app .kyc-file-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.ofsocio-app .kyc-file-field{min-width:0!important;overflow-wrap:anywhere!important}
+.ofsocio-app .kyc-file-field input{max-width:100%!important}
+.ofsocio-app .kyc-safety-note{line-height:1.65!important}
+/* Avoid repeating the same legal/address footer in the desktop right rail and main content. */
+.ofsocio-app .right-rail .ofsocio-official-footer{display:none!important}
+.ofsocio-app .right-rail{min-width:0!important}
+@media(max-width:1000px){
+ .ofsocio-app .live-message-layout{grid-template-columns:minmax(240px,34%) minmax(0,1fr)!important}
+ .ofsocio-app .business-detail-grid{gap:12px!important}
+ .ofsocio-app .business-complete-actions{grid-template-columns:minmax(0,1fr)!important}
+ .ofsocio-app .business-complete-actions .button{width:100%!important}
+}
+@media(max-width:760px){
+ .ofsocio-app .live-message-layout{display:block!important;min-height:0!important;overflow:visible!important}
+ .ofsocio-app .live-message-layout.no-active .live-chat{display:none!important}
+ .ofsocio-app .live-message-layout.has-active .live-message-list{display:none!important}
+ .ofsocio-app .live-message-list{max-height:none!important;min-height:0!important;padding:16px!important;border:0!important;overflow:visible!important}
+ .ofsocio-app .live-message-list h2{font-size:17px!important}
+ .ofsocio-app .live-chat{min-height:calc(100dvh - 190px)!important;display:flex!important;border-radius:14px!important}
+ .ofsocio-app .live-chat>header{position:sticky!important;top:0!important;z-index:2;gap:10px!important;min-height:58px!important;padding:12px 14px!important;background:#fff!important}
+ .ofsocio-app .mobile-chat-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;flex:0 0 36px!important;padding:0!important;background:#edf1ff!important;color:#3046c6!important;border:1px solid #dbe2ff!important;border-radius:10px!important;font-size:24px!important;line-height:1!important}
+ .ofsocio-app .live-chat-history{flex:1 1 auto!important;min-height:0!important;max-height:none!important;padding:16px!important;overflow:auto!important}
+ .ofsocio-app .live-chat-compose{position:sticky!important;bottom:61px!important;z-index:2;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:12px!important;background:#fff!important}
+ .ofsocio-app .live-chat-compose input{min-height:48px!important;font-size:16px!important}
+ .ofsocio-app .live-chat-compose button{width:100%!important;min-height:46px!important}
+ .ofsocio-app .business-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .ofsocio-app .business-detail-field:has(textarea){grid-column:auto!important}
+ .ofsocio-app .business-complete-form{padding:16px!important}
+ .ofsocio-app .business-complete-heading h2{font-size:21px!important;line-height:1.25!important}
+ .ofsocio-app .business-detail-field input,.ofsocio-app .business-detail-field select,.ofsocio-app .business-detail-field textarea{min-height:48px!important;font-size:16px!important}
+ .ofsocio-app .business-detail-field textarea{min-height:110px!important}
+ .ofsocio-app .business-complete-actions{gap:10px!important}
+ .ofsocio-app .business-complete-actions p{font-size:13px!important;line-height:1.6!important}
+ .ofsocio-app .business-complete-actions .button{min-height:48px!important}
+ .ofsocio-app .kyc-fields{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .ofsocio-app .kyc-fields label:has(textarea){grid-column:auto!important}
+ .ofsocio-app .kyc-fields input,.ofsocio-app .kyc-fields select{min-height:48px!important;font-size:16px!important}
+ .ofsocio-app .kyc-file-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .ofsocio-app .kyc-file-field{padding:12px!important}
+ .ofsocio-app .kyc-file-field input{font-size:14px!important}
+ .ofsocio-app .kyc-form{padding:16px!important}
+ .ofsocio-app .kyc-section-heading{gap:10px!important}
+ .ofsocio-app .kyc-section-heading>div p{line-height:1.55!important}
+ .ofsocio-app .kyc-consent{align-items:flex-start!important}
+ .ofsocio-app .kyc-consent input{flex:0 0 auto!important;margin-top:4px!important}
+ .ofsocio-app .kyc-safety-note{font-size:13px!important;line-height:1.65!important}
+ .ofsocio-app .view-heading{gap:12px!important;align-items:flex-start!important}
+ .ofsocio-app .view-heading h1{font-size:clamp(24px,7vw,30px)!important;line-height:1.12!important}
+ .ofsocio-app .view-heading p{font-size:14px!important;line-height:1.55!important;max-width:none!important}
+ .ofsocio-app .workspace{padding-left:12px!important;padding-right:12px!important}
+}
+@media(max-width:390px){
+ .ofsocio-app .live-message-list{padding:12px!important}
+ .ofsocio-app .business-complete-form,.ofsocio-app .kyc-form{padding:13px!important}
+ .ofsocio-app .kyc-status-panel{gap:10px!important;flex-wrap:wrap!important}
+}

@@ -1,0 +1,72 @@
+/* OFSOCIO final verification-page and mobile overflow-menu polish */
+.ofsocio-app.view-kyc .workspace{
+  background:linear-gradient(135deg,#f4f7fc 0%,#f7faf7 58%,#eef4ff 100%)!important;
+}
+.ofsocio-app.view-kyc .main-column{
+  background:#fff!important;
+  border:1px solid #dbe4f1!important;
+  border-radius:18px!important;
+  box-shadow:0 12px 34px rgba(29,52,91,.055)!important;
+  overflow:hidden!important;
+}
+.ofsocio-app.view-kyc .view-heading{
+  padding:2px 0 4px!important;
+}
+.ofsocio-app.view-kyc .view-heading h1{
+  letter-spacing:-.035em!important;
+  color:#14233d!important;
+}
+.ofsocio-app.view-kyc .view-heading p{
+  color:#53647b!important;
+  line-height:1.65!important;
+}
+.ofsocio-app.view-kyc .kyc-status-panel,
+.ofsocio-app.view-kyc .kyc-form,
+.ofsocio-app.view-kyc .verification-card{
+  background:#fff!important;
+  border:1px solid #e0e8f3!important;
+  border-radius:16px!important;
+  box-shadow:0 5px 18px rgba(30,54,90,.035)!important;
+}
+.ofsocio-app.view-kyc .kyc-type-switch button{
+  border-radius:10px!important;
+}
+.ofsocio-app.view-kyc .kyc-file-field{
+  background:#f8fafd!important;
+  border-color:#c9d5e5!important;
+}
+.ofsocio-app.view-kyc .kyc-safety-note{
+  background:#fff8ed!important;
+  border-color:#f5d3a7!important;
+  color:#7c4510!important;
+}
+@media(max-width:620px){
+  /* Lift the round overflow-menu button clearly above the bottom navigation. */
+  .ofsocio-app .mobile-more{
+    right:14px!important;
+    bottom:calc(112px + env(safe-area-inset-bottom))!important;
+    width:46px!important;height:46px!important;
+    border-radius:50%!important;
+    display:grid!important;place-items:center!important;
+    background:#3159d9!important;color:#fff!important;
+    border:2px solid #fff!important;
+    box-shadow:0 8px 24px rgba(35,65,155,.28)!important;
+  }
+  .ofsocio-app .mobile-menu{
+    right:12px!important;
+    bottom:calc(168px + env(safe-area-inset-bottom))!important;
+    width:min(340px,calc(100vw - 24px))!important;
+    max-height:min(62dvh,500px)!important;
+    border-radius:16px!important;
+  }
+  .ofsocio-app.view-kyc .workspace{
+    padding:16px 10px calc(104px + env(safe-area-inset-bottom))!important;
+    background:linear-gradient(180deg,#f3f7fc 0%,#f7faf8 100%)!important;
+  }
+  .ofsocio-app.view-kyc .main-column{
+    border-radius:15px!important;
+    box-shadow:0 8px 22px rgba(29,52,91,.045)!important;
+  }
+  .ofsocio-app.view-kyc .view-heading h1{font-size:25px!important;line-height:1.18!important}
+  .ofsocio-app.view-kyc .view-heading p{font-size:14px!important}
+}

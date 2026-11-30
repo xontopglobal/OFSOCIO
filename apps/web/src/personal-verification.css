@@ -1,0 +1,20 @@
+.personal-verification-card{padding:22px;margin:0 0 18px;border-color:#5be3cf2b;background:linear-gradient(145deg,#121f30,#111827 70%,#121c2b);color:var(--text,#eef2fb)}
+.personal-verification-top{display:flex;gap:14px;align-items:flex-start}
+.personal-verification-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:1px solid #5be3cf55;background:#5be3cf12;color:#5be3cf;font-size:23px}
+.personal-verification-top h2{margin:6px 0 7px;font:600 20px/1.25 var(--display);color:#f4f6fd}
+.personal-verification-top p{margin:0;color:#9eacc0;font-size:12px;line-height:1.65;max-width:580px}
+.personal-verification-price-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:19px 0 14px;padding:14px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.personal-verification-price-row>div{display:grid;gap:4px}.personal-verification-price-row>div strong{font:700 23px var(--display);color:#f3f5fc}.personal-verification-price-row>div span{font-size:10px;color:#94a3b8}
+.personal-verification-status{padding:6px 9px;border:1px solid #b69cff40;border-radius:999px;color:#d7caff;background:#b69cff0b;font-size:10px;font-weight:600;text-transform:capitalize;white-space:nowrap}
+.personal-verification-status.verified{border-color:#5be3cf55;background:#5be3cf12;color:#5be3cf}
+.personal-verification-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:0;margin:0 0 17px;list-style:none}
+.personal-verification-benefits li{font-size:11px;line-height:1.5;color:#c0cad9;padding:10px;border:1px solid #ffffff0e;border-radius:5px;background:#ffffff04}
+.personal-verification-benefits li:before{content:'✓';color:#5be3cf;font-weight:700;margin-right:7px}
+.personal-verification-button{width:100%;min-height:46px;font-size:12px}
+.personal-verification-disclaimer{font-size:10px;line-height:1.65;color:#8392a8;margin:12px 0 0}
+.personal-verification-next,.personal-verification-success{padding:13px;border:1px solid #5be3cf33;background:#5be3cf09;border-radius:5px;color:#c7f7ef}
+.personal-verification-next strong,.personal-verification-success strong{font-size:12px;color:#6de8d5}.personal-verification-next p,.personal-verification-success p{font-size:11px;line-height:1.6;color:#a8c7c4;margin:6px 0}
+.personal-verification-provider-note{font-size:10px;color:#8fa8a7;line-height:1.5}
+.personal-verification-message,.personal-verification-error{font-size:11px;line-height:1.5;margin:12px 0 0}.personal-verification-message{color:#72e5d3}.personal-verification-error{color:#ffb3bd}
+.personal-verification-refresh{margin-top:12px;border:0;background:transparent;color:#a9b7ca;font-size:10px;text-decoration:underline;text-underline-offset:3px;padding:5px 0}.personal-verification-refresh:disabled{opacity:.5}
+@media(max-width:680px){.personal-verification-card{padding:15px}.personal-verification-top h2{font-size:18px}.personal-verification-benefits{grid-template-columns:1fr;gap:7px}.personal-verification-price-row>div strong{font-size:21px}.personal-verification-status{font-size:9px}}

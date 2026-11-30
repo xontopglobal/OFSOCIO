@@ -975,3 +975,15 @@
  .ofsocio-app .live-chat-compose button{width:100%!important}
  .ofsocio-app .live-chat-bubble{max-width:92%!important}
 }
+
+
+/* Brand wordmark: use the requested Ofsocio casing consistently. */
+.ofsocio-app .ofsocio-wordmark,
+.ofsocio-app .ofsocio-footer-logo { text-transform: capitalize !important; }
+/* Refined application canvas: quiet cool-grey surface with subtle blue depth. */
+.ofsocio-app,
+.ofsocio-app .app-body { background: linear-gradient(180deg,#f7f9fd 0%,#f1f5fb 100%) !important; }
+.ofsocio-app .workspace { background: transparent !important; }
+.ofsocio-app .panel,
+.ofsocio-app .rail-block,
+.ofsocio-app .rail-promo { box-shadow: 0 8px 26px rgba(20,42,82,.045) !important; }

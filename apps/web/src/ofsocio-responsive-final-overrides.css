@@ -1,0 +1,439 @@
+
+/* OFSOCIO professional responsive correction — appended after legacy visual layers. */
+.ofsocio-app,
+.ofsocio-app * { box-sizing: border-box; }
+.ofsocio-app { width:100%; min-width:0; overflow-x:clip; }
+.ofsocio-app .app-body { min-width:0; min-height:100vh; width:auto; }
+.ofsocio-app .workspace {
+  width:100%; max-width:1540px; margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) 292px;
+  align-items:start; gap:28px;
+}
+.ofsocio-app .main-column { width:100%; max-width:none; min-width:0; }
+.ofsocio-app .right-rail { width:100%; min-width:0; }
+.ofsocio-app .workspace-business,
+.ofsocio-app .workspace-reels { grid-template-columns:minmax(0,1fr); }
+.ofsocio-app .workspace-business .main-column,
+.ofsocio-app .workspace-reels .main-column { width:100%; max-width:none; }
+.ofsocio-app .workspace-friends { min-height:0; height:auto; }
+.ofsocio-app .view-heading,
+.ofsocio-app .people-grid,
+.ofsocio-app .segmented { min-width:0; }
+.ofsocio-app .people-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:18px; }
+.ofsocio-app .person-card { min-width:0; }
+.ofsocio-app .person-info { min-width:0; overflow-wrap:anywhere; }
+.ofsocio-app .person-info .full-button { width:100%; }
+.ofsocio-app .business-detail-grid,
+.ofsocio-app .kyc-fields,
+.ofsocio-app .kyc-file-grid { min-width:0; }
+.ofsocio-app input,
+.ofsocio-app select,
+.ofsocio-app textarea { max-width:100%; }
+.ofsocio-app .member-brand-footer { min-width:0; }
+.ofsocio-app .member-brand-footer address { overflow-wrap:anywhere; }
+@media (max-width:1180px) and (min-width:681px) {
+  .ofsocio-app .workspace { grid-template-columns:minmax(0,1fr); max-width:1120px; }
+  .ofsocio-app .right-rail { display:none; }
+}
+@media (max-width:900px) and (min-width:681px) {
+  .ofsocio-app .workspace { padding-inline:22px; }
+  .ofsocio-app .desktop-sidebar { width:76px; }
+  .ofsocio-app .app-body { margin-left:76px; }
+}
+@media (max-width:680px) {
+  .ofsocio-app .app-body { margin:0; width:100%; min-height:100dvh; padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  .ofsocio-app .workspace { display:block; width:100%; max-width:100%; padding:12px 10px calc(112px + env(safe-area-inset-bottom)); margin:0; }
+  .ofsocio-app .main-column { width:100%; max-width:100%; min-width:0; padding:12px; border-radius:16px; }
+  .ofsocio-app .right-rail { display:none; }
+  .ofsocio-app .people-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .ofsocio-app .person-card { padding-inline:14px; }
+  .ofsocio-app .person-cover { margin-inline:-14px; }
+  .ofsocio-app .person-info .button { min-height:44px; font-size:14px; }
+  .ofsocio-app .segmented { display:flex; width:100%; max-width:100%; overflow-x:auto; gap:4px; }
+  .ofsocio-app .segmented button { flex:0 0 auto; min-height:42px; }
+  .ofsocio-app .business-detail-grid,
+  .ofsocio-app .kyc-fields,
+  .ofsocio-app .kyc-file-grid { grid-template-columns:minmax(0,1fr); }
+  .ofsocio-app .business-detail-field:has(textarea),
+  .ofsocio-app .kyc-fields label:has(textarea) { grid-column:auto; }
+  .ofsocio-app .business-complete-actions { grid-template-columns:minmax(0,1fr); }
+  .ofsocio-app .business-complete-actions .button { width:100%; }
+  .ofsocio-app .kyc-file-field { min-width:0; }
+  .ofsocio-app .kyc-file-field input[type=file] { width:100%; min-width:0; font-size:13px; }
+  .ofsocio-app .member-brand-footer { padding-inline:8px; }
+}
+@media (max-width:390px) {
+  .ofsocio-app .workspace { padding-inline:8px; }
+  .ofsocio-app .main-column { padding:10px; }
+  .ofsocio-app .view-heading h1 { font-size:clamp(23px,7vw,28px); }
+}
+
+
+/* KYC controls: preserve native checkbox dimensions and style file pickers. */
+.ofsocio-app .kyc-consent {
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.ofsocio-app .kyc-consent input[type="checkbox"] {
+  appearance:auto!important;
+  -webkit-appearance:checkbox!important;
+  display:block!important;
+  flex:0 0 16px!important;
+  width:16px!important;
+  min-width:16px!important;
+  max-width:16px!important;
+  height:16px!important;
+  min-height:16px!important;
+  margin:3px 0 0!important;
+  padding:0!important;
+  border:initial!important;
+  border-radius:3px!important;
+  background:initial!important;
+  box-shadow:none!important;
+}
+.ofsocio-app .kyc-consent label {
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.55!important;
+  font-weight:400!important;
+  overflow-wrap:anywhere!important;
+}
+.ofsocio-app .kyc-file-field {
+  min-width:0!important;
+  overflow:hidden!important;
+}
+.ofsocio-app .kyc-file-field input[type="file"] {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:44px!important;
+  height:auto!important;
+  padding:8px!important;
+  font:inherit!important;
+  font-size:13px!important;
+  line-height:1.4!important;
+  border:1px solid #d5deea!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  box-sizing:border-box!important;
+}
+.ofsocio-app .kyc-file-field input[type="file"]::file-selector-button {
+  max-width:100%!important;
+  margin:0 8px 0 0!important;
+  padding:7px 10px!important;
+  border:1px solid #cbd5e1!important;
+  border-radius:7px!important;
+  background:#f8fafc!important;
+  color:#334155!important;
+  font:inherit!important;
+  cursor:pointer!important;
+}
+@media(max-width:680px) {
+  .ofsocio-app .kyc-consent { gap:10px!important; }
+  .ofsocio-app .kyc-consent input[type="checkbox"] {
+    flex-basis:18px!important;
+    width:18px!important;
+    min-width:18px!important;
+    max-width:18px!important;
+    height:18px!important;
+    min-height:18px!important;
+  }
+  .ofsocio-app .kyc-file-field input[type="file"] { font-size:12px!important; }
+}
+
+
+/* OFSOCIO profile refinement: bio-only About panel, legible cover action, balanced mobile actions */
+.ofsocio-app .live-profile-cover-upload {
+  background: #ffffff !important;
+  color: #17345b !important;
+  border: 1px solid #d8e4f5 !important;
+  box-shadow: 0 5px 18px rgba(12, 31, 64, .18) !important;
+  font-weight: 750 !important;
+}
+.ofsocio-app .live-profile-cover-upload:hover {
+  background: #f2f7ff !important;
+  color: #17345b !important;
+}
+.ofsocio-app .live-profile-content .profile-about-card {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 18px 20px !important;
+  background: #ffffff !important;
+  color: #172b4d !important;
+  border: 1px solid #dce5f2 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(20, 48, 88, .06) !important;
+}
+.ofsocio-app .live-profile-content .profile-about-card h2,
+.ofsocio-app .live-profile-content .profile-about-card p {
+  color: #172b4d !important;
+}
+.ofsocio-app .profile-about-bio {
+  margin: 10px 0 0 !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+.ofsocio-app .live-profile-content:has(.profile-about-card) {
+  min-height: 0 !important;
+}
+@media (max-width: 680px) {
+  .ofsocio-app .live-profile-head {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin: -42px 12px 0 !important;
+  }
+  .ofsocio-app .live-profile-avatar {
+    align-self: flex-start !important;
+  }
+  .ofsocio-app .live-profile-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+  .ofsocio-app .live-profile-actions > * {
+    min-height: 40px !important;
+    max-width: 100% !important;
+  }
+  .ofsocio-app .live-profile-summary {
+    padding: 14px 12px !important;
+  }
+  .ofsocio-app .live-profile-summary h1 {
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .ofsocio-app .live-profile-stats {
+    flex-wrap: wrap !important;
+    gap: 12px 18px !important;
+  }
+  .ofsocio-app .live-profile-tabs {
+    gap: 0 !important;
+    margin: 8px 0 10px !important;
+    scrollbar-width: thin !important;
+  }
+  .ofsocio-app .live-profile-tabs button {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    padding: 11px 13px !important;
+  }
+  .ofsocio-app .live-profile-content {
+    display: block !important;
+    min-height: 0 !important;
+  }
+  .ofsocio-app .live-profile-content .profile-about-card {
+    margin: 8px 0 !important;
+    padding: 16px !important;
+  }
+  .ofsocio-app .live-profile-content .profile-about-card h2 {
+    margin: 0 !important;
+    font-size: 16px !important;
+  }
+}
+
+
+/* Home feed composer: distinct attachment/story controls and a readable primary action. */
+.ofsocio-app .composer {
+  min-width: 0;
+  align-items: flex-start;
+}
+.ofsocio-app .composer-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ofsocio-app .composer textarea {
+  width: 100%;
+  min-width: 0;
+  color: #172b4d !important;
+  background: #f8faff !important;
+  border: 1px solid #dbe4f1 !important;
+  border-radius: 14px !important;
+  padding: 14px 15px !important;
+  line-height: 1.55 !important;
+}
+.ofsocio-app .composer textarea::placeholder {
+  color: #6d7c92 !important;
+  opacity: 1 !important;
+}
+.ofsocio-app .composer-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0;
+}
+.ofsocio-app .composer-tools {
+  display: flex !important;
+  flex: 1 1 100%;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px 10px !important;
+  min-width: 0;
+}
+.ofsocio-app .composer-tools button,
+.ofsocio-app .composer-tools .composer-file-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  border: 1px solid #d9e2f0 !important;
+  border-radius: 10px !important;
+  background: #f7f9fd !important;
+  color: #29466f !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  cursor: pointer;
+}
+.ofsocio-app .composer-tools button:hover,
+.ofsocio-app .composer-tools .composer-file-button:hover {
+  background: #edf3ff !important;
+  border-color: #bdcdef !important;
+  color: #254fc0 !important;
+}
+.ofsocio-app .composer-audience-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 3px;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+.ofsocio-app .composer-selected-media {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #dbe4f1;
+  border-radius: 10px;
+  background: #f5f8fd;
+  color: #40536e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ofsocio-app .composer-selected-media button {
+  flex: 0 0 30px;
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #53657d;
+  border: 1px solid #dbe4f1;
+}
+.ofsocio-app .composer-actions .composer-share-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  min-width: 148px;
+  min-height: 44px !important;
+  padding: 11px 18px !important;
+  border: 1px solid #2d55cb !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #315bd7, #2549bd) !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 5px 13px rgba(45, 85, 203, .18) !important;
+}
+.ofsocio-app .composer-actions .composer-share-button span {
+  display: inline !important;
+  color: #fff !important;
+}
+.ofsocio-app .composer-actions .composer-share-button:disabled {
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+.ofsocio-app .feed-toolbar {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .ofsocio-app .composer {
+    display: flex !important;
+    gap: 10px !important;
+    padding: 13px !important;
+  }
+  .ofsocio-app .composer > .avatar {
+    flex: 0 0 34px;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .ofsocio-app .composer textarea {
+    min-height: 88px !important;
+    height: auto !important;
+    padding: 12px !important;
+    font-size: 15px !important;
+  }
+  .ofsocio-app .composer-actions {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .ofsocio-app .composer-tools {
+    flex: 1 1 auto;
+    gap: 8px !important;
+  }
+  .ofsocio-app .composer-tools button,
+  .ofsocio-app .composer-tools .composer-file-button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+  .ofsocio-app .composer-audience-label {
+    flex: 1 1 100%;
+    padding-inline: 2px;
+  }
+  .ofsocio-app .composer-actions .composer-share-button {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 46px !important;
+  }
+  .ofsocio-app .app-body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  .ofsocio-app .workspace {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+  }
+  .ofsocio-app .mobile-nav {
+    z-index: 80 !important;
+    min-height: 66px !important;
+    height: calc(66px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: max(7px, env(safe-area-inset-bottom)) !important;
+    background: rgba(255,255,255,.98) !important;
+    backdrop-filter: blur(16px);
+  }
+}
+@media (min-width: 681px) {
+  .ofsocio-app .composer-actions {
+    flex-direction: row !important;
+  }
+  .ofsocio-app .composer-tools {
+    flex: 1 1 auto;
+  }
+}

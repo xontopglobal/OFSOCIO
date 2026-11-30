@@ -1,0 +1,109 @@
+/* OFSOCIO X-inspired mobile navigation — final override */
+@media (max-width: 620px) {
+  .ofsocio-app .mobile-nav {
+    display: grid !important;
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    z-index: 1100 !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    grid-auto-flow: column !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 2px !important;
+    width: 100% !important;
+    height: calc(68px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(68px + env(safe-area-inset-bottom)) !important;
+    padding: 5px max(5px, env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-right)) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    background: rgba(255,255,255,.98) !important;
+    box-shadow: 0 -6px 22px rgba(20,37,68,.08) !important;
+    backdrop-filter: blur(16px) !important;
+    box-sizing: border-box !important;
+  }
+  .ofsocio-app .mobile-nav > button,
+  .ofsocio-app .mobile-nav > .mobile-nav-more {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    height: 54px !important;
+    margin: 0 !important;
+    padding: 4px 1px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-family: inherit !important;
+    font-size: clamp(8px, 2.45vw, 10px) !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  .ofsocio-app .mobile-nav > button > svg,
+  .ofsocio-app .mobile-nav > .mobile-nav-more > svg {
+    display: block !important;
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
+    line-height: 1 !important;
+  }
+  .ofsocio-app .mobile-nav > button.active,
+  .ofsocio-app .mobile-nav > .mobile-nav-more.active {
+    color: #2457c5 !important;
+    background: #edf2ff !important;
+  }
+  .ofsocio-app .mobile-menu {
+    display: grid !important;
+    position: fixed !important;
+    right: 10px !important;
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+    z-index: 1101 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    width: min(340px, calc(100vw - 20px)) !important;
+    max-height: min(65vh, 520px) !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    border: 1px solid #dce4f0 !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    box-shadow: 0 16px 44px rgba(15, 30, 55, .2) !important;
+  }
+  .ofsocio-app .mobile-menu button {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 42px !important;
+    padding: 9px 10px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: #f6f8fc !important;
+    color: #263b5b !important;
+    font-size: 11px !important;
+    text-align: left !important;
+  }
+  .ofsocio-app .workspace {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (min-width: 621px) {
+  .ofsocio-app .mobile-nav,
+  .ofsocio-app .mobile-menu { display: none !important; }
+}
+
+/* Final icon-only mobile navigation: four primary actions, remaining actions in More. */
+@media (max-width: 620px) {
+  .ofsocio-app .mobile-nav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .ofsocio-app .mobile-nav > button,
+  .ofsocio-app .mobile-nav > .mobile-nav-more { gap: 0 !important; font-size: 0 !important; line-height: 0 !important; }
+  .ofsocio-app .mobile-nav > button > svg,
+  .ofsocio-app .mobile-nav > .mobile-nav-more > svg { width: 24px !important; height: 24px !important; flex-basis: 24px !important; }
+  .ofsocio-app .mobile-menu.mobile-menu-icons { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: min(300px, calc(100vw - 20px)) !important; }
+  .ofsocio-app .mobile-menu.mobile-menu-icons button { display: grid !important; place-items: center !important; min-height: 48px !important; padding: 8px !important; font-size: 0 !important; }
+  .ofsocio-app .mobile-menu.mobile-menu-icons button svg { width: 22px !important; height: 22px !important; }
+}
