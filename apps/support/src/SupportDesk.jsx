@@ -91,18 +91,56 @@ export default function SupportDesk({ supabase, user, staff = false, canReviewRe
       onNotice?.(`Could not submit support ticket: ${detail}`);
     } finally { setBusy(false); }
   }
-
   async function sendReply(event) {
     event.preventDefault();
-    if (!selected || !reply.trim()) return;
+
+    const body = reply.trim();
+
+    if (!selected || !body || busy) return;
+
+    if (!supabase || !user?.id) {
+      onNotice?.('Your session is unavailable. Please sign in again.');
+      return;
+    }
+
     setBusy(true);
+
     try {
-      const { error } = await supabase.from('support_ticket_messages').insert({ ticket_id: selected.id, sender_id: user.id, sender_kind: staff ? 'staff' : 'customer', body: reply.trim() });
-      if (error) throw error;
+      if (staff) {
+        // Staff replies must go through the secure database RPC.
+        const { error } = await supabase.rpc(
+          'reply_to_support_ticket',
+          {
+            p_ticket_id: selected.id,
+            p_body: body
+          }
+        );
+
+        if (error) throw error;
+      } else {
+        // Customer replies use the customer insert policy.
+        const { error } = await supabase
+          .from('support_ticket_messages')
+          .insert({
+            ticket_id: selected.id,
+            sender_id: user.id,
+            body
+          });
+
+        if (error) throw error;
+      }
+
       setReply('');
-      await loadMessages(selected); await loadTickets(); onNotice?.('Reply sent.');
-    } catch (error) { onNotice?.(error.message); }
-    finally { setBusy(false); }
+      await loadMessages(selected);
+      await loadTickets();
+
+      onNotice?.('Reply sent successfully.');
+    } catch (error) {
+      console.error('Support reply failed:', error);
+      onNotice?.(`Could not send reply: ${error.message}`);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function updateTicket() {

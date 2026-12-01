@@ -59,9 +59,30 @@ function SupportApp() {
 
   if (!supabase) return <main className="portal-page"><section className="portal-card"><strong>OFSOCIO</strong><h1>Customer Service Portal</h1><p>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in this app’s environment.</p></section></main>;
   if (!session) return <main className="portal-page"><section className="portal-card"><div className="portal-brand">OFSOCIO <span>SUPPORT</span></div><h1>Staff sign in</h1><p>Use your assigned customer-service account.</p><form onSubmit={signIn}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/></label><button className="portal-primary" disabled={loading}>{loading?'Signing in…':'Sign in'}</button></form><p className="portal-notice" role="status">{notice}</p></section></main>;
-  if (!['support','admin','super_admin'].includes(role)) return <main className="portal-page"><section className="portal-card"><div className="portal-brand">OFSOCIO <span>SUPPORT</span></div><h1>Staff access required</h1><p>Your account does not have customer-service staff access. This portal is restricted.</p><p className="portal-notice" role="status">{notice}</p><button className="portal-secondary" onClick={signOut}>Sign out</button></section></main>;
-  if (!role) return <main className="portal-page"><section className="portal-card"><h1>Verifying access…</h1><p>{notice}</p></section></main>;
+  if (!role) {
+    return (
+      <main className="portal-page">
+        <section className="portal-card">
+          <h1>Verifying access…</h1>
+          <p>{notice || 'Please wait while we verify your staff permissions.'}</p>
+        </section>
+      </main>
+    );
+  }
 
+  if (!['support', 'admin', 'super_admin'].includes(role)) {
+    return (
+      <main className="portal-page">
+        <section className="portal-card">
+          <div className="portal-brand">OFSOCIO <span>SUPPORT</span></div>
+          <h1>Staff access required</h1>
+          <p>Your account does not have customer-service staff access. This portal is restricted.</p>
+          <p className="portal-notice" role="status">{notice}</p>
+          <button className="portal-secondary" onClick={signOut}>Sign out</button>
+        </section>
+      </main>
+    );
+  }
   return <div className="ofsocio-app portal-app"><header className="portal-header"><a href="/" className="portal-brand">OFSOCIO <span>SUPPORT</span></a><div><span>{session.user.email}</span><button className="portal-secondary" onClick={signOut}>Sign out</button></div></header><main className="portal-content"><SupportDesk supabase={supabase} user={session.user} staff={true} canReviewReports={false} showAiSupport={false} onNotice={setNotice}/><p className="portal-notice" role="status">{notice}</p></main></div>;
 }
 createRoot(document.getElementById('root')).render(<SupportApp />);
