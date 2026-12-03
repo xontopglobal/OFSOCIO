@@ -103,18 +103,52 @@ export function createWritingAssistantHandler({
       }), { abortSignal: AbortSignal.timeout(30_000) });
       const suggestion = readOutputText(payload);
       if (!suggestion) return res.status(502).json({ code: 'AI_EMPTY_RESPONSE', error: 'Amazon Bedrock returned an empty suggestion. Please try again.' });
-      return res.json({ suggestion, remaining: Math.max(0, userLimit - usage.count), limit: userLimit });
     } catch (error) {
-      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-      if (error?.name === 'ThrottlingException' || error?.$metadata?.httpStatusCode === 429) {
-        return res.status(429).json({ code: 'AI_PROVIDER_LIMIT', error: 'Amazon Bedrock is temporarily limiting requests. Please try again shortly.' });
+      const timedOut =
+        error?.name === 'TimeoutError' ||
+        error?.name === 'AbortError';
+
+      // Safe diagnostic logging: never log credentials or draft content.
+      console.error('[Bedrock AI Error]', {
+        name: error?.name,
+        message: error?.message,
+        statusCode: error?.$metadata?.httpStatusCode,
+        requestId: error?.$metadata?.requestId,
+        modelId
+      });
+
+      if (
+        error?.name === 'ThrottlingException' ||
+        error?.$metadata?.httpStatusCode === 429
+      ) {
+        return res.status(429).json({
+          code: 'AI_PROVIDER_LIMIT',
+          error: 'Amazon Bedrock is temporarily limiting requests. Please try again shortly.'
+        });
       }
-      if (error?.name === 'AccessDeniedException' || error?.name === 'UnrecognizedClientException' || error?.name === 'ExpiredTokenException') {
-        return res.status(503).json({ code: 'AI_NOT_CONFIGURED', error: 'Amazon Bedrock server permissions or credentials need attention. You can still write and publish posts normally.' });
+
+      if (
+        error?.name === 'AccessDeniedException' ||
+        error?.name === 'UnrecognizedClientException' ||
+        error?.name === 'ExpiredTokenException'
+      ) {
+        return res.status(503).json({
+          code: 'AI_NOT_CONFIGURED',
+          error: 'Amazon Bedrock server permissions or credentials need attention. You can still write and publish posts normally.'
+        });
       }
+
       return res.status(timedOut ? 504 : 502).json({
         code: timedOut ? 'AI_TIMEOUT' : 'AI_UNAVAILABLE',
-        error: timedOut ? 'The AI writing request timed out. Please try again.' : 'The AI writing service is temporarily unavailable.'
+        error: timedOut
+          ? 'The AI writing request timed out. Please try again.'
+          : 'The AI writing service is temporarily unavailable.'
+      });
+      return res.status(timedOut ? 504 : 502).json({
+        code: timedOut ? 'AI_TIMEOUT' : 'AI_UNAVAILABLE',
+        error: timedOut
+          ? 'The AI writing request timed out. Please try again.'
+          : 'The AI writing service is temporarily unavailable.'
       });
     }
   };

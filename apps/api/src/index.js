@@ -13,6 +13,7 @@ import { createWritingAssistantHandler } from './writingAssistant.js';
 dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') });
 
 const app = express();
+app.set('trust proxy', 1);
 const origins = (process.env.CLIENT_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 const developmentOrigins = [
   'http://localhost:5173',
