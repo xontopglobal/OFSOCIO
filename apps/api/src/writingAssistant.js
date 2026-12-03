@@ -102,7 +102,18 @@ export function createWritingAssistantHandler({
         inferenceConfig: { maxTokens: action === 'shorten' ? 350 : 700 }
       }), { abortSignal: AbortSignal.timeout(30_000) });
       const suggestion = readOutputText(payload);
-      if (!suggestion) return res.status(502).json({ code: 'AI_EMPTY_RESPONSE', error: 'Amazon Bedrock returned an empty suggestion. Please try again.' });
+
+      if (!suggestion) {
+        return res.status(502).json({
+          code: 'AI_EMPTY_RESPONSE',
+          error: 'Amazon Bedrock returned an empty suggestion. Please try again.'
+        });
+      }
+
+      return res.status(200).json({
+        suggestion,
+        remaining: Math.max(0, userLimit - usage.count)
+      });
     } catch (error) {
       const timedOut =
         error?.name === 'TimeoutError' ||
@@ -137,13 +148,6 @@ export function createWritingAssistantHandler({
           error: 'Amazon Bedrock server permissions or credentials need attention. You can still write and publish posts normally.'
         });
       }
-
-      return res.status(timedOut ? 504 : 502).json({
-        code: timedOut ? 'AI_TIMEOUT' : 'AI_UNAVAILABLE',
-        error: timedOut
-          ? 'The AI writing request timed out. Please try again.'
-          : 'The AI writing service is temporarily unavailable.'
-      });
       return res.status(timedOut ? 504 : 502).json({
         code: timedOut ? 'AI_TIMEOUT' : 'AI_UNAVAILABLE',
         error: timedOut
