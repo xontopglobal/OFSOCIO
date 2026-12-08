@@ -1,0 +1,357 @@
+﻿/* OFSOCIO — consolidated professional header */
+
+.app-body > .topbar {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(40px, 1fr) minmax(130px, 150px) minmax(0, 1fr) !important;
+  grid-template-areas: "profile brand actions" !important;
+  column-gap: 12px !important;
+  align-items: center !important;
+  justify-content: initial !important;
+  width: 100% !important;
+  min-height: 66px !important;
+  padding: 8px 20px !important;
+  background: #fff !important;
+  border-bottom: 1px solid #eaecf0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+.mobile-search-entry {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 620px);
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+  color: #667085;
+  box-sizing: border-box;
+}
+
+.mobile-search-entry span { font-size: 22px; line-height: 1; }
+.mobile-search-entry input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #171717;
+  font: inherit;
+}
+.mobile-search-entry input:focus-visible { outline: 2px solid #2457c5; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .mobile-search-entry { display: flex; }
+
+  .ofsocio-app .mobile-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .ofsocio-app .mobile-nav > button {
+    display: grid !important;
+    grid-template-rows: 24px auto;
+    align-content: center;
+    justify-items: center;
+    gap: 2px;
+    min-width: 0 !important;
+    min-height: 48px;
+    padding: 2px 0 !important;
+    color: #66748a;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap;
+  }
+
+  .ofsocio-app .mobile-nav > button > svg { width: 21px !important; height: 21px !important; }
+  .ofsocio-app .mobile-nav > button.active { color: #2857bd; }
+  .ofsocio-app .mobile-nav-label { display: block !important; font-size: 10px; line-height: 1.1; }
+}
+
+/* Profile — left */
+.app-body > .topbar .header-profile {
+  display: flex !important;
+  grid-area: profile !important;
+  justify-self: start !important;
+  position: relative !important;
+  z-index: 5 !important;
+  flex: 0 0 40px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 2px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+
+.app-body > .topbar .header-profile img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+/* Wordmark — exact horizontal centre */
+.app-body > .topbar .header-brand-center {
+  display: flex !important;
+  grid-area: brand !important;
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 2 !important;
+  justify-self: center !important;
+  transform: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 150px !important;
+  min-width: 150px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.app-body > .topbar .ofsocio-brand-lockup {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  line-height: 1 !important;
+}
+
+.app-body > .topbar .ofsocio-wordmark {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  letter-spacing: -1.5px !important;
+  line-height: 1 !important;
+}
+
+.app-body > .topbar .brand-letter {
+  display: inline-block !important;
+  font: inherit !important;
+}
+
+.app-body > .topbar .brand-o1,
+.app-body > .topbar .brand-s,
+.app-body > .topbar .brand-o2,
+.app-body > .topbar .brand-i,
+.app-body > .topbar .brand-o3 {
+  color: #171717 !important;
+}
+
+.app-body > .topbar .brand-f {
+  color: #2457C5 !important;
+}
+
+.app-body > .topbar .brand-c {
+  color: #078875 !important;
+}
+
+/* Search and actions — right */
+.app-body > .topbar .header-right {
+  display: flex !important;
+  grid-area: actions !important;
+  position: relative !important;
+  z-index: 4 !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.app-body > .topbar .global-search {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 210px !important;
+  width: 210px !important;
+  min-width: 0 !important;
+  max-width: 210px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 20px !important;
+  background: #f8fafc !important;
+  box-sizing: border-box !important;
+}
+
+.app-body > .topbar .header-search-icon {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-right: 6px !important;
+  color: #475467 !important;
+  font-size: 18px !important;
+}
+
+.app-body > .topbar .global-search input {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #171717 !important;
+  font-size: 12px !important;
+  opacity: 1 !important;
+}
+
+.app-body > .topbar .global-search kbd {
+  display: none !important;
+}
+
+.app-body > .topbar .top-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+.app-body > .topbar .mobile-more-trigger {
+  display: none !important;
+}
+
+/* Tablet header: keep the centered wordmark clear of the controls. */
+@media (max-width: 900px) {
+  .app-body > .topbar .global-search {
+    flex: 0 1 clamp(110px, 22vw, 170px) !important;
+    width: clamp(110px, 22vw, 170px) !important;
+    min-width: 110px !important;
+    max-width: 170px !important;
+  }
+
+  .app-body > .topbar .top-create,
+  .app-body > .topbar .notification-button {
+    display: none !important;
+  }
+
+  .app-body > .topbar .mobile-more-trigger {
+    display: grid !important;
+  }
+}
+
+/* Mobile header */
+@media (max-width: 760px) {
+  .app-body > .topbar {
+    min-height: 60px !important;
+    padding: 7px 10px !important;
+    column-gap: 6px !important;
+  }
+
+  .app-body > .topbar .header-profile {
+    flex-basis: 35px !important;
+    width: 35px !important;
+    height: 35px !important;
+  }
+
+  .app-body > .topbar .header-search-icon {
+    display: none !important;
+  }
+
+  .app-body > .topbar .header-brand-center {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 130px !important;
+    min-width: 130px !important;
+    height: 44px !important;
+  }
+
+  .app-body > .topbar .ofsocio-wordmark {
+    font-size: 24px !important;
+  }
+
+  .app-body > .topbar .header-right {
+    gap: 6px !important;
+  }
+
+  .app-body > .topbar .global-search {
+    display: none !important;
+  }
+
+  .app-body > .topbar .top-create,
+  .app-body > .topbar .notification-button {
+    display: none !important;
+  }
+
+  .app-body > .topbar .mobile-more-trigger {
+    display: grid !important;
+    flex: 0 0 34px !important;
+    place-items: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #171717 !important;
+  }
+}
+
+/* Keep the real search input usable beside the centered mark on phones. */
+@media (max-width: 520px) {
+  .app-body > .topbar .global-search {
+    flex: 0 0 62px !important;
+    width: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+  }
+
+  .app-body > .topbar .global-search input {
+    display: block !important;
+    min-width: 0 !important;
+  }
+
+  .app-body > .topbar .global-search input::placeholder {
+    color: transparent !important;
+  }
+}
+
+/* Narrow phones */
+@media (max-width: 350px) {
+  .app-body > .topbar {
+    padding-right: 7px !important;
+    padding-left: 7px !important;
+  }
+
+  .app-body > .topbar .header-brand-center {
+    width: 116px !important;
+    min-width: 116px !important;
+  }
+
+  .app-body > .topbar .ofsocio-wordmark {
+    font-size: 22px !important;
+  }
+
+  .app-body > .topbar .global-search {
+    flex-basis: 50px !important;
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+  }
+}

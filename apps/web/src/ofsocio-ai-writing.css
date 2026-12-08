@@ -1,0 +1,207 @@
+.ofsocio-ai-writer {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin: 10px 0;
+  color: #384158;
+}
+
+.ofsocio-ai-writer-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ofsocio-ai-action-label {
+  display: grid;
+  gap: 5px;
+  min-width: min(100%, 205px);
+  color: #697287;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ofsocio-ai-action-label select {
+  min-height: 38px;
+  padding: 7px 30px 7px 10px;
+  border: 1px solid #e1e6f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #28334a;
+  font: inherit;
+}
+
+.ofsocio-ai-generate { min-height: 38px; white-space: nowrap; }
+.ofsocio-ai-status, .ofsocio-ai-usage { margin: 0; color: #697287; font-size: 12px; }
+.ofsocio-ai-error { margin: 0; color: #a83242; font-size: 12px; }
+.ofsocio-ai-error.is-limit { color: #8a5b00; }
+
+.ofsocio-ai-suggestion {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #dfe6f4;
+  border-radius: 12px;
+  background: #f8faff;
+}
+
+.ofsocio-ai-suggestion > label { color: #4b5873; font-size: 12px; font-weight: 700; }
+.ofsocio-ai-suggestion > textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 11px;
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #28334a;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.ofsocio-ai-suggestion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ofsocio-ai-suggestion-actions .button { min-height: 34px; }
+
+@media (max-width: 520px) {
+  .ofsocio-ai-writer { margin: 8px 0; }
+  .ofsocio-ai-writer-controls { align-items: stretch; }
+  .ofsocio-ai-action-label { flex: 1 1 100%; min-width: 0; }
+  .ofsocio-ai-generate { width: 100%; justify-content: center; }
+  .ofsocio-ai-suggestion { padding: 10px; }
+  .ofsocio-ai-suggestion-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .ofsocio-ai-suggestion-actions > :first-child { grid-column: 1 / -1; }
+}
+/* OFSOCIO — Global floating AI assistant */
+
+.ofsocio-ai-floating {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  font-family: inherit;
+}
+
+.ofsocio-ai-floating-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #172d50, #365c91);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(20, 40, 75, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ofsocio-ai-floating-trigger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(20, 40, 75, 0.35);
+}
+
+.ofsocio-ai-floating-trigger span:first-child {
+  font-size: 21px;
+}
+
+.ofsocio-ai-floating-panel {
+  width: min(410px, calc(100vw - 32px));
+  max-height: min(680px, calc(100dvh - 150px));
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid rgba(90, 110, 145, 0.2);
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  box-shadow: 0 18px 60px rgba(15, 30, 55, 0.2);
+}
+
+.ofsocio-ai-floating-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ofsocio-ai-floating-header h2 {
+  margin: 5px 0;
+  font-size: 21px;
+}
+
+.ofsocio-ai-floating-header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.ofsocio-ai-floating-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(100, 115, 140, 0.12);
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.ofsocio-ai-floating-panel>label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ofsocio-ai-floating-panel>textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 115px;
+  padding: 13px;
+  border: 1px solid rgba(100, 115, 140, 0.3);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.ofsocio-ai-floating-panel .ofsocio-ai-writer {
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .ofsocio-ai-floating {
+    right: 14px;
+    bottom: 88px;
+  }
+
+  .ofsocio-ai-floating-trigger {
+    min-height: 48px;
+    padding: 0 17px;
+  }
+
+  .ofsocio-ai-floating-panel {
+    width: min(390px, calc(100vw - 28px));
+    max-height: calc(100dvh - 155px);
+    padding: 17px;
+  }
+}
+/* OFSOCIO: mobile navigation — icon only */
+@media (max-width: 640px) {
+  .mobile-nav .mobile-nav-label {
+    display: none !important;
+  }
+}

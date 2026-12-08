@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { searchPeople } from './lib/circleService';
 
 const topics = ['Business & Entrepreneurship','Technology & AI','Education & Research','Culture & Lifestyle','Health & Wellness','Agriculture','Jobs & Opportunities','Creators & Media'];
 
@@ -10,32 +11,22 @@ const sections = [
   ['live', 'Live', 'Explore live rooms and broadcasts'],
 ];
 
-export default function DiscoverView({ supabase, user, onNotice }) {
+export default function DiscoverView({ supabase, user, onNotice, initialSearch = '', onSearchSeedConsumed }) {
   const [term, setTerm] = useState('');
   const [results, setResults] = useState([]);
   const [busy, setBusy] = useState(false);
   const [followState, setFollowState] = useState({});
   const [error, setError] = useState('');
 
-  async function search(event) {
+  async function search(event, input = term) {
     event?.preventDefault();
-    const value = term.trim().replace(/^@/, '').replace(/[(),%_]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (input !== term) setTerm(input);
+    const value = input.trim().replace(/^@/, '').replace(/[(),%_]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!value) { setResults([]); setError('Enter a name or username to search members.'); return; }
     if (!supabase || !user?.id) { setError('Sign in to discover Ofsocio members.'); return; }
     setBusy(true); setError('');
     try {
-      const { data, error: queryError } = await supabase.from('profiles')
-        .select('id,username,display_name,bio,avatar_url,is_private')
-        .or(`username.ilike.%${value}%,display_name.ilike.%${value}%`)
-        .neq('id', user.id).limit(24);
-      if (queryError) throw queryError;
-      const rows = data || [];
-      const withAvatars = await Promise.all(rows.map(async profile => {
-        let avatar = profile.avatar_url || '';
-        if (avatar && !avatar.startsWith('http')) { const { data: signed } = await supabase.storage.from('avatars').createSignedUrl(avatar, 3600); avatar = signed?.signedUrl || ''; }
-        return { ...profile, avatar_url: avatar };
-      }));
-      setResults(withAvatars);
+      setResults(await searchPeople(user.id, value));
     } catch (e) { setError(e.message || 'Member search failed.'); }
     finally { setBusy(false); }
   }
@@ -52,6 +43,11 @@ export default function DiscoverView({ supabase, user, onNotice }) {
   }
 
   useEffect(() => { setResults([]); setError(''); }, [user?.id]);
+  useEffect(() => {
+    if (!initialSearch.trim()) return;
+    void search(undefined, initialSearch);
+    onSearchSeedConsumed?.('');
+  }, [initialSearch, supabase, user?.id]);
 
   return <>
     <div className="view-heading"><div><div className="eyebrow">FIND YOUR NEXT CONNECTION</div><h1>Discover</h1><p>People, businesses, communities and experiences worth finding.</p></div></div>

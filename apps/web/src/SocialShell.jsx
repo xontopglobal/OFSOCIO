@@ -7,6 +7,7 @@ import LiveReelsView from './components/ReelsView';
 import SupportDesk from './SupportDesk';
 import LiveCirclesView from './LiveCirclesView';
 import { LiveMessagesView, LiveGroupsView, LiveBusinessView } from './LiveSocialFeatures';
+import { searchPeople } from './lib/circleService';
 import './social.css';
 import './ofsocio-professional-theme.css';
 import './mobile-responsive-final.css';
@@ -24,9 +25,13 @@ import './ofsocio-x-navigation.css';
 import './ofsocio-premium-mobile-ui.css';
 import './ofsocio-clean-mobile-ux.css';
 import './ofsocio-desktop-consistency-pass.css';
+import './ofsocio-header-refresh.css';
+import './ofsocio-editorial-redesign.css';
+import './ofsocio-ai-writing.css';
 import BusinessDashboard from './BusinessDashboard';
 import SecurityCentre from './SecurityCentre';
 import PersonalVerificationCard from './PersonalVerificationCard';
+import AiWritingAssistant from './AiWritingAssistant';
 
 function MobileNavIcon({ name }) {
  const common = { viewBox: '0 0 24 24', width: 21, height: 21, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
@@ -65,13 +70,13 @@ const navigation = [
 ];
 
 const people = [
- { name: 'Nia Adebayo', detail: 'Designer · Accra', image: 'photo-1524504388940-b1c1722653e1' },
- { name: 'Malik Bello', detail: 'Photographer · Lagos', image: 'photo-1500648767791-00dcc994a43e' },
+ { name: 'Nia Adebayo', detail: 'Designer | Accra', image: 'photo-1524504388940-b1c1722653e1' },
+ { name: 'Malik Bello', detail: 'Photographer | Lagos', image: 'photo-1500648767791-00dcc994a43e' },
  { name: 'Emeka Obi', detail: 'Building in public', image: 'photo-1506794778202-cad84cf45f1d' }
 ];
 
 const initialMessages = [
- { name: 'Nia Adebayo', text: 'Sent you the studio photos ✨', time: '2m', image: 'photo-1524504388940-b1c1722653e1' },
+ { name: 'Nia Adebayo', text: 'Sent you the studio photos *', time: '2m', image: 'photo-1524504388940-b1c1722653e1' },
  { name: 'Ofsocio Creators', text: 'Ada: Sunday photo walk?', time: '18m', image: 'photo-1517841905240-472988babdf9' },
  { name: 'Malik Bello', text: 'That light was unreal.', time: '1h', image: 'photo-1500648767791-00dcc994a43e' }
 ];
@@ -87,8 +92,13 @@ function IconButton({ children, label, className = '' }) {
  return <button className={`icon-button ${className}`} type="button" aria-label={label} title={label}>{children}</button>;
 }
 
-function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded }) {
+function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken }) {
  const [draft, setDraft] = useState('');
+ const [feedMode, setFeedMode] = useState('space');
+ const [followedAuthorIds, setFollowedAuthorIds] = useState([]);
+ const [followingLoading, setFollowingLoading] = useState(false);
+ const [followingError, setFollowingError] = useState('');
+ const [followingRetry, setFollowingRetry] = useState(0);
  const [storyViewer, setStoryViewer] = useState(null);
  const [commentPost, setCommentPost] = useState(null);
  const [comments, setComments] = useState([]);
@@ -99,6 +109,34 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  const [reportDescription, setReportDescription] = useState('');
  const [reportBusy, setReportBusy] = useState(false);
  const [mediaFile, setMediaFile] = useState(null);
+
+ useEffect(() => {
+  if (feedMode !== 'following') return undefined;
+  if (!supabase || !currentUser?.id) {
+   setFollowedAuthorIds([]);
+   setFollowingError('Sign in to view posts from accounts you follow.');
+   setFollowingLoading(false);
+   return undefined;
+  }
+
+  let active = true;
+  async function loadFollowedAuthors() {
+   setFollowingLoading(true);
+   setFollowingError('');
+   try {
+    const { data, error } = await supabase.from('follows').select('followed_id').eq('follower_id', currentUser.id);
+    if (error) throw error;
+    if (active) setFollowedAuthorIds((data || []).map((row) => row.followed_id));
+   } catch (error) {
+    if (active) setFollowingError(error.message || 'Your Following feed could not be loaded.');
+   } finally {
+    if (active) setFollowingLoading(false);
+   }
+  }
+
+  loadFollowedAuthors();
+  return () => { active = false; };
+ }, [feedMode, supabase, currentUser?.id, followingRetry]);
 
  function publish() {
  if (!draft.trim() && !mediaFile) return;
@@ -154,6 +192,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
 
  const visiblePosts = remotePosts === null ? [] : remotePosts.map((post) => ({
  id: post.id,
+ authorId: post.author_id,
  createdAt: post.created_at || post.createdAt,
  author: post.author,
  name: post.author?.display_name || post.author?.username || 'Ofsocio member',
@@ -166,36 +205,46 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  likes: String(post.likeCount ?? 0),
  replies: String(post.replyCount ?? 0)
  }));
+ const feedPosts = feedMode === 'following'
+  ? visiblePosts.filter((post) => followedAuthorIds.includes(post.authorId))
+  : visiblePosts;
 
  return <>
- <div className="view-heading"><div><div className="eyebrow">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</div><h1>Your world. Your people. Your opportunities.</h1><p>Connect with people, build communities, share ideas, and grow your business — all in one place.</p></div><span className="live-mark"><i /> YOUR CIRCLE</span></div>
- <div className="stories-strip"><button className="story create-story" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}><span className="story-ring add-ring">＋</span><span>Your story</span></button>{remoteStories.map(story=><button className="story" key={story.id} type="button" onClick={()=>setStoryViewer(story)}><span className="story-ring tone-0"><Avatar image={story.author?.avatar_url||'photo-1534528741775-53994a69daeb'} name={story.author?.display_name||story.author?.username||'Member'}/></span><span>{(story.author?.display_name||story.author?.username||'Member').split(' ')[0]}</span></button>)}</div>
- <section className="composer panel"><Avatar image={userAvatar || 'photo-1534528741775-53994a69daeb'} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
+ <div className="view-heading"><div><div className="eyebrow">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</div><h1>Your world. Your people. Your opportunities.</h1><p>Connect with people, build communities, share ideas, and grow your business - all in one place.</p></div><span className="live-mark"><i /> YOUR CIRCLE</span></div>
+ <div className="home-feed-tabs" role="group" aria-label="Choose your home feed">
+  <button type="button" aria-pressed={feedMode === 'space'} className={feedMode === 'space' ? 'active' : ''} onClick={() => setFeedMode('space')}>Your Space</button>
+  <button type="button" aria-pressed={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following</button>
+ </div>
+ <div className="stories-strip"><button className="story create-story" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}><span className="story-ring add-ring">+</span><span>Your story</span></button>{remoteStories.map(story=><button className="story" key={story.id} type="button" onClick={()=>setStoryViewer(story)}><span className="story-ring tone-0"><Avatar image={story.author?.avatar_url||'photo-1534528741775-53994a69daeb'} name={story.author?.display_name||story.author?.username||'Member'}/></span><span>{(story.author?.display_name||story.author?.username||'Member').split(' ')[0]}</span></button>)}</div>
+ <section className="composer panel"><Avatar image={userAvatar || 'photo-1534528741775-53994a69daeb'} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><AiWritingAssistant draft={draft} setDraft={setDraft} accessToken={accessToken}/><div className="composer-actions">
  <div className="composer-tools" aria-label="Post options">
  <label className="composer-file-button" title="Attach a photo or video"> <span>Add photo/video</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event=>setMediaFile(event.target.files?.[0]||null)}/></label>
  <button type="button" className="composer-story-action" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))} title="Open your profile story tools"> <span>Add to story</span></button>
  <span className="composer-audience-label" aria-label="Post audience is public"> <span>Public audience</span></span>
  </div>
- {mediaFile && <div className="composer-selected-media"><span>Attached: {mediaFile.name}</span><button type="button" onClick={()=>setMediaFile(null)} aria-label="Remove attachment">×</button></div>}
+ {mediaFile && <div className="composer-selected-media"><span>Attached: {mediaFile.name}</span><button type="button" onClick={()=>setMediaFile(null)} aria-label="Remove attachment">x</button></div>}
  <button className="button primary small-button composer-share-button" type="button" onClick={publish} disabled={!draft.trim()&&!mediaFile} aria-label="Share post">{'Share post'} <span aria-hidden="true"></span></button>
  </div></div></section>
- <div className="feed-toolbar"><div><span className="eyebrow">YOUR COMMUNITY</span><h2>Latest from your world</h2><p>Updates from people and communities you follow.</p></div></div>
- {visiblePosts.length === 0 ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">A FRESH START</span><h2>Your feed is ready to grow.</h2><p>Updates from people and communities you follow will appear here. Share a post or discover your community to get started.</p><div className="home-empty-actions"><button className="button primary" type="button" onClick={()=>document.querySelector('.composer textarea')?.focus()}>Create your first post</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Discover people</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'groups'}))}>Explore groups</button></div></div></section> : <div className="feed-list">{visiblePosts.map((post) => <article className="post panel" key={post.id}>
- <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified">✓</span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}>•••</button></header>
+ <div className="feed-toolbar"><div><span className="eyebrow">YOUR COMMUNITY</span><h2>{feedMode === 'following' ? 'People you follow' : 'Latest from your world'}</h2><p>{feedMode === 'following' ? 'Posts from accounts you follow.' : 'Updates from people and communities across your space.'}</p></div></div>
+ {feedMode === 'following' && followingLoading ? <section className="home-empty-state panel" role="status" aria-live="polite"><div className="home-empty-copy"><span className="eyebrow">FOLLOWING</span><h2>Loading posts from your follows...</h2><p>We're checking the accounts you follow.</p></div></section>
+ : feedMode === 'following' && followingError ? <section className="home-empty-state panel" role="alert"><div className="home-empty-copy"><span className="eyebrow">FEED UNAVAILABLE</span><h2>Following posts could not be loaded.</h2><p>{followingError}</p><button className="button outline" type="button" onClick={() => setFollowingRetry((retry) => retry + 1)}>Try again</button></div></section>
+ : feedPosts.length === 0 && feedMode === 'following' ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">YOUR FOLLOWING FEED</span><h2>No posts from accounts you follow yet.</h2><p>Follow members to see their posts here. Your Space continues to show the existing general feed.</p><button className="button outline" type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'discover' }))}>Discover members</button></div></section>
+ : feedPosts.length === 0 ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">A FRESH START</span><h2>Your feed is ready to grow.</h2><p>Updates from people and communities you follow will appear here. Share a post or discover your community to get started.</p><div className="home-empty-actions"><button className="button primary" type="button" onClick={()=>document.querySelector('.composer textarea')?.focus()}>Create your first post</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Discover people</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'groups'}))}>Explore groups</button></div></div></section> : <div className="feed-list">{feedPosts.map((post) => <article className="post panel" data-post-id={post.id} tabIndex={-1} key={post.id}>
+ <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified">✓</span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}>...</button></header>
  <p className="post-copy">{post.text}</p>{(post.photoUrl || post.caption) && <div className="post-image"><img src={post.photoUrl || imageUrl(post.photo, 900, 600)} alt={post.caption} />{post.caption && <span className="image-caption">{post.caption}</span>}</div>}
- <div className="post-reactions"><span className="reaction-stack"><i>♥</i><i></i></span><span>{post.likes} appreciations</span><span className="reply-count">{post.replies} replies</span></div>
- <div className="post-actions"><button type="button" className={liked.includes(post.id) ? 'is-liked' : ''} onClick={() => onToggleLike ? onToggleLike(post.id, liked.includes(post.id)) : setLiked((current) => current.includes(post.id) ? current.filter((id) => id !== post.id) : [...current, post.id])}><span>♡</span> Appreciate</button><button type="button" onClick={()=>openComments(remotePosts?.find(item=>item.id===post.id)||post)}><span>◯</span> Reply</button><button type="button" onClick={()=>sharePost(post)}><span></span> Share</button></div>
+ <div className="post-reactions"><span className="reaction-stack"><i>â™¥</i><i></i></span><span>{post.likes} appreciations</span><span className="reply-count">{post.replies} replies</span></div>
+ <div className="post-actions"><button type="button" className={liked.includes(post.id) ? 'is-liked' : ''} onClick={() => onToggleLike ? onToggleLike(post.id, liked.includes(post.id)) : setLiked((current) => current.includes(post.id) ? current.filter((id) => id !== post.id) : [...current, post.id])}><span>♡</span> Appreciate</button><button type="button" onClick={()=>openComments(remotePosts?.find(item=>item.id===post.id)||post)}><span>Reply</span> Reply</button><button type="button" onClick={()=>sharePost(post)}><span></span> Share</button></div>
  </article>)}</div>}
  <aside className="mobile-suggestions panel"><div className="section-title"><div><span className="eyebrow">DISCOVER</span><h2>Find your next circle</h2></div><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'friends'}))}>Search members </button></div></aside>
- {reportPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel report-modal"><header><h2>Report this post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report">×</button></header><p className="support-note">Reports are reviewed by authorized Ofsocio staff. Please report content that violates community rules.</p><form onSubmit={submitReport}><label>Reason<select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option value="spam">Spam or misleading</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate or abusive content</option><option value="scam">Scam or fraud</option><option value="unsafe">Unsafe content</option><option value="other">Other</option></select></label><textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} placeholder="Additional details (optional)" maxLength={2000}/><button className="button primary" disabled={reportBusy}>{reportBusy?'Submitting…':'Submit report'}</button></form></section></div>}
- {commentPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel"><header><h2>Replies</h2><button type="button" onClick={()=>setCommentPost(null)} aria-label="Close replies">×</button></header><div className="comments-list">{comments.length?comments.map(comment=><article className="comment-row" key={comment.id}><strong>{comment.author?.display_name||comment.author?.username||'Ofsocio member'}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString()}</small></article>):<div className="empty-state">No replies yet. Start the conversation.</div>}</div><form onSubmit={submitComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a reply…" maxLength={2000} required/><button className="button primary" disabled={commentBusy}>{commentBusy?'Sending…':'Reply'}</button></form></section></div>}
- {storyViewer&&<div className="story-viewer" role="dialog" aria-modal="true"><button className="story-viewer-close" onClick={()=>setStoryViewer(null)} type="button" aria-label="Close story">×</button>{storyViewer.media_type==='video'?<video src={storyViewer.signed_url} controls autoPlay/>:<img src={storyViewer.signed_url} alt={storyViewer.caption||'Story'}/>}<div className="story-viewer-caption"><strong>{storyViewer.author?.display_name||storyViewer.author?.username||'Ofsocio member'}</strong><p>{storyViewer.caption}</p><small>Expires {new Date(storyViewer.expires_at).toLocaleString()}</small></div></div>}
+ {reportPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel report-modal"><header><h2>Report this post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report">x</button></header><p className="support-note">Reports are reviewed by authorized Ofsocio staff. Please report content that violates community rules.</p><form onSubmit={submitReport}><label>Reason<select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option value="spam">Spam or misleading</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate or abusive content</option><option value="scam">Scam or fraud</option><option value="unsafe">Unsafe content</option><option value="other">Other</option></select></label><textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} placeholder="Additional details (optional)" maxLength={2000}/><button className="button primary" disabled={reportBusy}>{reportBusy?'Submitting...':'Submit report'}</button></form></section></div>}
+ {commentPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel"><header><h2>Replies</h2><button type="button" onClick={()=>setCommentPost(null)} aria-label="Close replies">x</button></header><div className="comments-list">{comments.length?comments.map(comment=><article className="comment-row" key={comment.id}><strong>{comment.author?.display_name||comment.author?.username||'Ofsocio member'}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString()}</small></article>):<div className="empty-state">No replies yet. Start the conversation.</div>}</div><form onSubmit={submitComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a reply..." maxLength={2000} required/><button className="button primary" disabled={commentBusy}>{commentBusy?'Sending...':'Reply'}</button></form></section></div>}
+ {storyViewer&&<div className="story-viewer" role="dialog" aria-modal="true"><button className="story-viewer-close" onClick={()=>setStoryViewer(null)} type="button" aria-label="Close story">x</button>{storyViewer.media_type==='video'?<video src={storyViewer.signed_url} controls autoPlay/>:<img src={storyViewer.signed_url} alt={storyViewer.caption||'Story'}/>}<div className="story-viewer-caption"><strong>{storyViewer.author?.display_name||storyViewer.author?.username||'Ofsocio member'}</strong><p>{storyViewer.caption}</p><small>Expires {new Date(storyViewer.expires_at).toLocaleString()}</small></div></div>}
  </>;
 }
 
 function FriendsView({ following, toggleFollowing }) {
  const [tab, setTab] = useState('Discover');
- return <><div className="view-heading"><div><div className="eyebrow">YOUR PEOPLE, YOUR PACE</div><h1>Circles</h1><p>Friendship and following, kept intentionally separate.</p></div><button className="button primary">Find people <span></span></button></div><div className="segmented">{['Discover', 'Requests', 'Following', 'Followers'].map((item) => <button className={tab === item ? 'active' : ''} onClick={() => setTab(item)} key={item} type="button">{item}{item === 'Requests' && <b>2</b>}</button>)}</div><div className="people-grid">{(tab === 'Requests' ? people.slice(1) : people).map((person, index) => <article className="person-card panel" key={person.name}><div className={`person-cover cover-${index}`} /><Avatar image={person.image} name={person.name} size="large" /><div className="person-info"><h3>{person.name}</h3><span>{person.detail}</span><p>{index === 0 ? 'Collecting places, people and small moments.' : 'Good conversations start somewhere.'}</p><div className="mutuals"><span className="mini-faces">●●●</span> {12 + index * 6} mutuals</div><button className={`button ${following.includes(person.name) ? 'outline' : 'primary'} full-button`} onClick={() => toggleFollowing(person.name)} type="button">{following.includes(person.name) ? 'Following' : tab === 'Requests' ? 'Accept request' : '＋ Follow'}</button>{tab === 'Requests' && <button className="text-button" type="button">Decline</button>}</div></article>)}</div></>;
+ return <><div className="view-heading"><div><div className="eyebrow">YOUR PEOPLE, YOUR PACE</div><h1>Circles</h1><p>Friendship and following, kept intentionally separate.</p></div><button className="button primary">Find people <span></span></button></div><div className="segmented">{['Discover', 'Requests', 'Following', 'Followers'].map((item) => <button className={tab === item ? 'active' : ''} onClick={() => setTab(item)} key={item} type="button">{item}{item === 'Requests' && <b>2</b>}</button>)}</div><div className="people-grid">{(tab === 'Requests' ? people.slice(1) : people).map((person, index) => <article className="person-card panel" key={person.name}><div className={`person-cover cover-${index}`} /><Avatar image={person.image} name={person.name} size="large" /><div className="person-info"><h3>{person.name}</h3><span>{person.detail}</span><p>{index === 0 ? 'Collecting places, people and small moments.' : 'Good conversations start somewhere.'}</p><div className="mutuals"><span className="mini-faces">...</span> {12 + index * 6} mutuals</div><button className={`button ${following.includes(person.name) ? 'outline' : 'primary'} full-button`} onClick={() => toggleFollowing(person.name)} type="button">{following.includes(person.name) ? 'Following' : tab === 'Requests' ? 'Accept request' : '+ Follow'}</button>{tab === 'Requests' && <button className="text-button" type="button">Decline</button>}</div></article>)}</div></>;
 }
 
 function MessagesView(props) { return <LiveMessagesView {...props}/>; }
@@ -211,7 +260,7 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  const countryCode = profile?.country_code?.trim()?.toUpperCase();
  const plans = [
  {
- code: 'free', name: 'Ofsocio Free', stage: 'STAGE 01 · PERSONAL', color: 'free',
+ code: 'free', name: 'Ofsocio Free', stage: 'STAGE 01 | PERSONAL', color: 'free',
  price: 'Always free', summary: 'A complete starting point for connecting and participating.',
  benefits: [
  ['Your social space', 'Personal profile, profile photo and bio', 'Feed, posts, comments and reactions', 'Circles, followers and following'],
@@ -220,7 +269,7 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  ], eligibility: 'Available to every member. No paid membership or identity verification required for core social features.'
  },
  {
- code: 'premium', name: 'Ofsocio Premium', stage: 'STAGE 02 · CREATOR', color: 'premium',
+ code: 'premium', name: 'Ofsocio Premium', stage: 'STAGE 02 | CREATOR', color: 'premium',
  price: null, summary: 'Creator-focused tools for members who want to grow and understand their audience.',
  benefits: [
  ['Creator identity', 'Enhanced creator profile presentation', 'Premium profile styling and creator tools'],
@@ -230,7 +279,7 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  ], eligibility: 'Some benefits require verified identity, enabled analytics or an approved promotion workflow. Unavailable tools must be labelled and not presented as active.'
  },
  {
- code: 'business_pro', name: 'Ofsocio Business / Pro', stage: 'STAGE 03 · BUSINESS', color: 'pro',
+ code: 'business_pro', name: 'Ofsocio Business / Pro', stage: 'STAGE 03 | BUSINESS', color: 'pro',
  price: null, summary: 'A professional presence for registered and unregistered businesses, brands and organisations.',
  benefits: [
  ['Business presence', 'Business page with contact details and address', 'Business category and registration status', 'Public business profile sharing'],
@@ -262,7 +311,7 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  <div className="membership-benefit-groups">{activePlan.benefits.map(group => <article className="membership-benefit-group" key={group[0]}><h3>{group[0]}</h3><ul>{group.slice(1).map(item => <li key={item}><span>✓</span>{item}</li>)}</ul></article>)}</div>
  <div className="membership-eligibility"><strong>Eligibility and availability</strong><p>{activePlan.eligibility}</p></div>
  </section>
- <div className="notice panel"><span>ⓘ</span><p>Checkout and payment are not enabled until regional prices, server-side payment verification and membership activation are configured. No payment will be taken from this preview.</p></div>
+ <div className="notice panel"><span>â“˜</span><p>Checkout and payment are not enabled until regional prices, server-side payment verification and membership activation are configured. No payment will be taken from this preview.</p></div>
  </>;
 }
 
@@ -292,7 +341,7 @@ function KycView({ applications = [], onSubmitApplication, accessToken }) {
  <label>Full legal name<input name="legal_name" value={form.legal_name} onChange={update} autoComplete="off" placeholder="As shown on your identity document"/></label>
  <label>Date of birth<input type="date" name="date_of_birth" value={form.date_of_birth} onChange={update}/></label>
  <label>Country of residence<input name="country" value={form.country} onChange={update} maxLength={2} placeholder="NG"/></label>
- <label>Identity document type<select name="document_type" value={form.document_type} onChange={update}><option value="national_id">National identity card</option><option value="passport">Passport</option><option value="drivers_license">Driver’s licence</option><option value="voter_card">Voter card (if provider accepts)</option></select></label>
+ <label>Identity document type<select name="document_type" value={form.document_type} onChange={update}><option value="national_id">National identity card</option><option value="passport">Passport</option><option value="drivers_license">Driver's licence</option><option value="voter_card">Voter card (if provider accepts)</option></select></label>
  <label>Document number<input name="document_number" value={form.document_number} onChange={update} autoComplete="off" placeholder="Provider-required document number"/></label>
  <label>Residential address<input name="address" value={form.address} onChange={update} placeholder="Street and house number"/></label>
  <label>City<input name="city" value={form.city} onChange={update}/></label><label>State / region<input name="state" value={form.state} onChange={update}/></label><label>Postal code (if applicable)<input name="postal_code" value={form.postal_code} onChange={update}/></label>
@@ -304,7 +353,7 @@ function KycView({ applications = [], onSubmitApplication, accessToken }) {
  <label>Business address<input name="address" value={form.address} onChange={update}/></label><label>City<input name="city" value={form.city} onChange={update}/></label><label>State / region<input name="state" value={form.state} onChange={update}/></label><label>Country<input name="country" value={form.country} onChange={update} maxLength={2}/></label>
  </div>}
  <div className="kyc-section-heading"><span>STEP 02</span><div><h2>Document checklist</h2><p>These are preview controls only. Files remain in this browser and are not uploaded.</p></div></div>
- <div className="kyc-file-grid">{type === 'individual' ? <>{fileField('document_front','Identity document — front','image/*,.pdf')}{fileField('document_back','Identity document — back (if applicable)','image/*,.pdf')}{fileField('selfie','Selfie / liveness image (provider requirement)','image/*')}{fileField('proof_of_address','Proof of address (if required)','image/*,.pdf')}</> : <>{fileField('business_document','Business registration / supporting document','image/*,.pdf')}{fileField('document_front','Representative identity document — front','image/*,.pdf')}{fileField('document_back','Representative identity document — back','image/*,.pdf')}{fileField('proof_of_address','Business address proof (if required)','image/*,.pdf')}</>}</div>
+ <div className="kyc-file-grid">{type === 'individual' ? <>{fileField('document_front','Identity document - front','image/*,.pdf')}{fileField('document_back','Identity document - back (if applicable)','image/*,.pdf')}{fileField('selfie','Selfie / liveness image (provider requirement)','image/*')}{fileField('proof_of_address','Proof of address (if required)','image/*,.pdf')}</> : <>{fileField('business_document','Business registration / supporting document','image/*,.pdf')}{fileField('document_front','Representative identity document - front','image/*,.pdf')}{fileField('document_back','Representative identity document - back','image/*,.pdf')}{fileField('proof_of_address','Business address proof (if required)','image/*,.pdf')}</>}</div>
  <div className="kyc-consent"><input type="checkbox" id="kyc-consent"/><label htmlFor="kyc-consent">I understand verification is handled by an approved provider and that Ofsocio should only retain the verification result and provider reference where possible.</label></div>
  <button className="button primary" type="submit" disabled>{'Secure verification provider not connected'}</button>
  <p className="kyc-safety-note">Do not enter real personal data or select real identity documents in this preview. The form is not connected to a secure KYC provider or backend submission workflow.</p>
@@ -325,12 +374,12 @@ function SupportView({ faqOnly = false }) {
  { question: 'How do Events and Live work?', answer: 'Events can be published and members can RSVP. Live rooms can be scheduled with a stream link. Video is hosted by the selected external provider until Ofsocio adds native streaming.' },
  { question: 'How do I contact customer service?', answer: 'Open Customer Service to create a support ticket and review your existing cases. Staff replies and ticket status appear in your member support history.' }
  ];
- return <><div className="view-heading"><div><div className="eyebrow">{faqOnly ? 'ANSWERS, WITHOUT THE RUNAROUND' : 'HERE WHEN YOU NEED A HAND'}</div><h1>{faqOnly ? 'Help & FAQ' : 'AI Support'}</h1><p className={faqOnly ? 'faq-intro-copy' : ''}>{faqOnly ? 'Clear answers about your account, safety and membership.' : 'Ask about Ofsocio. For sensitive issues, we’ll help you reach a person.'}</p></div></div><div className="support-layout"><section className="support-main panel"><div className="support-head"><div className="support-spark"></div><div><strong>{faqOnly ? 'Frequently asked' : 'Ofsocio Support'}</strong><span>{faqOnly ? 'Account, privacy, business and community help' : 'AI and human support status'}</span></div></div>{faqOnly ? <div className="faq-list">{faqs.map((item, index) => <details key={item.question}><summary><span>{String(index + 1).padStart(2,'0')}</span>{item.question}<b>＋</b></summary><p>{item.answer}</p></details>)}</div> : <><div className="assistant-message"><span className="assistant-avatar"></span><p>Hi Ada. I can help you find settings, understand membership, or get support with a safety concern. What’s on your mind?</p></div>{asked.map((item, index) => <React.Fragment key={index}><div className="user-message">{item}</div><div className="assistant-message"><span className="assistant-avatar"></span><p>I can point you in the right direction. For account-specific or sensitive issues, please use the human support path in Security Centre.</p></div></React.Fragment>)}<div className="prompt-chips">{['Privacy settings', 'Premium plans', 'Report a scam'].map((item) => <button type="button" onClick={() => setAsked([...asked, item])} key={item}>{item} </button>)}</div><form className="support-input" onSubmit={(event) => { event.preventDefault(); if (question.trim()) { setAsked([...asked, question.trim()]); setQuestion(''); } }}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question..."/><button type="submit" aria-label="Send question"></button></form><small className="support-note">AI-generated guidance can be wrong. It cannot decide KYC, fraud, account enforcement or payment disputes.</small></>}</section><aside className="support-sidebar panel"><span className="eyebrow">POPULAR TOPICS</span>{['Your account', 'Privacy & safety', 'Membership & billing', 'Groups & community'].map((item, index) => <button className="topic-link" key={item} type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:['profile','privacy','membership','groups'][index]}))}><span>{['', '', '', ''][index]}</span>{item}<b></b></button>)}<div className="human-help"><span>PERSONAL SUPPORT</span><strong>Need a human?</strong><p>Reach our support team for account-specific help.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'support'}))}>Open a support case </button></div></aside></div></>;
+ return <><div className="view-heading"><div><div className="eyebrow">{faqOnly ? 'ANSWERS, WITHOUT THE RUNAROUND' : 'HERE WHEN YOU NEED A HAND'}</div><h1>{faqOnly ? 'Help & FAQ' : 'AI Support'}</h1><p className={faqOnly ? 'faq-intro-copy' : ''}>{faqOnly ? 'Clear answers about your account, safety and membership.' : "Ask about Ofsocio. For sensitive issues, we'll help you reach a person."}</p></div></div><div className="support-layout"><section className="support-main panel"><div className="support-head"><div className="support-spark"></div><div><strong>{faqOnly ? 'Frequently asked' : 'Ofsocio Support'}</strong><span>{faqOnly ? 'Account, privacy, business and community help' : 'AI and human support status'}</span></div></div>{faqOnly ? <div className="faq-list">{faqs.map((item, index) => <details key={item.question}><summary><span>{String(index + 1).padStart(2,'0')}</span>{item.question}<b>+</b></summary><p>{item.answer}</p></details>)}</div> : <><div className="assistant-message"><span className="assistant-avatar"></span><p>Hi Ada. I can help you find settings, understand membership, or get support with a safety concern. What's on your mind?</p></div>{asked.map((item, index) => <React.Fragment key={index}><div className="user-message">{item}</div><div className="assistant-message"><span className="assistant-avatar"></span><p>I can point you in the right direction. For account-specific or sensitive issues, please use the human support path in Security Centre.</p></div></React.Fragment>)}<div className="prompt-chips">{['Privacy settings', 'Premium plans', 'Report a scam'].map((item) => <button type="button" onClick={() => setAsked([...asked, item])} key={item}>{item} </button>)}</div><form className="support-input" onSubmit={(event) => { event.preventDefault(); if (question.trim()) { setAsked([...asked, question.trim()]); setQuestion(''); } }}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question..."/><button type="submit" aria-label="Send question"></button></form><small className="support-note">AI-generated guidance can be wrong. It cannot decide KYC, fraud, account enforcement or payment disputes.</small></>}</section><aside className="support-sidebar panel"><span className="eyebrow">POPULAR TOPICS</span>{['Your account', 'Privacy & safety', 'Membership & billing', 'Groups & community'].map((item, index) => <button className="topic-link" key={item} type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:['profile','privacy','membership','groups'][index]}))}><span>{['', '', '', ''][index]}</span>{item}<b></b></button>)}<div className="human-help"><span>PERSONAL SUPPORT</span><strong>Need a human?</strong><p>Reach our support team for account-specific help.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'support'}))}>Open a support case </button></div></aside></div></>;
 }
 
 function ProfileView({ isPrivate, setIsPrivate, following }) {
  const [tab, setTab] = useState('Posts');
- return <><div className="profile-cover"><div className="cover-lines"/><span className="profile-edit">Edit profile </span></div><section className="profile-summary panel"><Avatar image="photo-1534528741775-53994a69daeb" name="Ada Okafor" size="profile"/><div className="profile-details"><div className="profile-name-row"><div><h1>Ada Okafor <span className="verified"></span></h1><span>@adaokafor · Lagos, Nigeria</span></div><button className={`privacy-toggle ${isPrivate ? 'on' : ''}`} onClick={() => setIsPrivate(!isPrivate)} type="button"><span>{isPrivate ? '' : ''}</span>{isPrivate ? 'Private account' : 'Public account'}<i /></button></div><p>Collecting places, people and small moments. Designer, occasional ocean chaser.</p><div className="profile-stats"><span><strong>128</strong> posts</span><span><strong>2.4k</strong> followers</span><span><strong>{following.length}</strong> following</span></div></div></section><div className="profile-tabs">{['Posts', 'Stories', 'About', 'Friends'].map((item) => <button type="button" className={tab === item ? 'active' : ''} onClick={() => setTab(item)} key={item}>{item}</button>)}</div><div className="profile-content panel"><span className="eyebrow">{tab.toUpperCase()}</span><h2>{tab === 'Posts' ? 'A little more of Ada.' : tab === 'Stories' ? 'The last 24 hours.' : tab === 'About' ? 'The details that make a person.' : 'People in Ada’s circle.'}</h2><p>{isPrivate ? 'Your account is private. Only approved followers can see protected posts and profile details.' : 'Your profile is public. Posts still follow their own audience settings.'}</p><div className="profile-photo-grid">{['photo-1473116763249-2faaef81ccda', 'photo-1500530855697-b586d89ba3ee', 'photo-1470252649378-9c29740c9fa8'].map((image) => <img src={imageUrl(image, 400, 400)} alt="Ada’s recent post" key={image}/>)}</div></div></>;
+ return <><div className="profile-cover"><div className="cover-lines"/><span className="profile-edit">Edit profile </span></div><section className="profile-summary panel"><Avatar image="photo-1534528741775-53994a69daeb" name="Ada Okafor" size="profile"/><div className="profile-details"><div className="profile-name-row"><div><h1>Ada Okafor <span className="verified"></span></h1><span>@adaokafor | Lagos, Nigeria</span></div><button className={`privacy-toggle ${isPrivate ? 'on' : ''}`} onClick={() => setIsPrivate(!isPrivate)} type="button"><span>{isPrivate ? '' : ''}</span>{isPrivate ? 'Private account' : 'Public account'}<i /></button></div><p>Collecting places, people and small moments. Designer, occasional ocean chaser.</p><div className="profile-stats"><span><strong>128</strong> posts</span><span><strong>2.4k</strong> followers</span><span><strong>{following.length}</strong> following</span></div></div></section><div className="profile-tabs">{['Posts', 'Stories', 'About', 'Friends'].map((item) => <button type="button" className={tab === item ? 'active' : ''} onClick={() => setTab(item)} key={item}>{item}</button>)}</div><div className="profile-content panel"><span className="eyebrow">{tab.toUpperCase()}</span><h2>{tab === 'Posts' ? 'A little more of Ada.' : tab === 'Stories' ? 'The last 24 hours.' : tab === 'About' ? 'The details that make a person.' : "People in Ada's circle."}</h2><p>{isPrivate ? 'Your account is private. Only approved followers can see protected posts and profile details.' : 'Your profile is public. Posts still follow their own audience settings.'}</p><div className="profile-photo-grid">{['photo-1473116763249-2faaef81ccda', 'photo-1500530855697-b586d89ba3ee', 'photo-1470252649378-9c29740c9fa8'].map((image) => <img src={imageUrl(image, 400, 400)} alt="Ada's recent post" key={image}/>)}</div></div></>;
 }
 
 function CentreView({ privacy = false, isPrivate, setIsPrivate }) {
@@ -343,60 +392,119 @@ function CentreView({ privacy = false, isPrivate, setIsPrivate }) {
  </>;
 }
 
-function SearchResults({ term, supabase, currentUser, onNotice }) {
+function SearchResults({ term, supabase, currentUser, onNotice, onSearchChange, onOpenPerson, onOpenGroup, onOpenPost }) {
  const [peopleResults, setPeopleResults] = useState([]);
  const [postResults, setPostResults] = useState([]);
+ const [groupResults, setGroupResults] = useState([]);
  const [followingIds, setFollowingIds] = useState([]);
  const [pendingRequests, setPendingRequests] = useState([]);
  const [busyId, setBusyId] = useState('');
+ const [loading, setLoading] = useState(false);
+ const [searchErrors, setSearchErrors] = useState({});
  useEffect(() => {
- if (!supabase || !term.trim()) return undefined;
- let active = true;
- const safe = term.trim().replace(/[%,_]/g, ' ').slice(0, 60);
- Promise.all([
- supabase.from('profiles').select('id,username,display_name,bio,avatar_url').ilike('username', `%${safe}%`).limit(20),
- supabase.from('profiles').select('id,username,display_name,bio,avatar_url').ilike('display_name', `%${safe}%`).limit(20),
- supabase.from('posts').select('id,author_id,body,created_at,visibility').ilike('body', `%${safe}%`).order('created_at',{ascending:false}).limit(20),
- supabase.from('follows').select('followed_id').eq('follower_id',currentUser.id),
- supabase.rpc('get_my_follow_requests')
- ]).then(([usernames,names,posts,follows,requests])=>{
- if(!active) return;
- if(usernames.error) throw usernames.error; if(names.error) throw names.error; if(posts.error) throw posts.error; if(follows.error) throw follows.error; if(requests.error) throw requests.error;
- const combinedPeople = [...(usernames.data||[]),...(names.data||[])];
- setPeopleResults([...new Map(combinedPeople.map(person=>[person.id,person])).values()]); setPostResults(posts.data||[]); setFollowingIds((follows.data||[]).map(x=>x.followed_id)); setPendingRequests((requests.data||[]).filter(x=>x.direction==='outgoing').map(x=>x.profile_id));
- }).catch(error=>{ if(active) onNotice?.(error.message); });
- return ()=>{active=false;};
- },[term,supabase,currentUser?.id]);
- async function toggleFollow(id){
- setBusyId(id);
- try{
- if(followingIds.includes(id)){
- const {error}=await supabase.from('follows').delete().eq('follower_id',currentUser.id).eq('followed_id',id); if(error)throw error;
- setFollowingIds(ids=>ids.filter(x=>x!==id));
- }else if(pendingRequests.includes(id)){
- const {data,error}=await supabase.rpc('get_my_follow_requests'); if(error)throw error;
- const request=(data||[]).find(item=>item.direction==='outgoing'&&item.profile_id===id);
- if(request){const result=await supabase.rpc('cancel_ofsocio_follow_request',{p_request_id:request.request_id});if(result.error)throw result.error;}
- setPendingRequests(ids=>ids.filter(x=>x!==id));
- }else{
- const {data,error}=await supabase.rpc('request_ofsocio_follow',{p_target_id:id}); if(error)throw error;
- if(data==='following')setFollowingIds(ids=>[...ids,id]);
- if(data==='pending')setPendingRequests(ids=>[...ids,id]);
- }
- }catch(error){onNotice?.(error.message);}finally{setBusyId('');}
+  const query = term.trim().replace(/[%,_]/g, ' ').replace(/\s+/g, ' ').slice(0, 64);
+  let active = true;
+  setPeopleResults([]);
+  setPostResults([]);
+  setGroupResults([]);
+  setFollowingIds([]);
+  setPendingRequests([]);
+  setSearchErrors({});
+  if (!supabase || !currentUser?.id || query.length < 2) {
+   setLoading(false);
+   return () => { active = false; };
+  }
+
+  setLoading(true);
+  const timer = window.setTimeout(async () => {
+   const [people, posts, groups] = await Promise.allSettled([
+    searchPeople(currentUser.id, query),
+    supabase.from('posts').select('id,author_id,body,created_at,visibility').ilike('body', `%${query}%`).order('created_at', { ascending: false }).limit(20).then(({ data, error }) => { if (error) throw error; return data || []; }),
+    supabase.from('groups').select('id,owner_id,name,description,category,visibility,created_at').or(`visibility.eq.public,owner_id.eq.${currentUser.id}`).order('created_at', { ascending: false }).limit(100).then(({ data, error }) => { if (error) throw error; return data || []; })
+   ]);
+   if (!active) return;
+   const peopleRows = people.status === 'fulfilled' ? people.value : [];
+   const postRows = posts.status === 'fulfilled' ? posts.value : [];
+   const groupRows = groups.status === 'fulfilled' ? groups.value : [];
+   setPeopleResults(peopleRows);
+   setPostResults(postRows);
+   setGroupResults(groupRows.filter(group => `${group.name || ''} ${group.description || ''} ${group.category || ''}`.toLowerCase().includes(query.toLowerCase())).slice(0, 20));
+   setSearchErrors({
+    people: people.status === 'rejected' ? people.reason?.message || 'Member results could not be loaded.' : '',
+    posts: posts.status === 'rejected' ? posts.reason?.message || 'Post results could not be loaded.' : '',
+    communities: groups.status === 'rejected' ? groups.reason?.message || 'Community results could not be loaded.' : ''
+   });
+
+   if (peopleRows.length) {
+    const [follows, requests] = await Promise.allSettled([
+     supabase.from('follows').select('followed_id').eq('follower_id', currentUser.id).then(({ data, error }) => { if (error) throw error; return data || []; }),
+     supabase.rpc('get_my_follow_requests').then(({ data, error }) => { if (error) throw error; return data || []; })
+    ]);
+    if (!active) return;
+    if (follows.status === 'fulfilled') setFollowingIds(follows.value.map(row => row.followed_id));
+    if (requests.status === 'fulfilled') setPendingRequests(requests.value.filter(row => row.direction === 'outgoing').map(row => row.profile_id));
+    if (follows.status === 'rejected' || requests.status === 'rejected') setSearchErrors(value => ({ ...value, followState: 'Follow status could not be loaded.' }));
+   }
+   setLoading(false);
+  }, 220);
+  return () => { active = false; window.clearTimeout(timer); };
+ }, [term, supabase, currentUser?.id]);
+
+ async function toggleFollow(id) {
+  setBusyId(id);
+  try {
+   if (followingIds.includes(id)) {
+    const { error } = await supabase.from('follows').delete().eq('follower_id', currentUser.id).eq('followed_id', id);
+    if (error) throw error;
+    setFollowingIds(ids => ids.filter(value => value !== id));
+   } else if (pendingRequests.includes(id)) {
+    const { data, error } = await supabase.rpc('get_my_follow_requests');
+    if (error) throw error;
+    const request = (data || []).find(item => item.direction === 'outgoing' && item.profile_id === id);
+    if (request) {
+     const result = await supabase.rpc('cancel_ofsocio_follow_request', { p_request_id: request.request_id });
+     if (result.error) throw result.error;
+    }
+    setPendingRequests(ids => ids.filter(value => value !== id));
+   } else {
+    const { data, error } = await supabase.rpc('request_ofsocio_follow', { p_target_id: id });
+    if (error) throw error;
+    if (data === 'following') setFollowingIds(ids => [...ids, id]);
+    if (data === 'pending') setPendingRequests(ids => [...ids, id]);
+   }
+  } catch (error) { onNotice?.(error.message); }
+  finally { setBusyId(''); }
  }
 
- return <section className="search-results-live"><div className="view-heading"><div><div className="eyebrow">SEARCH OFSOCIO</div><h1>Results for “{term}”</h1><p>People and posts matching your search.</p></div></div><section className="panel admin-report-panel"><h2>People</h2>{peopleResults.length?peopleResults.map(person=><article className="admin-report-row search-person" key={person.id}><div><strong>{person.display_name||person.username||'Ofsocio member'}</strong><p>@{person.username||'member'} · {person.bio||'Ofsocio member'}</p></div>{person.id!==currentUser.id&&<button className="button outline small-button" disabled={busyId===person.id} onClick={()=>toggleFollow(person.id)}>{followingIds.includes(person.id)?'Following':pendingRequests.includes(person.id)?'Requested':'Follow'}</button>}</article>):<div className="empty-state">No people found.</div>}</section><section className="panel admin-report-panel"><h2>Posts</h2>{postResults.length?postResults.map(post=><article className="admin-report-row" key={post.id}><p>{post.body}</p><small>{new Date(post.created_at).toLocaleString()}</small></article>):<div className="empty-state">No posts found.</div>}</section></section>;
+ const query = term.trim();
+ return <section className="search-results-live" aria-busy={loading}>
+  <div className="view-heading"><div><div className="eyebrow">SEARCH OFSOCIO</div><h1>{query.length >= 2 ? `Results for "${term}"` : "Find your people and ideas"}</h1><p>Search members, posts and communities across Ofsocio.</p></div></div>
+  <label className="mobile-search-entry"><span aria-hidden="true">&#128269;</span><input autoFocus={typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches} value={term} onChange={event => onSearchChange?.(event.target.value)} placeholder="Search people, posts and communities" aria-label="Search Ofsocio"/></label>
+  {loading && <p className="search-state" role="status" aria-live="polite">Searching Ofsocio...</p>}
+  {!loading && query.length < 2 && <p className="search-state" role="status">Enter at least 2 characters to search.</p>}
+  {query.length >= 2 && <>
+   <section className="panel admin-report-panel" aria-labelledby="search-people-heading"><h2 id="search-people-heading">People</h2>
+    {searchErrors.people ? <p className="search-state search-error" role="alert">{searchErrors.people}</p> : peopleResults.length ? peopleResults.map(person => <article className="admin-report-row search-person" key={person.id}><div><button className="search-result-open" type="button" onClick={() => onOpenPerson?.(person)}>{person.display_name || (person.username ? `@${person.username}` : 'Ofsocio member')}</button><p>{person.username ? `@${person.username}` : 'Ofsocio member'}{person.is_private ? ' | Private account' : ''}</p></div>{person.id !== currentUser.id && <button className="button outline small-button" disabled={busyId === person.id} onClick={() => toggleFollow(person.id)}>{busyId === person.id ? 'Working...' : followingIds.includes(person.id) ? 'Following' : pendingRequests.includes(person.id) ? 'Requested' : person.is_private ? 'Request to follow' : 'Follow'}</button>}</article>) : !loading && <div className="empty-state">No visible members found.</div>}
+    {searchErrors.followState && <p className="search-state search-error" role="alert">{searchErrors.followState}</p>}
+   </section>
+   <section className="panel admin-report-panel" aria-labelledby="search-posts-heading"><h2 id="search-posts-heading">Posts</h2>
+    {searchErrors.posts ? <p className="search-state search-error" role="alert">{searchErrors.posts}</p> : postResults.length ? postResults.map(post => <article className="admin-report-row" key={post.id}><button className="search-result-open" type="button" onClick={() => onOpenPost?.(post)}>{post.body || 'Open post'}</button><small>{new Date(post.created_at).toLocaleString()}</small></article>) : !loading && <div className="empty-state">No visible posts found.</div>}
+   </section>
+   <section className="panel admin-report-panel" aria-labelledby="search-communities-heading"><h2 id="search-communities-heading">Communities</h2>
+    {searchErrors.communities ? <p className="search-state search-error" role="alert">{searchErrors.communities}</p> : groupResults.length ? groupResults.map(group => <article className="admin-report-row" key={group.id}><div><button className="search-result-open" type="button" onClick={() => onOpenGroup?.(group)}>{group.name}</button><p>{group.description || 'Ofsocio community'} | {group.visibility === 'public' ? 'Public' : 'Your private community'}</p></div></article>) : !loading && <div className="empty-state">No visible communities found.</div>}
+   </section>
+  </>}
+ </section>;
 }
 
 function Sidebar({ view, setView, onSignOut, preview, exitLabel, currentUser, remoteProfile }) {
  const accountName = remoteProfile?.username || remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Ofsocio member';
- return <aside className="desktop-sidebar"><a className="wordmark" href="#home" aria-label="Ofsocio home" onClick={(event) => { event.preventDefault(); setView('home'); }}><span className="ofsocio-wordmark">ofsocio</span><small className="ofsocio-tagline"><span className="brand-tag-social">social</span><span className="tag-separator"> · </span><span className="brand-tag-business">business</span><span className="tag-separator"> · </span><span className="brand-tag-commerce">commerce</span></small></a><button className="account-chip" type="button" onClick={() => setView('profile')} aria-label={`Open profile ${accountName}`}><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={accountName}/><span className="account-chip-name"><strong>{accountName}</strong></span></button><div className="side-nav">{navigation.map((group) => <div className="nav-group" key={group.section}><div className="nav-caption">{group.section}</div>{group.items.map(([id, label]) => <button className={`side-link ${view === id ? 'active' : ''}`} type="button" key={id} onClick={() => setView(id)}><span className="side-link-label">{label}</span>{id === 'messages' && <i className="unread-dot"/>}</button>)}</div>)}</div><div className="sidebar-bottom"><button className="side-link" onClick={() => setView('privacy')} type="button">Privacy settings</button><button className="side-link" onClick={onSignOut} type="button">{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button></div></aside>;
+ return <aside className="desktop-sidebar"><a className="wordmark" href="#home" aria-label="Ofsocio home" onClick={(event) => { event.preventDefault(); setView('home'); }}><span className="ofsocio-wordmark">ofsocio</span><small className="ofsocio-tagline"><span className="brand-tag-social">social</span><span className="tag-separator"> | </span><span className="brand-tag-business">business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">commerce</span></small></a><button className="account-chip" type="button" onClick={() => setView('profile')} aria-label={`Open profile ${accountName}`}><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={accountName}/><span className="account-chip-name"><strong>{accountName}</strong></span></button><div className="side-nav">{navigation.map((group) => <div className="nav-group" key={group.section}><div className="nav-caption">{group.section}</div>{group.items.map(([id, label]) => <button className={`side-link ${view === id ? 'active' : ''}`} type="button" key={id} onClick={() => setView(id)}><span className="side-link-label">{label}</span>{id === 'messages' && <i className="unread-dot"/>}</button>)}</div>)}</div><div className="sidebar-bottom"><button className="side-link" onClick={() => setView('privacy')} type="button">Privacy settings</button><button className="side-link" onClick={onSignOut} type="button">{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button></div></aside>;
 }
 
 function RightRail({ view, currentUser, remoteProfile }) {
  const name = remoteProfile?.username || remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Ofsocio member';
- return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-block"><div className="rail-heading"><div><span className="eyebrow">DISCOVER</span><h3>Find good people</h3></div></div><p className="support-note">Search by username or display name to find members and follow or request to follow them.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Search members </button></div><div className="rail-promo"><span className="promo-star"></span><span className="eyebrow">OFSOCIO PLUS</span><h3>Turn your presence into opportunity.</h3><p>Unlock creator tools, promote your products and services, and access exclusive features.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore OFSOCIO PLUS </button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo">ofsocio</strong><span>Social · Business · Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About · Community · Privacy · Terms<br/>© 2026 Ofsocio</small></footer></aside>;
+ return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-block"><div className="rail-heading"><div><span className="eyebrow">DISCOVER</span><h3>Find good people</h3></div></div><p className="support-note">Search by username or display name to find members and follow or request to follow them.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Search members </button></div><div className="rail-promo"><span className="promo-star"></span><span className="eyebrow">OFSOCIO PLUS</span><h3>Turn your presence into opportunity.</h3><p>Unlock creator tools, promote your products and services, and access exclusive features.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore OFSOCIO PLUS </button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo">ofsocio</strong><span>Social | Business | Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About | Community | Privacy | Terms<br/>(c) 2026 Ofsocio</small></footer></aside>;
 }
 
 export default function SocialShell({ preview = false, onExit, accessToken, exitLabel, supabase, currentUser }) {
@@ -406,6 +514,9 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const [isPrivate, setIsPrivate] = useState(false);
  const [mobileMenu, setMobileMenu] = useState(false);
  const [search, setSearch] = useState('');
+ const [discoverSearchSeed, setDiscoverSearchSeed] = useState('');
+ const [groupSearchSeed, setGroupSearchSeed] = useState('');
+ const [postToOpen, setPostToOpen] = useState('');
  const [showCreateChooser, setShowCreateChooser] = useState(false);
  const [startStoryCreation, setStartStoryCreation] = useState(0);
  const [startReelCreation, setStartReelCreation] = useState(0);
@@ -415,6 +526,8 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const [membershipCatalog, setMembershipCatalog] = useState(null);
  const [membershipFocus, setMembershipFocus] = useState('free');
  const [notificationsOpen, setNotificationsOpen] = useState(false);
+ const [ofsocioAiOpen, setOfsocioAiOpen] = useState(false);
+ const [ofsocioAiDraft, setOfsocioAiDraft] = useState('');
  const [kycApplications, setKycApplications] = useState([]);
  const [apiNotice, setApiNotice] = useState('');
 
@@ -524,6 +637,33 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  window.scrollTo({ top: 0, behavior: 'smooth' });
  }
 
+ useEffect(() => {
+  if (!postToOpen || view !== 'home') return;
+  const postElement = [...document.querySelectorAll('[data-post-id]')].find(element => element.dataset.postId === postToOpen);
+  if (postElement) {
+   postElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+   postElement.focus({ preventScroll: true });
+  } else {
+   setApiNotice('That post is not available in the current feed.');
+  }
+  setPostToOpen('');
+ }, [postToOpen, view, remotePosts]);
+
+ function openSearchPerson(person, term) {
+  setDiscoverSearchSeed(person.username ? `@${person.username}` : term);
+  navigate('discover');
+ }
+
+ function openSearchGroup(group) {
+  setGroupSearchSeed(group.name || '');
+  navigate('groups');
+ }
+
+ function openSearchPost(post) {
+  setPostToOpen(post.id);
+  navigate('home');
+ }
+
  function chooseContentType(type) {
  setShowCreateChooser(false);
  setSearch('');
@@ -629,24 +769,47 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  }, []);
 
  const toggleFollowing = (name) => setFollowing((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
- const titles = { home: 'Your Space', promote: 'Promote', discover: 'Discover', friends: 'Circles', reels: 'Reels', messages: 'Messages', groups: 'Groups', events: 'Events', live: 'Live', business: 'Business', dashboard: 'Business Dashboard', profile: 'Your profile', membership: 'Membership', premium: 'Ofsocio Premium', kyc: 'Verification', support: 'Customer Service', faq: 'Help & FAQ', security: 'Security Centre', privacy: 'Privacy Centre' };
+ const titles = { home: 'Your Space', search: 'Search', promote: 'Promote', discover: 'Discover', friends: 'Circles', reels: 'Reels', messages: 'Messages', groups: 'Groups', events: 'Events', live: 'Live', business: 'Business', dashboard: 'Business Dashboard', profile: 'Your profile', membership: 'Membership', premium: 'Ofsocio Premium', kyc: 'Verification', support: 'Customer Service', faq: 'Help & FAQ', security: 'Security Centre', privacy: 'Privacy Centre' };
 
  return <div className={`ofsocio-app view-${view}`}>
  <Sidebar view={view} setView={navigate} onSignOut={onExit} preview={preview} exitLabel={exitLabel} currentUser={currentUser} remoteProfile={remoteProfile}/>
- <div className="app-body"><header className="topbar"><button className="mobile-brand" onClick={() => navigate('home')} type="button" aria-label="Ofsocio home"><span className="ofsocio-wordmark">ofsocio</span></button><div className="global-search"><span></span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people, circles and ideas" aria-label="Search Ofsocio"/><kbd>⌘ K</kbd></div><div className="top-actions"><button className="top-create" onClick={() => setShowCreateChooser(true)} type="button"><span>＋</span> Create</button><button className="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)}><span className="notification-glyph">●</span></button><button className="top-avatar" onClick={() => navigate('profile')} type="button"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'}/></button><button className="mobile-more-trigger" type="button" aria-label="More navigation" aria-expanded={mobileMenu} aria-controls="ofsocio-mobile-more-menu" onClick={() => setMobileMenu(open => !open)}><span aria-hidden="true">•••</span></button></div></header>
- {notificationsOpen && <section className="notification-panel panel" role="dialog" aria-label="Notifications"><div className="notification-panel-head"><div><span className="eyebrow">YOUR UPDATES</span><h2>Notifications</h2></div><button type="button" className="notification-close" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}>×</button></div><div className="notification-empty"><span className="notification-empty-icon"></span><h3>You’re all caught up</h3><p>When someone interacts with your posts, follows you, or sends an update, you’ll see it here.</p><button type="button" className="text-link" onClick={() => navigate('privacy')}>Review account settings </button></div></section>}
- {showCreateChooser && <div className="create-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="create-choice-title" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateChooser(false); }}><section className="create-choice-modal panel"><header><div><span className="eyebrow">SHARE SOMETHING</span><h2 id="create-choice-title">What would you like to create?</h2><p>Choose a format to continue.</p></div><button type="button" className="create-choice-close" onClick={() => setShowCreateChooser(false)} aria-label="Close create menu">×</button></header><div className="create-choice-options"><button type="button" onClick={() => chooseContentType('post')}><span className="create-choice-icon post-icon"></span><span><strong>Post</strong><small>Share an update, photo or video with your audience.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('story')}><span className="create-choice-icon story-icon"></span><span><strong>Story</strong><small>Share a moment that disappears after 24 hours.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('reel')}><span className="create-choice-icon reel-icon">▶</span><span><strong>Reel</strong><small>Publish a short video for the Ofsocio community.</small></span><b></b></button></div></section></div>}
- {preview && <div className="preview-banner"><span>LOCAL PREVIEW</span> Sample content and local-only interactions. Your Ofsocio account data is not connected in this preview.<button onClick={onExit} type="button">{exitLabel || 'Exit preview'} <b>×</b></button></div>}
+ <div className="app-body"><header className="topbar">
+  <button className="top-avatar header-profile" onClick={() => navigate('profile')} type="button" aria-label="Your profile">
+    <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'}/>
+  </button>
+  <button className="mobile-brand header-brand-center" onClick={() => navigate('home')} type="button" aria-label="Ofsocio home">
+    <span className="ofsocio-brand-lockup">
+      <span className="ofsocio-wordmark" aria-label="Ofsocio">
+        <span className="brand-letter brand-o1">o</span><span className="brand-letter brand-f">f</span><span className="brand-letter brand-s">s</span><span className="brand-letter brand-o2">o</span><span className="brand-letter brand-c">c</span><span className="brand-letter brand-i">i</span><span className="brand-letter brand-o3">o</span>
+      </span>
+    </span>
+  </button>
+  <div className="header-right">
+    <div className="global-search">
+      <span className="header-search-icon" aria-hidden="true">&#128269;</span>
+      <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people, circles and ideas" aria-label="Search Ofsocio"/>
+      <kbd>Ctrl K</kbd>
+    </div>
+    <div className="top-actions">
+      <button className="top-create" onClick={() => setShowCreateChooser(true)} type="button"><span>+</span> Create</button>
+      <button className="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)}><span className="notification-glyph">&#9675;</span></button>
+      <button className="mobile-more-trigger" type="button" aria-label="More navigation" aria-expanded={mobileMenu} aria-controls="ofsocio-mobile-more-menu" onClick={() => setMobileMenu(open => !open)}><span aria-hidden="true">...</span></button>
+    </div>
+  </div>
+</header>
+ {notificationsOpen && <section className="notification-panel panel" role="dialog" aria-label="Notifications"><div className="notification-panel-head"><div><span className="eyebrow">YOUR UPDATES</span><h2>Notifications</h2></div><button type="button" className="notification-close" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}>x</button></div><div className="notification-empty"><span className="notification-empty-icon"></span><h3>You're all caught up</h3><p>When someone interacts with your posts, follows you, or sends an update, you'll see it here.</p><button type="button" className="text-link" onClick={() => navigate('privacy')}>Review account settings </button></div></section>}
+ {showCreateChooser && <div className="create-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="create-choice-title" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateChooser(false); }}><section className="create-choice-modal panel"><header><div><span className="eyebrow">SHARE SOMETHING</span><h2 id="create-choice-title">What would you like to create?</h2><p>Choose a format to continue.</p></div><button type="button" className="create-choice-close" onClick={() => setShowCreateChooser(false)} aria-label="Close create menu">x</button></header><div className="create-choice-options"><button type="button" onClick={() => chooseContentType('post')}><span className="create-choice-icon post-icon"></span><span><strong>Post</strong><small>Share an update, photo or video with your audience.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('story')}><span className="create-choice-icon story-icon"></span><span><strong>Story</strong><small>Share a moment that disappears after 24 hours.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('reel')}><span className="create-choice-icon reel-icon">Play</span><span><strong>Reel</strong><small>Publish a short video for the Ofsocio community.</small></span><b></b></button></div></section></div>}
+ {preview && <div className="preview-banner"><span>LOCAL PREVIEW</span> Sample content and local-only interactions. Your Ofsocio account data is not connected in this preview.<button onClick={onExit} type="button">{exitLabel || 'Exit preview'} <b>x</b></button></div>}
  {!preview && apiNotice && <div className="member-toast" role="status" aria-live="polite">{apiNotice}</div>}
  <div className={`workspace workspace-${view}`}><main className="main-column" aria-label={titles[view]}>
- {search.trim() ? <SearchResults term={search} supabase={supabase} currentUser={currentUser} onNotice={setApiNotice}/> : <>
- {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded}/>}
- {view === 'discover' && <DiscoverView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
+ {(view === 'search' || search.trim()) ? <SearchResults term={search} supabase={supabase} currentUser={currentUser} onNotice={setApiNotice} onSearchChange={setSearch} onOpenPerson={person => openSearchPerson(person, search)} onOpenGroup={openSearchGroup} onOpenPost={openSearchPost}/> : <>
+ {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined}/>}
+ {view === 'discover' && <DiscoverView supabase={supabase} user={currentUser} onNotice={setApiNotice} initialSearch={discoverSearchSeed} onSearchSeedConsumed={setDiscoverSearchSeed}/>}
  {view === 'events' && <EventsLiveView supabase={supabase} user={currentUser} mode="events" onNotice={setApiNotice}/>}
  {view === 'live' && <EventsLiveView supabase={supabase} user={currentUser} mode="live" onNotice={setApiNotice}/>}
  {view === 'friends' && <LiveCirclesView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
  {view === 'messages' && <MessagesView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
- {view === 'groups' && <GroupsView supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
+ {view === 'groups' && <GroupsView supabase={supabase} user={currentUser} onNotice={setApiNotice} initialSearch={groupSearchSeed} onSearchSeedConsumed={setGroupSearchSeed}/>}
  {view === 'reels' && <LiveReelsView userId={currentUser?.id} startCreate={startReelCreation}/>}
  {(view === 'business' || view === 'promote') && <BusinessView supabase={supabase} user={currentUser} onNotice={setApiNotice} openAdsCentre={view === 'promote'}/>}
  {view === 'dashboard' && <BusinessDashboard user={currentUser} onNavigate={navigate}/>}
@@ -658,30 +821,70 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {view === 'profile' && <LiveProfileView supabase={supabase} user={currentUser} isPrivate={isPrivate} onPrivacyChange={updatePrivacy} onNotice={setApiNotice} startStoryCreation={startStoryCreation}/>}
  {view === 'security' && <SecurityCentre supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
  {view === 'privacy' && <CentreView privacy isPrivate={isPrivate} setIsPrivate={updatePrivacy}/>}
- {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
+ {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} accessToken={accessToken && !preview ? accessToken : undefined} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
  </>}
  <footer className="member-brand-footer" aria-label="Ofsocio company information">
- <div><strong className="ofsocio-footer-logo">ofsocio</strong><span className="ofsocio-tagline"><span className="brand-tag-social">Social</span><span className="tag-separator"> · </span><span className="brand-tag-business">Business</span><span className="tag-separator"> · </span><span className="brand-tag-commerce">Commerce</span></span></div>
+ <div><strong className="ofsocio-footer-logo">ofsocio</strong><span className="ofsocio-tagline"><span className="brand-tag-social">Social</span><span className="tag-separator"> | </span><span className="brand-tag-business">Business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">Commerce</span></span></div>
  <address>200C Aba Owerri Road, Aba, Abia State, Nigeria 450272</address>
  <small>Developed by Ofsocio Technology</small>
  </footer>
  </main><RightRail view={view} currentUser={currentUser} remoteProfile={remoteProfile}/></div>
  <nav className="mobile-nav" aria-label="Primary navigation">
- <button className={view === 'home' ? 'active' : ''} type="button" aria-label="Home" title="Home" onClick={() => { setMobileMenu(false); navigate('home'); }}><MobileNavIcon name="home"/></button>
- <button className={view === 'discover' ? 'active' : ''} type="button" aria-label="Discover" title="Discover" onClick={() => { setMobileMenu(false); navigate('discover'); }}><MobileNavIcon name="discover"/></button>
- <button className={view === 'circles' ? 'active' : ''} type="button" aria-label="Circles" title="Circles" onClick={() => { setMobileMenu(false); navigate('friends'); }}><MobileNavIcon name="friends"/></button>
- <button className="mobile-nav-notifications" type="button" aria-label="Notifications" title="Notifications" onClick={() => { setMobileMenu(false); setNotificationsOpen(open => !open); }}><MobileNavIcon name="alerts"/></button>
- <button className={view === 'messages' ? 'active' : ''} type="button" aria-label="Messages" title="Messages" onClick={() => { setMobileMenu(false); navigate('messages'); }}><MobileNavIcon name="messages"/></button>
+ <button className={view === 'home' ? 'active' : ''} type="button" aria-label="Home" title="Home" onClick={() => { setMobileMenu(false); navigate('home'); }}><MobileNavIcon name="home"/><span className="mobile-nav-label">Home</span></button>
+ <button className={view === 'search' ? 'active' : ''} type="button" aria-label="Search" title="Search" onClick={() => { setMobileMenu(false); navigate('search'); }}><MobileNavIcon name="discover"/><span className="mobile-nav-label">Search</span></button>
+ <button className={view === 'friends' ? 'active' : ''} type="button" aria-label="Circles" title="Circles" onClick={() => { setMobileMenu(false); navigate('friends'); }}><MobileNavIcon name="friends"/><span className="mobile-nav-label">Circles</span></button>
+ <button className={`mobile-nav-notifications${notificationsOpen ? ' active' : ''}`} type="button" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen} onClick={() => { setMobileMenu(false); setNotificationsOpen(open => !open); }}><MobileNavIcon name="alerts"/><span className="mobile-nav-label">Notifications</span></button>
+ <button className={view === 'messages' ? 'active' : ''} type="button" aria-label="Messages" title="Messages" onClick={() => { setMobileMenu(false); navigate('messages'); }}><MobileNavIcon name="messages"/><span className="mobile-nav-label">Messages</span></button>
  </nav>
  <button className="mobile-floating-create" type="button" aria-label="Create a post" title="Create" onClick={() => setShowCreateChooser(true)}><MobileNavIcon name="create"/></button>
+{!preview && (
+  <div className="ofsocio-ai-floating">
+    {ofsocioAiOpen && (
+      <section className="ofsocio-ai-floating-panel panel" role="dialog" aria-modal="false" aria-label="Ask Ofsocio AI">
+        <header className="ofsocio-ai-floating-header">
+          <div>
+            <span className="eyebrow">YOUR CREATIVE ASSISTANT</span>
+            <h2>Ask Ofsocio AI</h2>
+            <p>Get help improving your writing and ideas.</p>
+          </div>
+          <button type="button" className="ofsocio-ai-floating-close" aria-label="Close AI assistant" onClick={() => setOfsocioAiOpen(false)}>×</button>
+        </header>
+        <label htmlFor="ofsocio-floating-ai-draft">What would you like help writing?</label>
+        <textarea
+          id="ofsocio-floating-ai-draft"
+          value={ofsocioAiDraft}
+          onChange={event => setOfsocioAiDraft(event.target.value)}
+          placeholder="Write your idea, caption, announcement or message..."
+          rows={5}
+          maxLength={5000}
+        />
+        <AiWritingAssistant
+          draft={ofsocioAiDraft}
+          setDraft={setOfsocioAiDraft}
+          accessToken={accessToken && !preview ? accessToken : undefined}
+        />
+      </section>
+    )}
+    <button
+      type="button"
+      className="ofsocio-ai-floating-trigger"
+      aria-label={ofsocioAiOpen ? 'Close Ofsocio AI' : 'Open Ofsocio AI'}
+      aria-expanded={ofsocioAiOpen}
+      onClick={() => setOfsocioAiOpen(open => !open)}
+    >
+      <span aria-hidden="true">✦</span>
+      <span>Ask AI</span>
+    </button>
+  </div>
+)}
  {mobileMenu && (
  <div className="mobile-more-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMobileMenu(false); }}>
   <aside className="mobile-more-drawer" id="ofsocio-mobile-more-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title">
-   <header className="mobile-more-header"><span className="ofsocio-wordmark" id="mobile-more-title">ofsocio</span><button type="button" aria-label="Close menu" onClick={() => setMobileMenu(false)}>×</button></header>
+   <header className="mobile-more-header"><span className="ofsocio-wordmark" id="mobile-more-title">ofsocio</span><button type="button" aria-label="Close menu" onClick={() => setMobileMenu(false)}>x</button></header>
    <button className="mobile-more-profile" type="button" onClick={() => { setMobileMenu(false); navigate('profile'); }}>
     <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'}/>
     <span><strong>{remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Your profile'}</strong><small>{remoteProfile?.username ? `@${remoteProfile.username}` : 'View your profile'}</small></span>
-    <b aria-hidden="true">›</b>
+    <b aria-hidden="true">&gt;</b>
    </button>
    <div className="mobile-more-scroll" tabIndex="0" aria-label="More navigation options">
     {navigation.map(group => <section className="mobile-more-group" key={group.section}>

@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -14,21 +14,45 @@ dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'
 
 const app = express();
 app.set('trust proxy', 1);
-const origins = (process.env.CLIENT_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
+
+const normalizeOrigin = (value) => value.trim().replace(/\/+$/, '');
+
+const productionOrigins = [
+  'https://ofsocio.vercel.app'
+];
+
+const environmentOrigins = (process.env.CLIENT_ORIGINS || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
 const developmentOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:8081',
   'http://127.0.0.1:8081'
 ];
-const allowedOrigins = new Set(process.env.NODE_ENV === 'production' ? origins : [...developmentOrigins, ...origins]);
+
+const allowedOrigins = new Set([
+  ...productionOrigins,
+  ...environmentOrigins,
+  ...(process.env.NODE_ENV !== 'production' ? developmentOrigins : [])
+]);
+
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
+      return callback(null, true);
+    }
+
+    console.warn(`[CORS] Blocked origin: ${origin}`);
     return callback(new Error('Origin not allowed by CORS'));
   },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'apikey', 'x-client-info'],
   optionsSuccessStatus: 204
 };
+
 app.use(helmet());
 app.use((req, res, next) => {
   if (req.path !== '/api/ai/write') return next();

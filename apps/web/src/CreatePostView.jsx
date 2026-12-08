@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import AiWritingAssistant from './AiWritingAssistant';
 
-export default function CreatePostView({ user, profile, onCreatePost }) {
+export default function CreatePostView({ user, profile, accessToken, onCreatePost }) {
   const [body, setBody] = useState('');
   const [media, setMedia] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,7 @@ export default function CreatePostView({ user, profile, onCreatePost }) {
       <div className="composer-main">
         <div className="create-post-author"><strong>{profile?.display_name || user?.email?.split('@')[0] || 'Your profile'}</strong><span>Posting as your account · Public audience</span></div>
         <textarea value={body} onChange={event => setBody(event.target.value)} placeholder="What would you like to share?" aria-label="Write your post" rows={7} maxLength={5000}/>
+        <AiWritingAssistant draft={body} setDraft={setBody} accessToken={accessToken}/>
         <div className="create-post-attachment"><label className="composer-file-button">＋ Add photo or video<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event => setMedia(event.target.files?.[0] || null)}/></label>{media && <span className="create-post-file-name">{media.name}<button type="button" onClick={() => setMedia(null)} aria-label="Remove attachment">×</button></span>}</div>
         <div className="composer-actions"><span className="create-post-limit">Up to 50 MB · JPG, PNG, WebP, GIF, MP4, MOV or WebM</span><button className="button primary" type="submit" disabled={busy || (!body.trim() && !media)}>{busy ? 'Publishing…' : 'Publish post'}</button></div>
       </div>
