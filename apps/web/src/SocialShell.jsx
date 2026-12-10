@@ -1009,10 +1009,20 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
  </>}
  <footer className="member-brand-footer" aria-label="Ofsocio company information">
- <div><strong className="ofsocio-footer-logo">ofsocio</strong><span className="ofsocio-tagline"><span className="brand-tag-social">Social</span><span className="tag-separator"> | </span><span className="brand-tag-business">Business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">Commerce</span></span></div>
- <address>200C Aba Owerri Road, Aba, Abia State, Nigeria 450272</address>
- <small>Developed by Ofsocio Technology</small>
- </footer>
+  <div className="ofsocio-footer-brand">
+    <strong className="ofsocio-footer-logo">ofsocio</strong>
+    <span className="ofsocio-tagline">
+      <span className="brand-tag-social">Social</span>
+      <span className="tag-separator"> | </span>
+      <span className="brand-tag-business">Business</span>
+      <span className="tag-separator"> | </span>
+      <span className="brand-tag-commerce">Commerce</span>
+    </span>
+    <span className="ofsocio-footer-connect">Connecting the World</span>
+  </div>
+  <address>200C Aba Owerri Road, Aba, Abia State, Nigeria 450272</address>
+  <small>Developed by Ofsocio Technology</small>
+</footer>
  </main><RightRail view={view} currentUser={currentUser} remoteProfile={remoteProfile}/></div>
  <nav className="mobile-nav" aria-label="Primary navigation">
  <button className={view === 'home' ? 'active' : ''} type="button" aria-label="Home" title="Home" onClick={() => { setMobileMenu(false); navigate('home'); }}><MobileNavIcon name="home"/><span className="mobile-nav-label">Home</span></button>
@@ -1047,3 +1057,4 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  </div>;
 }
 import './ofsocio-clearline-platform.css';
+
