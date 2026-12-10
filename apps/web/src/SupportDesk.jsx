@@ -16,9 +16,6 @@ export default function SupportDesk({ supabase, user, staff = false, canReviewRe
   const [busy, setBusy] = useState(false);
   const [reports, setReports] = useState([]);
   const [mode, setMode] = useState(staff ? 'tickets' : 'my-tickets');
-  const [aiMessages, setAiMessages] = useState([{ role: 'assistant', content: 'Hi! I’m Ofsocio AI Support. I can help with account setup, profiles, posts, privacy, troubleshooting and how to contact our support team. I cannot access private account records or make account/payment changes.' }]);
-  const [aiDraft, setAiDraft] = useState('');
-  const [aiBusy, setAiBusy] = useState(false);
 
 
   async function loadTickets() {
@@ -129,49 +126,10 @@ export default function SupportDesk({ supabase, user, staff = false, canReviewRe
     finally { setBusy(false); }
   }
 
-  async function askAiSupport(event) {
-    event.preventDefault();
-    const question = aiDraft.trim();
-    if (!question || aiBusy) return;
-    if (question.length > 1200) { onNotice?.('Please keep your question under 1,200 characters.'); return; }
-    if (!supabase || !user?.id) { onNotice?.('Sign in to use Ofsocio AI Support.'); return; }
-    const next = [...aiMessages, { role: 'user', content: question }];
-    setAiMessages(next);
-    setAiDraft('');
-    setAiBusy(true);
-    try {
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      const token = sessionData?.session?.access_token;
-      if (!token) throw new Error('Your session expired. Please sign in again.');
-      const apiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
-      if (!apiBase) throw new Error('AI Support API is not configured. Set VITE_API_URL to your deployed Render API.');
-      const response = await fetch(`${apiBase}/api/ai/support`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: next.filter(item => item.role === 'user').slice(-6) })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || `AI Support request failed (${response.status}).`);
-      setAiMessages(current => [...current, { role: 'assistant', content: result.reply || 'I could not prepare a response. Please contact customer service.' }]);
-    } catch (error) {
-      setAiMessages(current => [...current, { role: 'assistant', content: `I couldn't reach AI Support: ${error.message}. You can still open a customer service ticket below.` }]);
-    } finally { setAiBusy(false); }
-  }
-
   const visibleTickets = staff ? tickets.filter(ticket => ticketFilter === 'all' || (ticketFilter === 'active' ? ['open','in_progress','waiting_customer','escalated'].includes(ticket.status) : ticket.status === ticketFilter)) : tickets;
 
   return <section className="support-desk">
     <div className="view-heading"><div><div className="eyebrow">{staff ? 'STAFF OPERATIONS' : 'PERSONAL SUPPORT'}</div><h1>{staff ? 'Admin & Customer Service' : 'Customer Service'}</h1><p>{staff ? 'Manage member support and review reported content with permission checks.' : 'Create a support request and continue the conversation here.'}</p></div></div>
-    <section className="ofsocio-ai-support panel" aria-label="Ofsocio AI support">
-      <div className="ofsocio-ai-heading"><div><span className="eyebrow">AI ASSISTANT</span><h2>Ask Ofsocio AI Support</h2><p>Quick guidance for common questions. For private account issues, open a support ticket.</p></div><span className="ai-support-badge">AI · Beta</span></div>
-      <div className="ofsocio-ai-transcript" aria-live="polite">
-        {aiMessages.slice(-8).map((item,index)=><article className={`ofsocio-ai-message ${item.role}`} key={`${index}-${item.role}`}><strong>{item.role==='assistant'?'Ofsocio AI':'You'}</strong><p>{item.content}</p></article>)}
-        {aiBusy&&<div className="ofsocio-ai-message assistant"><strong>Ofsocio AI</strong><p>Thinking…</p></div>}
-      </div>
-      <form className="ofsocio-ai-form" onSubmit={askAiSupport}><textarea value={aiDraft} onChange={event=>setAiDraft(event.target.value)} placeholder="Ask about using Ofsocio…" rows={2} maxLength={1200} disabled={aiBusy}/><button className="button primary" disabled={aiBusy||!aiDraft.trim()}>{aiBusy?'Sending…':'Ask AI'}</button></form>
-      <small className="support-note">AI answers may be imperfect. Do not share passwords, verification codes, payment details or sensitive personal information.</small>
-    </section>
     {staff && <div className="live-profile-tabs"><button className={mode==='tickets'?'active':''} onClick={()=>setMode('tickets')}>Support queue ({tickets.length})</button>{canReviewReports&&<button className={mode==='reports'?'active':''} onClick={()=>setMode('reports')}>Content reports ({reports.length})</button>}</div>}
     {(!staff || mode==='tickets') && <div className="support-desk-layout">
       {!staff && <form className="live-profile-edit panel" onSubmit={createTicket}><h2>Open a support ticket</h2><label>Subject<input value={subject} onChange={e=>setSubject(e.target.value)} maxLength={120} required/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="account">Account</option><option value="technical">Technical issue</option><option value="payments">Membership / payments</option><option value="safety">Safety / report</option><option value="other">Other</option></select></label><label>Describe the issue<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} required/></label><button type="submit" className="button primary" onClick={() => console.debug('[SupportDesk] Submit ticket button clicked', { busy, userId: user?.id })} disabled={busy}>{busy?'Submitting…':'Submit ticket'}</button></form>}

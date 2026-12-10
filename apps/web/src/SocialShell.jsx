@@ -1,3 +1,4 @@
+import './design-system.css';
 import React, { useEffect, useState } from 'react';
 import LiveProfileView from './LiveProfileView';
 import DiscoverView from './DiscoverView';
@@ -8,6 +9,7 @@ import SupportDesk from './SupportDesk';
 import LiveCirclesView from './LiveCirclesView';
 import { LiveMessagesView, LiveGroupsView, LiveBusinessView } from './LiveSocialFeatures';
 import { searchPeople } from './lib/circleService';
+import { createMediaService, StoryMediaCleanupError } from './lib/mediaService.js';
 import './social.css';
 import './ofsocio-professional-theme.css';
 import './mobile-responsive-final.css';
@@ -27,18 +29,30 @@ import './ofsocio-clean-mobile-ux.css';
 import './ofsocio-desktop-consistency-pass.css';
 import './ofsocio-header-refresh.css';
 import './ofsocio-editorial-redesign.css';
-import './ofsocio-ai-writing.css';
+import './ofsocio-mobile-nav-final.css';
+import './ofsocio-premium-mobile-feed-refresh.css';
 import BusinessDashboard from './BusinessDashboard';
 import SecurityCentre from './SecurityCentre';
 import PersonalVerificationCard from './PersonalVerificationCard';
-import AiWritingAssistant from './AiWritingAssistant';
 
-function MobileNavIcon({ name }) {
- const common = { viewBox: '0 0 24 24', width: 21, height: 21, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
+function MobileNavIcon({ name, size = 21 }) {
+ const common = { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
  const paths = {
   home: <><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></>,
   discover: <><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></>,
   create: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,
+  photo: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></>,
+  story: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 10h8M8 14h6"/></>,
+  audience: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>,
+  reply: <><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></>,
+  share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></>,
+  check: <path d="m5 12 4 4L19 6"/>,
+  circle: <circle cx="12" cy="12" r="9"/>,
+  info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
+  appearance: <><path d="M12 3a9 9 0 1 0 9 9c0-1-.8-1.8-1.8-1.8h-1.7a1.5 1.5 0 0 1-1.2-2.4A2.6 2.6 0 0 0 14.2 4H12z"/><path d="M7.5 12h.01M10 7.5h.01M15.5 14h.01"/></>,
+  moreVertical: <><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></>,
+  close: <path d="m18 6-12 12M6 6l12 12"/>,
   promote: <><path d="m3 11 17-7v16L3 13z"/><path d="M7 14.5 9 21h4l-2-5.2"/><path d="M20 10h1a2 2 0 0 1 0 4h-1"/></>,
   alerts: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
   messages: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
@@ -59,6 +73,21 @@ function MobileNavIcon({ name }) {
   privacy: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>
  };
  return <svg {...common}>{paths[name] || paths.more}</svg>;
+}
+
+const themeOptions = [
+ ['light', 'Default light'],
+ ['dim', 'Dim'],
+ ['lights-out', 'Lights Out']
+];
+
+function ThemeControl({ theme, onThemeChange }) {
+ return <section className="theme-control" aria-label="Appearance">
+  <span className="eyebrow">APPEARANCE</span>
+  <div role="group" aria-label="Choose a theme">
+   {themeOptions.map(([value, label]) => <button key={value} type="button" aria-pressed={theme === value} onClick={() => onThemeChange(value)}>{label}</button>)}
+  </div>
+ </section>;
 }
 
 const navigation = [
@@ -92,14 +121,19 @@ function IconButton({ children, label, className = '' }) {
  return <button className={`icon-button ${className}`} type="button" aria-label={label} title={label}>{children}</button>;
 }
 
-function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken }) {
+function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onCreateStory, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken, storyViewer, setStoryViewer, onDeleteStory }) {
  const [draft, setDraft] = useState('');
+ const [audience, setAudience] = useState('public');
+ const [expandedPostIds, setExpandedPostIds] = useState(() => new Set());
  const [feedMode, setFeedMode] = useState('space');
  const [followedAuthorIds, setFollowedAuthorIds] = useState([]);
  const [followingLoading, setFollowingLoading] = useState(false);
  const [followingError, setFollowingError] = useState('');
  const [followingRetry, setFollowingRetry] = useState(0);
- const [storyViewer, setStoryViewer] = useState(null);
+ const [storyOptionsOpen, setStoryOptionsOpen] = useState(false);
+ const [storyDeleteOpen, setStoryDeleteOpen] = useState(false);
+ const [storyDeleteBusy, setStoryDeleteBusy] = useState(false);
+ const [storyDeleteError, setStoryDeleteError] = useState('');
  const [commentPost, setCommentPost] = useState(null);
  const [comments, setComments] = useState([]);
  const [commentDraft, setCommentDraft] = useState('');
@@ -109,6 +143,27 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  const [reportDescription, setReportDescription] = useState('');
  const [reportBusy, setReportBusy] = useState(false);
  const [mediaFile, setMediaFile] = useState(null);
+
+ useEffect(() => {
+  setStoryOptionsOpen(false);
+  setStoryDeleteOpen(false);
+  setStoryDeleteError('');
+ }, [storyViewer?.id]);
+
+ async function confirmStoryDeletion() {
+  if (!storyViewer || storyViewer.user_id !== currentUser?.id || !onDeleteStory || storyDeleteBusy) return;
+  setStoryDeleteBusy(true);
+  setStoryDeleteError('');
+  try {
+   await onDeleteStory(storyViewer);
+   setStoryDeleteOpen(false);
+   setStoryViewer(null);
+  } catch (error) {
+   setStoryDeleteError(error.message || 'This story could not be deleted.');
+  } finally {
+   setStoryDeleteBusy(false);
+  }
+ }
 
  useEffect(() => {
   if (feedMode !== 'following') return undefined;
@@ -143,7 +198,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  if (onCreatePost) {
  const content = draft.trim();
  setDraft('');
- onCreatePost(content, mediaFile);
+ onCreatePost(content, mediaFile, audience);
  setMediaFile(null);
  return;
  }
@@ -210,35 +265,94 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
   : visiblePosts;
 
  return <>
- <div className="view-heading"><div><div className="eyebrow">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</div><h1>Your world. Your people. Your opportunities.</h1><p>Connect with people, build communities, share ideas, and grow your business - all in one place.</p></div><span className="live-mark"><i /> YOUR CIRCLE</span></div>
  <div className="home-feed-tabs" role="group" aria-label="Choose your home feed">
   <button type="button" aria-pressed={feedMode === 'space'} className={feedMode === 'space' ? 'active' : ''} onClick={() => setFeedMode('space')}>Your Space</button>
   <button type="button" aria-pressed={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following</button>
  </div>
- <div className="stories-strip"><button className="story create-story" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}><span className="story-ring add-ring">+</span><span>Your story</span></button>{remoteStories.map(story=><button className="story" key={story.id} type="button" onClick={()=>setStoryViewer(story)}><span className="story-ring tone-0"><Avatar image={story.author?.avatar_url||'photo-1534528741775-53994a69daeb'} name={story.author?.display_name||story.author?.username||'Member'}/></span><span>{(story.author?.display_name||story.author?.username||'Member').split(' ')[0]}</span></button>)}</div>
- <section className="composer panel"><Avatar image={userAvatar || 'photo-1534528741775-53994a69daeb'} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><AiWritingAssistant draft={draft} setDraft={setDraft} accessToken={accessToken}/><div className="composer-actions">
+ <div className="stories-strip"><button className="story create-story" type="button" onClick={() => onCreateStory?.()}><span className="story-ring add-ring">+</span><span>Your story</span></button>{remoteStories.map(story => (
+  <button
+    className="story"
+    key={story.id}
+    type="button"
+    disabled={!story.signed_url}
+    onClick={() => {
+      if (story.signed_url) setStoryViewer(story);
+    }}
+    aria-label={
+      story.signed_url
+        ? `View story from ${story.author?.display_name || story.author?.username || 'Member'}`
+        : 'Story media is currently unavailable'
+    }
+    title={!story.signed_url ? 'Story media is currently unavailable' : 'View story'}
+  >
+    <span className="story-ring tone-0">
+      <Avatar
+        image={story.author?.avatar_url || 'photo-1534528741775-53994a69daeb'}
+        name={story.author?.display_name || story.author?.username || 'Member'}
+      />
+    </span>
+    <span>
+      {(story.author?.display_name || story.author?.username || 'Member').split(' ')[0]}
+    </span>
+  </button>
+))}</div>
+ <section className="composer panel"><Avatar image={userAvatar || 'photo-1534528741775-53994a69daeb'} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
  <div className="composer-tools" aria-label="Post options">
- <label className="composer-file-button" title="Attach a photo or video"> <span>Add photo/video</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event=>setMediaFile(event.target.files?.[0]||null)}/></label>
- <button type="button" className="composer-story-action" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))} title="Open your profile story tools"> <span>Add to story</span></button>
- <span className="composer-audience-label" aria-label="Post audience is public"> <span>Public audience</span></span>
+ <label className="composer-file-button" title="Attach a photo or video"><MobileNavIcon name="photo" size={17}/><span>Photo/video</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event=>setMediaFile(event.target.files?.[0]||null)}/></label>
+ <button type="button" className="composer-story-action" onClick={() => onCreateStory?.()} title="Create a story"><MobileNavIcon name="story" size={17}/><span>Story</span></button>
+ <label className="composer-audience-control"><MobileNavIcon name="audience" size={17}/><select aria-label="Post audience" value={audience} onChange={event => setAudience(event.target.value)}><option value="public">Everyone</option><option value="followers">Followers</option><option value="only_me">Only you</option></select></label>
  </div>
- {mediaFile && <div className="composer-selected-media"><span>Attached: {mediaFile.name}</span><button type="button" onClick={()=>setMediaFile(null)} aria-label="Remove attachment">x</button></div>}
- <button className="button primary small-button composer-share-button" type="button" onClick={publish} disabled={!draft.trim()&&!mediaFile} aria-label="Share post">{'Share post'} <span aria-hidden="true"></span></button>
+ {mediaFile && <div className="composer-selected-media"><span>Attached: {mediaFile.name}</span><button type="button" onClick={()=>setMediaFile(null)} aria-label="Remove attachment"><MobileNavIcon name="close" size={15}/></button></div>}
+ <button className="button primary small-button composer-share-button" type="button" onClick={publish} disabled={!draft.trim()&&!mediaFile} aria-label="Share post"><span>Share post</span><MobileNavIcon name="share" size={16}/></button>
  </div></div></section>
  <div className="feed-toolbar"><div><span className="eyebrow">YOUR COMMUNITY</span><h2>{feedMode === 'following' ? 'People you follow' : 'Latest from your world'}</h2><p>{feedMode === 'following' ? 'Posts from accounts you follow.' : 'Updates from people and communities across your space.'}</p></div></div>
  {feedMode === 'following' && followingLoading ? <section className="home-empty-state panel" role="status" aria-live="polite"><div className="home-empty-copy"><span className="eyebrow">FOLLOWING</span><h2>Loading posts from your follows...</h2><p>We're checking the accounts you follow.</p></div></section>
  : feedMode === 'following' && followingError ? <section className="home-empty-state panel" role="alert"><div className="home-empty-copy"><span className="eyebrow">FEED UNAVAILABLE</span><h2>Following posts could not be loaded.</h2><p>{followingError}</p><button className="button outline" type="button" onClick={() => setFollowingRetry((retry) => retry + 1)}>Try again</button></div></section>
  : feedPosts.length === 0 && feedMode === 'following' ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">YOUR FOLLOWING FEED</span><h2>No posts from accounts you follow yet.</h2><p>Follow members to see their posts here. Your Space continues to show the existing general feed.</p><button className="button outline" type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'discover' }))}>Discover members</button></div></section>
  : feedPosts.length === 0 ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">A FRESH START</span><h2>Your feed is ready to grow.</h2><p>Updates from people and communities you follow will appear here. Share a post or discover your community to get started.</p><div className="home-empty-actions"><button className="button primary" type="button" onClick={()=>document.querySelector('.composer textarea')?.focus()}>Create your first post</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Discover people</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'groups'}))}>Explore groups</button></div></div></section> : <div className="feed-list">{feedPosts.map((post) => <article className="post panel" data-post-id={post.id} tabIndex={-1} key={post.id}>
- <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified">✓</span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}>...</button></header>
- <p className="post-copy">{post.text}</p>{(post.photoUrl || post.caption) && <div className="post-image"><img src={post.photoUrl || imageUrl(post.photo, 900, 600)} alt={post.caption} />{post.caption && <span className="image-caption">{post.caption}</span>}</div>}
- <div className="post-reactions"><span className="reaction-stack"><i>â™¥</i><i></i></span><span>{post.likes} appreciations</span><span className="reply-count">{post.replies} replies</span></div>
- <div className="post-actions"><button type="button" className={liked.includes(post.id) ? 'is-liked' : ''} onClick={() => onToggleLike ? onToggleLike(post.id, liked.includes(post.id)) : setLiked((current) => current.includes(post.id) ? current.filter((id) => id !== post.id) : [...current, post.id])}><span>♡</span> Appreciate</button><button type="button" onClick={()=>openComments(remotePosts?.find(item=>item.id===post.id)||post)}><span>Reply</span> Reply</button><button type="button" onClick={()=>sharePost(post)}><span></span> Share</button></div>
+ <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified"><MobileNavIcon name="check" size={12}/></span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}><MobileNavIcon name="moreVertical" size={18}/></button></header>
+ {(() => {
+ const postText = String(post.text || '');
+ const isLongPost = postText.length > 280;
+ const isExpanded = expandedPostIds.has(post.id);
+ const visibleText = isLongPost && !isExpanded ? `${postText.slice(0, 280).trimEnd()}…` : postText;
+ return <><p className="post-copy">{visibleText}</p>{isLongPost && <button className="post-expand-toggle" type="button" aria-expanded={isExpanded} onClick={() => setExpandedPostIds(current => { const next = new Set(current); if (next.has(post.id)) next.delete(post.id); else next.add(post.id); return next; })}>{isExpanded ? 'Show less' : 'Show more'}</button>}</>;
+})()}{(post.photoUrl || post.caption) && <div className="post-image"><img src={post.photoUrl || imageUrl(post.photo, 900, 600)} alt={post.caption} />{post.caption && <span className="image-caption">{post.caption}</span>}</div>}
+ <div className="post-reactions"><span className="reaction-stack" aria-hidden="true"><MobileNavIcon name="heart" size={14}/></span><span>{post.likes} appreciations</span><span className="reply-count">{post.replies} replies</span></div>
+ <div className="post-actions"><button type="button" className={liked.includes(post.id) ? 'is-liked' : ''} aria-pressed={liked.includes(post.id)} onClick={() => onToggleLike ? onToggleLike(post.id, liked.includes(post.id)) : setLiked((current) => current.includes(post.id) ? current.filter((id) => id !== post.id) : [...current, post.id])}><MobileNavIcon name="heart" size={17}/> <span>Appreciate</span></button><button type="button" onClick={()=>openComments(remotePosts?.find(item=>item.id===post.id)||post)}><MobileNavIcon name="reply" size={17}/> <span>Reply</span></button><button type="button" onClick={()=>sharePost(post)}><MobileNavIcon name="share" size={17}/> <span>Share</span></button></div>
  </article>)}</div>}
  <aside className="mobile-suggestions panel"><div className="section-title"><div><span className="eyebrow">DISCOVER</span><h2>Find your next circle</h2></div><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'friends'}))}>Search members </button></div></aside>
  {reportPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel report-modal"><header><h2>Report this post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report">x</button></header><p className="support-note">Reports are reviewed by authorized Ofsocio staff. Please report content that violates community rules.</p><form onSubmit={submitReport}><label>Reason<select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option value="spam">Spam or misleading</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate or abusive content</option><option value="scam">Scam or fraud</option><option value="unsafe">Unsafe content</option><option value="other">Other</option></select></label><textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} placeholder="Additional details (optional)" maxLength={2000}/><button className="button primary" disabled={reportBusy}>{reportBusy?'Submitting...':'Submit report'}</button></form></section></div>}
  {commentPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel"><header><h2>Replies</h2><button type="button" onClick={()=>setCommentPost(null)} aria-label="Close replies">x</button></header><div className="comments-list">{comments.length?comments.map(comment=><article className="comment-row" key={comment.id}><strong>{comment.author?.display_name||comment.author?.username||'Ofsocio member'}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString()}</small></article>):<div className="empty-state">No replies yet. Start the conversation.</div>}</div><form onSubmit={submitComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a reply..." maxLength={2000} required/><button className="button primary" disabled={commentBusy}>{commentBusy?'Sending...':'Reply'}</button></form></section></div>}
- {storyViewer&&<div className="story-viewer" role="dialog" aria-modal="true"><button className="story-viewer-close" onClick={()=>setStoryViewer(null)} type="button" aria-label="Close story">x</button>{storyViewer.media_type==='video'?<video src={storyViewer.signed_url} controls autoPlay/>:<img src={storyViewer.signed_url} alt={storyViewer.caption||'Story'}/>}<div className="story-viewer-caption"><strong>{storyViewer.author?.display_name||storyViewer.author?.username||'Ofsocio member'}</strong><p>{storyViewer.caption}</p><small>Expires {new Date(storyViewer.expires_at).toLocaleString()}</small></div></div>}
+ {storyViewer && <>
+  <div className="story-viewer" role="dialog" aria-modal="true" aria-label="Story viewer">
+   <button className="story-viewer-close" onClick={() => setStoryViewer(null)} type="button" aria-label="Close story">×</button>
+   {storyViewer.user_id === currentUser?.id && <div className="story-viewer-options">
+    <button className="story-viewer-menu-trigger" type="button" aria-label="Story options" aria-haspopup="menu" aria-expanded={storyOptionsOpen} onClick={() => setStoryOptionsOpen(open => !open)}><MobileNavIcon name="moreVertical" size={20}/></button>
+    {storyOptionsOpen && <div className="story-viewer-menu" role="menu"><button type="button" role="menuitem" onClick={() => { setStoryOptionsOpen(false); setStoryDeleteError(''); setStoryDeleteOpen(true); }}>Delete Story</button></div>}
+   </div>}
+   {storyViewer.signed_url ? (
+    storyViewer.media_type === 'video' ? (
+     <video src={storyViewer.signed_url} controls autoPlay playsInline/>
+    ) : (
+     <img src={storyViewer.signed_url} alt={storyViewer.caption || 'Story'}/>
+    )
+   ) : (
+    <div className="story-media-unavailable" role="status">
+     This story's media is currently unavailable. Please try again later.
+    </div>
+   )}
+   <div className="story-viewer-caption"><strong>{storyViewer.author?.display_name || storyViewer.author?.username || 'Ofsocio member'}</strong><p>{storyViewer.caption}</p><small>Expires {new Date(storyViewer.expires_at).toLocaleString()}</small></div>
+  </div>
+  {storyDeleteOpen && <div className="story-delete-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !storyDeleteBusy) setStoryDeleteOpen(false); }}>
+   <section className="story-delete-dialog panel" role="alertdialog" aria-modal="true" aria-labelledby="story-delete-title" aria-describedby="story-delete-description">
+    <h2 id="story-delete-title">Delete Story</h2>
+    <p id="story-delete-description">Delete this story? This action cannot be undone.</p>
+    {storyDeleteError && <p className="story-delete-error" role="alert">{storyDeleteError}</p>}
+    <div className="story-delete-actions"><button className="button outline" type="button" onClick={() => setStoryDeleteOpen(false)} disabled={storyDeleteBusy}>Cancel</button><button className="button danger" type="button" onClick={confirmStoryDeletion} disabled={storyDeleteBusy}>{storyDeleteBusy ? 'Deleting…' : 'Delete Story'}</button></div>
+   </section>
+  </div>}
+ </>}
  </>;
 }
 
@@ -301,17 +415,17 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  const planPrice = catalog?.prices?.find(item => item.plan_code === plan.code && item.country_code === countryCode && item.billing_period === billingPeriod && (!profile?.preferred_currency || item.currency === profile.preferred_currency));
  const planPriceLabel = plan.code === 'free' ? 'Always free' : planPrice ? `${planPrice.currency} ${Number(planPrice.amount).toLocaleString()} / ${billingPeriod}` : 'Regional price not configured';
  return <article className={`plan-card panel ${selected === plan.code ? 'selected' : ''}`} key={plan.code}>
- <div className={`plan-symbol ${plan.color}`}>{plan.color === 'free' ? '○' : plan.color === 'premium' ? '' : ''}</div>
+ <div className={`plan-symbol ${plan.color}`}>{plan.color === 'free' ? <MobileNavIcon name="circle" size={16}/> : plan.color === 'premium' ? '' : ''}</div>
  <span className="eyebrow">{plan.stage}</span><h2>{configured?.display_name || plan.name}</h2><p className="plan-price">{planPriceLabel}</p><p className="plan-summary">{plan.summary}</p>
- <ul>{plan.benefits.flatMap(group => group.slice(1)).slice(0,5).map(feature => <li key={feature}><span>✓</span>{feature}</li>)}</ul>
+ <ul>{plan.benefits.flatMap(group => group.slice(1)).slice(0,5).map(feature => <li key={feature}><MobileNavIcon name="check" size={14}/>{feature}</li>)}</ul>
  <button className={`button ${plan.code === 'free' ? 'outline' : 'primary'} full-button`} type="button" onClick={() => { setSelected(plan.code); if (plan.code !== 'free' && planPrice) onCheckout?.(plan.code, billingPeriod); }}>{selected === plan.code ? 'Selected package' : plan.code === 'free' ? 'Choose Free' : planPrice ? 'Choose package' : 'View package benefits'}</button>
  </article>;
  })}</div>
  <section className="membership-details panel" aria-live="polite"><div className="membership-details-head"><div><span className="eyebrow">PACKAGE DETAILS</span><h2>{activePlan.name}</h2><p>{activePlan.summary}</p></div><span className="plan-price">{priceLabel}</span></div>
- <div className="membership-benefit-groups">{activePlan.benefits.map(group => <article className="membership-benefit-group" key={group[0]}><h3>{group[0]}</h3><ul>{group.slice(1).map(item => <li key={item}><span>✓</span>{item}</li>)}</ul></article>)}</div>
+ <div className="membership-benefit-groups">{activePlan.benefits.map(group => <article className="membership-benefit-group" key={group[0]}><h3>{group[0]}</h3><ul>{group.slice(1).map(item => <li key={item}><MobileNavIcon name="check" size={14}/>{item}</li>)}</ul></article>)}</div>
  <div className="membership-eligibility"><strong>Eligibility and availability</strong><p>{activePlan.eligibility}</p></div>
  </section>
- <div className="notice panel"><span>â“˜</span><p>Checkout and payment are not enabled until regional prices, server-side payment verification and membership activation are configured. No payment will be taken from this preview.</p></div>
+ <div className="notice panel"><MobileNavIcon name="info" size={20}/><p>Checkout and payment are not enabled until regional prices, server-side payment verification and membership activation are configured. No payment will be taken from this preview.</p></div>
  </>;
 }
 
@@ -363,9 +477,7 @@ function KycView({ applications = [], onSubmitApplication, accessToken }) {
  </>;
 }
 
-function SupportView({ faqOnly = false }) {
- const [question, setQuestion] = useState('');
- const [asked, setAsked] = useState([]);
+function SupportView() {
  const faqs = [
  { question: 'How do I make my profile private?', answer: 'Open Your profile, choose the Public / Private control, and confirm the change. Private profiles require approval for new follow requests.' },
  { question: 'Where can I update my account details?', answer: 'Open Your profile and choose Edit profile. Email changes are handled by Supabase Auth and may require confirmation. Phone number and date of birth are private account details.' },
@@ -374,7 +486,43 @@ function SupportView({ faqOnly = false }) {
  { question: 'How do Events and Live work?', answer: 'Events can be published and members can RSVP. Live rooms can be scheduled with a stream link. Video is hosted by the selected external provider until Ofsocio adds native streaming.' },
  { question: 'How do I contact customer service?', answer: 'Open Customer Service to create a support ticket and review your existing cases. Staff replies and ticket status appear in your member support history.' }
  ];
- return <><div className="view-heading"><div><div className="eyebrow">{faqOnly ? 'ANSWERS, WITHOUT THE RUNAROUND' : 'HERE WHEN YOU NEED A HAND'}</div><h1>{faqOnly ? 'Help & FAQ' : 'AI Support'}</h1><p className={faqOnly ? 'faq-intro-copy' : ''}>{faqOnly ? 'Clear answers about your account, safety and membership.' : "Ask about Ofsocio. For sensitive issues, we'll help you reach a person."}</p></div></div><div className="support-layout"><section className="support-main panel"><div className="support-head"><div className="support-spark"></div><div><strong>{faqOnly ? 'Frequently asked' : 'Ofsocio Support'}</strong><span>{faqOnly ? 'Account, privacy, business and community help' : 'AI and human support status'}</span></div></div>{faqOnly ? <div className="faq-list">{faqs.map((item, index) => <details key={item.question}><summary><span>{String(index + 1).padStart(2,'0')}</span>{item.question}<b>+</b></summary><p>{item.answer}</p></details>)}</div> : <><div className="assistant-message"><span className="assistant-avatar"></span><p>Hi Ada. I can help you find settings, understand membership, or get support with a safety concern. What's on your mind?</p></div>{asked.map((item, index) => <React.Fragment key={index}><div className="user-message">{item}</div><div className="assistant-message"><span className="assistant-avatar"></span><p>I can point you in the right direction. For account-specific or sensitive issues, please use the human support path in Security Centre.</p></div></React.Fragment>)}<div className="prompt-chips">{['Privacy settings', 'Premium plans', 'Report a scam'].map((item) => <button type="button" onClick={() => setAsked([...asked, item])} key={item}>{item} </button>)}</div><form className="support-input" onSubmit={(event) => { event.preventDefault(); if (question.trim()) { setAsked([...asked, question.trim()]); setQuestion(''); } }}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question..."/><button type="submit" aria-label="Send question"></button></form><small className="support-note">AI-generated guidance can be wrong. It cannot decide KYC, fraud, account enforcement or payment disputes.</small></>}</section><aside className="support-sidebar panel"><span className="eyebrow">POPULAR TOPICS</span>{['Your account', 'Privacy & safety', 'Membership & billing', 'Groups & community'].map((item, index) => <button className="topic-link" key={item} type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:['profile','privacy','membership','groups'][index]}))}><span>{['', '', '', ''][index]}</span>{item}<b></b></button>)}<div className="human-help"><span>PERSONAL SUPPORT</span><strong>Need a human?</strong><p>Reach our support team for account-specific help.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'support'}))}>Open a support case </button></div></aside></div></>;
+ return <>
+  <div className="view-heading">
+   <div>
+    <div className="eyebrow">ANSWERS, WITHOUT THE RUNAROUND</div>
+    <h1>Help & FAQ</h1>
+    <p className="faq-intro-copy">Clear answers about your account, safety and membership.</p>
+   </div>
+  </div>
+  <div className="support-layout">
+   <section className="support-main panel">
+    <div className="support-head">
+     <div className="support-spark" aria-hidden="true"></div>
+     <div><strong>Frequently asked</strong><span>Account, privacy, business and community help</span></div>
+    </div>
+    <div className="faq-list">
+     {faqs.map((item, index) => <details key={item.question}>
+      <summary><span>{String(index + 1).padStart(2, '0')}</span>{item.question}<b>+</b></summary>
+      <p>{item.answer}</p>
+     </details>)}
+    </div>
+   </section>
+   <aside className="support-sidebar panel">
+    <span className="eyebrow">POPULAR TOPICS</span>
+    {['Your account', 'Privacy & safety', 'Membership & billing', 'Groups & community'].map((item, index) => (
+     <button className="topic-link" key={item} type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: ['profile', 'privacy', 'membership', 'groups'][index] }))}>
+      <span aria-hidden="true"></span>{item}<b aria-hidden="true"></b>
+     </button>
+    ))}
+    <div className="human-help">
+     <span>PERSONAL SUPPORT</span>
+     <strong>Need a human?</strong>
+     <p>Reach our support team for account-specific help.</p>
+     <button className="text-link" type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'support' }))}>Open a support case</button>
+    </div>
+   </aside>
+  </div>
+ </>;
 }
 
 function ProfileView({ isPrivate, setIsPrivate, following }) {
@@ -509,6 +657,11 @@ function RightRail({ view, currentUser, remoteProfile }) {
 
 export default function SocialShell({ preview = false, onExit, accessToken, exitLabel, supabase, currentUser }) {
  const [view, setView] = useState('home');
+ const [theme, setTheme] = useState(() => {
+  const savedTheme = window.localStorage.getItem('ofsocio-theme');
+  return themeOptions.some(([value]) => value === savedTheme) ? savedTheme : 'light';
+ });
+ const [appearanceOpen, setAppearanceOpen] = useState(false);
  const [liked, setLiked] = useState([]);
  const [following, setFollowing] = useState([]);
  const [isPrivate, setIsPrivate] = useState(false);
@@ -523,13 +676,17 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const [remoteProfile, setRemoteProfile] = useState(null);
  const [remotePosts, setRemotePosts] = useState([]);
  const [remoteStories, setRemoteStories] = useState([]);
+ const [storyViewer, setStoryViewer] = useState(null);
+ const [storyRefreshKey, setStoryRefreshKey] = useState(0);
  const [membershipCatalog, setMembershipCatalog] = useState(null);
  const [membershipFocus, setMembershipFocus] = useState('free');
  const [notificationsOpen, setNotificationsOpen] = useState(false);
- const [ofsocioAiOpen, setOfsocioAiOpen] = useState(false);
- const [ofsocioAiDraft, setOfsocioAiDraft] = useState('');
  const [kycApplications, setKycApplications] = useState([]);
  const [apiNotice, setApiNotice] = useState('');
+
+ useEffect(() => {
+  window.localStorage.setItem('ofsocio-theme', theme);
+ }, [theme]);
 
  // Keep the mobile navigation drawer accessible without affecting desktop layout.
  useEffect(() => {
@@ -622,7 +779,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  }
  loadCore();
  return () => { active = false; };
- }, [supabase, currentUser?.id]);
+ }, [supabase, currentUser?.id, storyRefreshKey]);
 
  function navigate(next) {
  // A search query previously overrode every view, making the app appear stuck
@@ -630,12 +787,22 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const destination = next === 'premium' ? 'membership' : next;
  setSearch('');
  setView(destination);
+ setStoryViewer(null);
  if (next === 'premium') setMembershipFocus('premium');
  else if (destination === 'membership') setMembershipFocus('free');
  setMobileMenu(false);
  setNotificationsOpen(false);
  window.scrollTo({ top: 0, behavior: 'smooth' });
  }
+
+ function openProfileStory(story) {
+  if (!story?.signed_url) {
+    return;
+  }
+
+  navigate('home');
+  setStoryViewer(story);
+}
 
  useEffect(() => {
   if (!postToOpen || view !== 'home') return;
@@ -691,7 +858,23 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  } catch (error) { setIsPrivate(previousValue); setApiNotice(error.message); }
  }
 
- async function createPost(body, mediaFile = null) {
+ async function deleteOwnStory(story) {
+  if (preview || !supabase || !currentUser?.id) throw new Error('Sign in to delete your story.');
+  try {
+   await createMediaService(supabase).deleteStory(currentUser.id, story);
+  } catch (error) {
+   if (!(error instanceof StoryMediaCleanupError) && !error?.storyRecordDeleted) throw error;
+   setRemoteStories(current => current.filter(item => item.id !== story.id));
+   setStoryRefreshKey(key => key + 1);
+   setApiNotice(error.message || 'The Story was removed, but its stored media could not be cleaned up.');
+   return;
+  }
+  setRemoteStories(current => current.filter(item => item.id !== story.id));
+  setStoryRefreshKey(key => key + 1);
+  setApiNotice('Story deleted.');
+ }
+
+ async function createPost(body, mediaFile = null, visibility = 'public') {
  if (preview || !supabase || !currentUser?.id) return;
  setApiNotice('');
  try {
@@ -706,7 +889,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  if (uploadError) throw uploadError;
  mediaUrls = [uploadedPath];
  }
- const { data: post, error } = await supabase.from('posts').insert({ author_id: currentUser.id, body: body || '', media_urls: mediaUrls, visibility: 'public' }).select('id,author_id,body,media_urls,visibility,created_at').single();
+ const { data: post, error } = await supabase.from('posts').insert({ author_id: currentUser.id, body: body || '', media_urls: mediaUrls, visibility }).select('id,author_id,body,media_urls,visibility,created_at').single();
  if (error) { if(uploadedPath) await supabase.storage.from('social-media').remove([uploadedPath]); throw error; }
  let mediaPreviewIssue = false;
  const displayMediaUrls = await Promise.all((post.media_urls || []).map(async value => {
@@ -771,7 +954,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const toggleFollowing = (name) => setFollowing((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
  const titles = { home: 'Your Space', search: 'Search', promote: 'Promote', discover: 'Discover', friends: 'Circles', reels: 'Reels', messages: 'Messages', groups: 'Groups', events: 'Events', live: 'Live', business: 'Business', dashboard: 'Business Dashboard', profile: 'Your profile', membership: 'Membership', premium: 'Ofsocio Premium', kyc: 'Verification', support: 'Customer Service', faq: 'Help & FAQ', security: 'Security Centre', privacy: 'Privacy Centre' };
 
- return <div className={`ofsocio-app view-${view}`}>
+ return <div className={`ofsocio-app view-${view}`} data-theme={theme}>
  <Sidebar view={view} setView={navigate} onSignOut={onExit} preview={preview} exitLabel={exitLabel} currentUser={currentUser} remoteProfile={remoteProfile}/>
  <div className="app-body"><header className="topbar">
   <button className="top-avatar header-profile" onClick={() => navigate('profile')} type="button" aria-label="Your profile">
@@ -792,8 +975,10 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
     <div className="top-actions">
       <button className="top-create" onClick={() => setShowCreateChooser(true)} type="button"><span>+</span> Create</button>
-      <button className="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)}><span className="notification-glyph">&#9675;</span></button>
-      <button className="mobile-more-trigger" type="button" aria-label="More navigation" aria-expanded={mobileMenu} aria-controls="ofsocio-mobile-more-menu" onClick={() => setMobileMenu(open => !open)}><span aria-hidden="true">...</span></button>
+      <button className="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)}><MobileNavIcon name="alerts" size={19}/></button>
+      <button className="icon-button appearance-trigger" type="button" aria-label="Appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(open => !open)}><MobileNavIcon name="appearance" size={19}/></button>
+      <button className="mobile-more-trigger" type="button" aria-label="More navigation" aria-expanded={mobileMenu} aria-controls="ofsocio-mobile-more-menu" onClick={() => setMobileMenu(open => !open)}><MobileNavIcon name="moreVertical" size={20}/></button>
+      {appearanceOpen && <div className="appearance-menu panel" role="dialog" aria-label="Choose appearance"><ThemeControl theme={theme} onThemeChange={nextTheme => { setTheme(nextTheme); setAppearanceOpen(false); }}/></div>}
     </div>
   </div>
 </header>
@@ -803,7 +988,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {!preview && apiNotice && <div className="member-toast" role="status" aria-live="polite">{apiNotice}</div>}
  <div className={`workspace workspace-${view}`}><main className="main-column" aria-label={titles[view]}>
  {(view === 'search' || search.trim()) ? <SearchResults term={search} supabase={supabase} currentUser={currentUser} onNotice={setApiNotice} onSearchChange={setSearch} onOpenPerson={person => openSearchPerson(person, search)} onOpenGroup={openSearchGroup} onOpenPost={openSearchPost}/> : <>
- {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined}/>}
+ {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onCreateStory={() => chooseContentType('story')} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined} storyViewer={storyViewer} setStoryViewer={setStoryViewer} onDeleteStory={preview ? undefined : deleteOwnStory}/>}
  {view === 'discover' && <DiscoverView supabase={supabase} user={currentUser} onNotice={setApiNotice} initialSearch={discoverSearchSeed} onSearchSeedConsumed={setDiscoverSearchSeed}/>}
  {view === 'events' && <EventsLiveView supabase={supabase} user={currentUser} mode="events" onNotice={setApiNotice}/>}
  {view === 'live' && <EventsLiveView supabase={supabase} user={currentUser} mode="live" onNotice={setApiNotice}/>}
@@ -817,11 +1002,11 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {view === 'kyc' && <KycView applications={kycApplications} onSubmitApplication={accessToken && !preview ? submitKyc : undefined} accessToken={accessToken && !preview ? accessToken : undefined}/>}
 
  {view === 'support' && <SupportDesk supabase={supabase} user={currentUser} staff={false} canReviewReports={false} onNotice={setApiNotice}/>}
- {view === 'faq' && <SupportView faqOnly/>}
- {view === 'profile' && <LiveProfileView supabase={supabase} user={currentUser} isPrivate={isPrivate} onPrivacyChange={updatePrivacy} onNotice={setApiNotice} startStoryCreation={startStoryCreation}/>}
+ {view === 'faq' && <SupportView/>}
+ {view === 'profile' && <LiveProfileView supabase={supabase} user={currentUser} isPrivate={isPrivate} onPrivacyChange={updatePrivacy} onNotice={setApiNotice} onStoryPublished={() => setStoryRefreshKey(key => key + 1)} onOpenStory={openProfileStory} startStoryCreation={startStoryCreation}/>}
  {view === 'security' && <SecurityCentre supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
  {view === 'privacy' && <CentreView privacy isPrivate={isPrivate} setIsPrivate={updatePrivacy}/>}
- {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} accessToken={accessToken && !preview ? accessToken : undefined} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
+ {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
  </>}
  <footer className="member-brand-footer" aria-label="Ofsocio company information">
  <div><strong className="ofsocio-footer-logo">ofsocio</strong><span className="ofsocio-tagline"><span className="brand-tag-social">Social</span><span className="tag-separator"> | </span><span className="brand-tag-business">Business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">Commerce</span></span></div>
@@ -832,51 +1017,10 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  <nav className="mobile-nav" aria-label="Primary navigation">
  <button className={view === 'home' ? 'active' : ''} type="button" aria-label="Home" title="Home" onClick={() => { setMobileMenu(false); navigate('home'); }}><MobileNavIcon name="home"/><span className="mobile-nav-label">Home</span></button>
  <button className={view === 'search' ? 'active' : ''} type="button" aria-label="Search" title="Search" onClick={() => { setMobileMenu(false); navigate('search'); }}><MobileNavIcon name="discover"/><span className="mobile-nav-label">Search</span></button>
- <button className={view === 'friends' ? 'active' : ''} type="button" aria-label="Circles" title="Circles" onClick={() => { setMobileMenu(false); navigate('friends'); }}><MobileNavIcon name="friends"/><span className="mobile-nav-label">Circles</span></button>
  <button className={`mobile-nav-notifications${notificationsOpen ? ' active' : ''}`} type="button" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen} onClick={() => { setMobileMenu(false); setNotificationsOpen(open => !open); }}><MobileNavIcon name="alerts"/><span className="mobile-nav-label">Notifications</span></button>
  <button className={view === 'messages' ? 'active' : ''} type="button" aria-label="Messages" title="Messages" onClick={() => { setMobileMenu(false); navigate('messages'); }}><MobileNavIcon name="messages"/><span className="mobile-nav-label">Messages</span></button>
  </nav>
  <button className="mobile-floating-create" type="button" aria-label="Create a post" title="Create" onClick={() => setShowCreateChooser(true)}><MobileNavIcon name="create"/></button>
-{!preview && (
-  <div className="ofsocio-ai-floating">
-    {ofsocioAiOpen && (
-      <section className="ofsocio-ai-floating-panel panel" role="dialog" aria-modal="false" aria-label="Ask Ofsocio AI">
-        <header className="ofsocio-ai-floating-header">
-          <div>
-            <span className="eyebrow">YOUR CREATIVE ASSISTANT</span>
-            <h2>Ask Ofsocio AI</h2>
-            <p>Get help improving your writing and ideas.</p>
-          </div>
-          <button type="button" className="ofsocio-ai-floating-close" aria-label="Close AI assistant" onClick={() => setOfsocioAiOpen(false)}>×</button>
-        </header>
-        <label htmlFor="ofsocio-floating-ai-draft">What would you like help writing?</label>
-        <textarea
-          id="ofsocio-floating-ai-draft"
-          value={ofsocioAiDraft}
-          onChange={event => setOfsocioAiDraft(event.target.value)}
-          placeholder="Write your idea, caption, announcement or message..."
-          rows={5}
-          maxLength={5000}
-        />
-        <AiWritingAssistant
-          draft={ofsocioAiDraft}
-          setDraft={setOfsocioAiDraft}
-          accessToken={accessToken && !preview ? accessToken : undefined}
-        />
-      </section>
-    )}
-    <button
-      type="button"
-      className="ofsocio-ai-floating-trigger"
-      aria-label={ofsocioAiOpen ? 'Close Ofsocio AI' : 'Open Ofsocio AI'}
-      aria-expanded={ofsocioAiOpen}
-      onClick={() => setOfsocioAiOpen(open => !open)}
-    >
-      <span aria-hidden="true">✦</span>
-      <span>Ask AI</span>
-    </button>
-  </div>
-)}
  {mobileMenu && (
  <div className="mobile-more-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMobileMenu(false); }}>
   <aside className="mobile-more-drawer" id="ofsocio-mobile-more-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title">
@@ -895,9 +1039,11 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
      <button type="button" onClick={() => { setMobileMenu(false); navigate('privacy'); }}>Privacy settings</button>
      <button type="button" onClick={() => { setMobileMenu(false); onExit?.(); }}>{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button>
     </section>
+    <ThemeControl theme={theme} onThemeChange={setTheme}/>
    </div>
   </aside>
  </div>
  )} </div>
  </div>;
 }
+import './ofsocio-clearline-platform.css';

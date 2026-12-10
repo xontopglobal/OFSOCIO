@@ -5,6 +5,7 @@ import { supabase, supabaseConfigStatus } from './lib/supabase';
 import './style.css';
 import SocialShell from './SocialShell';
 import { isAdultDateOfBirth, latestEligibleDateOfBirth } from './lib/ageEligibility';
+import './ofsocio-quality-repair.css';
 
 function App() {
   const [session, setSession] = useState(null);

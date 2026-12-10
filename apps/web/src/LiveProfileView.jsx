@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isAdultDateOfBirth, latestEligibleDateOfBirth } from './lib/ageEligibility';
+import { createMediaService } from './lib/mediaService.js';
+import { validateStoryFile } from './lib/mediaValidation.js';
 
 const initials = (name = '') => name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || 'O';
 
@@ -17,7 +19,7 @@ async function mapLimit(items, concurrency, mapper) {
   return results;
 }
 
-export default function LiveProfileView({ supabase, user, isPrivate = false, onPrivacyChange, onNotice, startStoryCreation = false }) {
+export default function LiveProfileView({ supabase, user, isPrivate = false, onPrivacyChange, onNotice, onStoryPublished, onOpenStory, startStoryCreation = false }) {
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [stories, setStories] = useState([]);
@@ -33,6 +35,12 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
   const [avatarUrl, setAvatarUrl] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
   const [storyCaption, setStoryCaption] = useState('');
+  const [storyFile, setStoryFile] = useState(null);
+  const [storyPreviewUrl, setStoryPreviewUrl] = useState('');
+  const [storyComposerOpen, setStoryComposerOpen] = useState(false);
+  const [storyUploading, setStoryUploading] = useState(false);
+  const [storyError, setStoryError] = useState('');
+  const [storyNotice, setStoryNotice] = useState('');
   const storyComposerRef = useRef(null);
 
   async function load() {
@@ -64,9 +72,10 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
     setPosts(postRows);
     if (storyResult.error) throw storyResult.error;
     const storyRows = storyResult.data || [];
+    const storyAuthor = { display_name: p.data?.display_name || user?.email?.split('@')[0] || 'Ofsocio member', username: p.data?.username || '' };
     const signedStories = await mapLimit(storyRows, 6, async story => {
       const { data } = await supabase.storage.from('social-media').createSignedUrl(story.media_path, 3600);
-      return { ...story, signed_url: data?.signedUrl || '' };
+      return { ...story, signed_url: data?.signedUrl || '', author: storyAuthor };
     });
     setStories(signedStories);
     if (followResult.error) throw followResult.error;
@@ -94,27 +103,82 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
   useEffect(() => {
     if (startStoryCreation > 0) {
       setTab('Stories');
+      setStoryError('');
+      setStoryNotice('');
+      setStoryComposerOpen(true);
       storyComposerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [startStoryCreation]);
 
-  async function uploadStory(event) {
-    const file = event.target.files?.[0];
-    if (!file || !supabase || !user?.id) return;
-    const allowed = ['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
-    if (!allowed.includes(file.type) || file.size > 100 * 1024 * 1024) { onNotice?.('Choose JPG, PNG, WebP, MP4, or WebM up to 100 MB.'); event.target.value=''; return; }
-    setSaving(true);
+  useEffect(() => {
+    if (!storyFile) {
+      setStoryPreviewUrl('');
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(storyFile);
+    setStoryPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [storyFile]);
+
+  useEffect(() => {
+    if (!storyComposerOpen || storyUploading) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setStoryComposerOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [storyComposerOpen, storyUploading]);
+
+  async function selectStoryFile(event) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setStoryError('');
     try {
-      const ext = file.name.split('.').pop()?.toLowerCase() || (file.type.startsWith('video/')?'mp4':'jpg');
-      const path = `${user.id}/stories/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from('social-media').upload(path,file,{contentType:file.type,upsert:false});
-      if (uploadError) throw uploadError;
-      const expires = new Date(Date.now()+24*60*60*1000).toISOString();
-      const { error: insertError } = await supabase.from('stories').insert({user_id:user.id,media_path:path,media_type:file.type.startsWith('video/')?'video':'image',caption:storyCaption.trim(),expires_at:expires});
-      if (insertError) { await supabase.storage.from('social-media').remove([path]); throw insertError; }
-      setStoryCaption(''); await load(); onNotice?.('Story published. It will expire in 24 hours.');
-    } catch (error) { onNotice?.(error.message); }
-    finally { setSaving(false); event.target.value=''; }
+      await validateStoryFile(file);
+      setStoryFile(file);
+    } catch (error) {
+      setStoryError(error.message || 'Choose a supported photo or video.');
+    } finally {
+      input.value = '';
+    }
+  }
+
+  async function submitStory(event) {
+    event.preventDefault();
+    if (!storyFile || storyUploading) return;
+    if (!supabase || !user?.id) {
+      setStoryError('Sign in to publish a story.');
+      return;
+    }
+    setStoryUploading(true);
+    setStoryError('');
+    setStoryNotice('');
+    try {
+      const created = await createMediaService(supabase).createStory(user.id, storyFile, storyCaption);
+      const publishedStory = {
+        ...created,
+        signed_url: created.media_url || '',
+        author: { display_name: profile?.display_name || user.email?.split('@')[0] || 'Ofsocio member', username: profile?.username || '' }
+      };
+      setStories(current => [publishedStory, ...current.filter(story => story.id !== publishedStory.id)]);
+      setStoryFile(null);
+      setStoryCaption('');
+      setStoryComposerOpen(false);
+      setStoryNotice(created.media_url_error
+        ? 'Story published. Its secure preview could not be prepared yet.'
+        : 'Story published. It will expire after 24 hours.');
+      onStoryPublished?.();
+      try {
+        await load();
+      } catch (refreshError) {
+        onNotice?.(`Story published, but your profile could not refresh: ${refreshError.message || 'Please refresh and try again.'}`);
+      }
+    } catch (error) {
+      setStoryError(error.message || 'Your story could not be published. Your selected media is still available to retry.');
+    } finally {
+      setStoryUploading(false);
+    }
   }
 
   async function saveProfile(event) {
@@ -215,13 +279,38 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
     {edit && <form className="live-profile-edit panel" onSubmit={saveProfile}><label>Display name<input value={draft.display_name} onChange={e => setDraft({...draft,display_name:e.target.value})} maxLength={80}/></label><label>Username<input value={draft.username} onChange={e => setDraft({...draft,username:e.target.value})} maxLength={30}/></label><label>Bio<textarea value={draft.bio} onChange={e => setDraft({...draft,bio:e.target.value})} maxLength={280}/></label><label>Country code<input value={draft.country_code} onChange={e => setDraft({...draft,country_code:e.target.value})} maxLength={2} placeholder="NG"/></label><label>Phone number <small>Private account detail</small><input type="tel" value={draft.phone_e164} onChange={e => setDraft({...draft,phone_e164:e.target.value})} maxLength={20} placeholder="+234…"/></label><label>Date of birth <small>Private · never shown on your public profile</small><input type="date" value={draft.date_of_birth} onChange={e => setDraft({...draft,date_of_birth:e.target.value})} max={latestEligibleDateOfBirth()} required={Boolean(draft.date_of_birth)}/></label><button className="button primary" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button></form>}
     <div className="live-profile-summary"><h1>{displayName}</h1><p>{profile?.username ? `@${profile.username}` : user?.email || ''}</p><p>{profile?.bio || 'Add a short introduction to help your circles know you.'}</p><div className="live-profile-stats"><span><strong>{postCount}</strong> posts</span><span><strong>{followerCount}</strong> followers</span><span><strong>{followingCount}</strong> following</span></div></div>
     <section className="profile-private-account panel"><div><span className="eyebrow">PRIVATE ACCOUNT DETAILS</span><h2>Contact and account</h2><p>Your email, phone number and date of birth are private account information—not public profile fields.</p></div><div className="profile-private-grid"><div><small>Account email</small><strong>{user?.email || 'Email not available'}</strong></div><div><small>Phone number</small><strong>{draft.phone_e164 || 'Add a private phone number in Edit profile'}</strong></div><div><small>Date of birth</small><strong>{draft.date_of_birth || 'Add your date of birth in Edit profile'}</strong></div></div><form className="profile-email-change" onSubmit={requestEmailChange}><label>Request email change<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="New email address" required/></label><button className="button outline" disabled={saving}>{saving?'Submitting…':'Request change'}</button><small>Email changes are handled by Supabase Auth and may require confirmation.</small></form></section>
-    <div className="live-story-upload panel" ref={storyComposerRef}><div><strong>Share a story</strong><small>Stories use the existing private media bucket and expire after 24 hours.</small></div><input value={storyCaption} onChange={e=>setStoryCaption(e.target.value)} placeholder="Add a caption (optional)" maxLength={280}/><label className="button primary small-button">Choose media<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden onChange={uploadStory} disabled={saving}/></label></div>
+    <div className="live-story-upload panel" ref={storyComposerRef}>
+      <div><strong>Share a story</strong><small>Stories use private media and expire after 24 hours.</small></div>
+      <button className="button primary small-button" type="button" onClick={() => { setStoryError(''); setStoryNotice(''); setStoryComposerOpen(true); }}>Share a story</button>
+    </div>
+    {storyNotice && <p className="story-publish-notice" role="status">{storyNotice}</p>}
     <div className="live-profile-tabs">{['Posts','Stories','Following','About'].map(name => <button key={name} className={tab===name?'active':''} onClick={()=>setTab(name)}>{name}</button>)}</div>
     <div className="live-profile-content">
       {tab==='Posts' && (posts.length ? posts.map(post => <article className="live-activity-card" key={post.id}><time>{new Date(post.created_at).toLocaleString()}</time><p>{post.body || ''}</p>{(post.signed_media || []).filter(Boolean).map(url => <img className="live-post-media" key={url} src={url} alt="Post media"/>)}<small>Audience: {post.visibility}</small></article>) : <div className="empty-state">Your posts will appear here when you share something.</div>)}
-      {tab==='Stories' && (stories.length ? stories.map(story => <article className="live-activity-card" key={story.id}><time>Expires {new Date(story.expires_at).toLocaleString()}</time><p>{story.caption}</p>{story.signed_url && <img className="live-post-media" src={story.signed_url} alt="Story"/>}</article>) : <div className="empty-state">You have no active stories. Stories expire after 24 hours.</div>)}
+      {tab==='Stories' && (stories.length ? stories.map(story => <article className="live-activity-card" key={story.id}><button className="live-story-card-open" type="button" onClick={() => onOpenStory?.(story)} aria-label={`View story from ${displayName}`}><time>Expires {new Date(story.expires_at).toLocaleString()}</time>{story.caption && <p>{story.caption}</p>}{story.signed_url && (story.media_type === 'video' ? <video className="live-post-media" src={story.signed_url} muted playsInline preload="metadata"/> : <img className="live-post-media" src={story.signed_url} alt={story.caption || 'Story'}/>)}</button></article>) : <div className="empty-state">You have no active stories. Stories expire after 24 hours.</div>)}
       {tab==='Following' && (following.length ? <ul className="live-follow-list">{following.map(row=><li key={row.followed_id}>{row.profile?.display_name || row.profile?.username || row.followed_id}</li>)}</ul> : <div className="empty-state">You are not following anyone yet.</div>)}
       {tab==='About' && profile?.bio?.trim() && <article className="live-activity-card profile-about-card"><h2>About this member</h2><p className="profile-about-bio">{profile.bio.trim()}</p></article>}
     </div>
+    {storyComposerOpen && <div className="story-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !storyUploading) setStoryComposerOpen(false); }}>
+      <section className="story-create-dialog panel" role="dialog" aria-modal="true" aria-labelledby="story-create-title" aria-busy={storyUploading}>
+        <header className="story-create-header"><div><span className="eyebrow">YOUR STORY</span><h2 id="story-create-title">Share a story</h2></div><button className="story-create-close" type="button" aria-label="Close story creation" onClick={() => setStoryComposerOpen(false)} disabled={storyUploading}>×</button></header>
+        <p className="story-create-description">Choose a photo or video to share. Your story will expire after 24 hours.</p>
+        <form className="story-create-form" onSubmit={submitStory}>
+          <label className="story-caption-field" htmlFor="story-caption">Caption <span>Optional</span><textarea id="story-caption" value={storyCaption} onChange={event => setStoryCaption(event.target.value)} maxLength={280} rows={3} placeholder="Add a caption" disabled={storyUploading}/></label>
+          <div className="story-media-picker">
+            <label className="button outline" htmlFor="story-media-file">{storyFile ? 'Replace media' : 'Choose photo or video'}</label>
+            <input id="story-media-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={selectStoryFile} disabled={storyUploading}/>
+            {storyFile && <button className="button outline" type="button" onClick={() => setStoryFile(null)} disabled={storyUploading}>Remove media</button>}
+          </div>
+          {storyFile && <div className="story-media-preview">
+            {storyFile.type.startsWith('video/') ? <video src={storyPreviewUrl} controls playsInline/> : <img src={storyPreviewUrl} alt="Selected story preview"/>}
+            <span>{storyFile.name}</span>
+          </div>}
+          {storyUploading && <div className="story-upload-progress" role="status" aria-live="polite"><span>Uploading your story…</span><progress aria-label="Uploading story media"/></div>}
+          {storyError && <p className="story-form-error" role="alert">{storyError}</p>}
+          <button className="button primary story-submit-button" type="submit" disabled={!storyFile || storyUploading}>{storyUploading ? 'Publishing…' : 'Submit Story'}</button>
+        </form>
+      </section>
+    </div>}
   </section>;
 }

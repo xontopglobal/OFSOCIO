@@ -119,7 +119,7 @@ body { background: var(--ofs-paper); color: var(--ofs-ink); }
   .ofsocio-app .composer-actions { align-items: flex-start; }
   .ofsocio-app .composer-tools { gap: 10px; }
   .ofsocio-app .composer-tools button, .ofsocio-app .composer-file-button { font-size: 11px; }
-  .ofsocio-app .composer-audience-label { display: none; }
+  .ofsocio-app .composer-audience-label { display: inline-flex; }
   .ofsocio-app .feed-toolbar { margin: 22px 16px 12px; }
   .ofsocio-app .feed-toolbar h2 { font-size: 21px; }
   .ofsocio-app .feed-toolbar p { font-size: 12px; }

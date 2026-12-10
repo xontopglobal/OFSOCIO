@@ -1,0 +1,650 @@
+:root {
+  color-scheme: light;
+  --ofsocio-canvas: #f5f8f8;
+  --ofsocio-surface: #ffffff;
+  --ofsocio-surface-soft: #eef4f3;
+  --ofsocio-ink: #1b2b35;
+  --ofsocio-muted: #647580;
+  --ofsocio-line: #dfe7e7;
+  --ofsocio-brand: #087f8c;
+  --ofsocio-brand-hover: #066a75;
+  --ofsocio-brand-soft: #e7f4f3;
+  --ofsocio-danger: #b42336;
+  --ofsocio-font: Inter, "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ofsocio-canvas);
+  color: var(--ofsocio-ink);
+  font-family: var(--ofsocio-font);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.ofsocio-app {
+  --night: var(--ofsocio-canvas);
+  --surface: var(--ofsocio-surface);
+  --surface-raised: var(--ofsocio-surface);
+  --surface-soft: var(--ofsocio-surface-soft);
+  --text: var(--ofsocio-ink);
+  --muted: var(--ofsocio-muted);
+  --dim: #829099;
+  --line: var(--ofsocio-line);
+  --teal: var(--ofsocio-brand);
+  --green: var(--ofsocio-brand);
+  --violet: var(--ofsocio-brand);
+  --danger: var(--ofsocio-danger);
+  --display: var(--ofsocio-font);
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--ofsocio-canvas) !important;
+  color: var(--ofsocio-ink) !important;
+  font-family: var(--ofsocio-font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ofsocio-app::before {
+  display: none !important;
+}
+
+.ofsocio-app :focus-visible,
+.portal-page :focus-visible {
+  outline: 3px solid rgb(8 127 140 / 35%);
+  outline-offset: 3px;
+}
+
+.ofsocio-app .desktop-sidebar {
+  width: 248px;
+  padding: 24px 16px 18px 20px;
+  border-color: var(--ofsocio-line) !important;
+  background: var(--ofsocio-surface) !important;
+}
+
+.ofsocio-app .app-body {
+  margin-left: 248px;
+  background: var(--ofsocio-canvas) !important;
+}
+
+.ofsocio-app .workspace,
+.ofsocio-app[class*="view-"] .workspace {
+  max-width: 1260px;
+  grid-template-columns: minmax(0, 690px) minmax(220px, 270px);
+  gap: 30px;
+  background: var(--ofsocio-canvas) !important;
+}
+
+.ofsocio-app[class*="view-"] .main-column {
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ofsocio-app .wordmark,
+.ofsocio-app .mobile-brand,
+.ofsocio-app .mobile-more-header .ofsocio-wordmark {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .wordmark span,
+.ofsocio-app .mobile-brand span,
+.ofsocio-app .brand-f,
+.ofsocio-app .brand-c {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .wordmark small,
+.ofsocio-app .nav-caption,
+.ofsocio-app .eyebrow {
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .side-link {
+  min-height: 44px;
+  border-radius: 10px;
+  color: #43545e !important;
+  font-size: 14px;
+}
+
+.ofsocio-app .side-link:hover {
+  background: var(--ofsocio-surface-soft) !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .side-link.active {
+  background: var(--ofsocio-brand-soft) !important;
+  box-shadow: inset 3px 0 var(--ofsocio-brand) !important;
+  color: var(--ofsocio-brand-hover) !important;
+}
+
+.ofsocio-app .side-icon,
+.ofsocio-app .side-link.active .side-icon {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .topbar {
+  border-color: var(--ofsocio-line) !important;
+  background: rgb(255 255 255 / 96%) !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .global-search,
+.ofsocio-app .conversation-search {
+  border-color: var(--ofsocio-line) !important;
+  background: #f7f9f9 !important;
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .global-search input,
+.ofsocio-app .conversation-search input {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .top-create,
+.ofsocio-app .button.primary,
+.portal-primary {
+  border: 1px solid var(--ofsocio-brand) !important;
+  border-radius: 10px !important;
+  background: var(--ofsocio-brand) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+
+.ofsocio-app .top-create:hover,
+.ofsocio-app .button.primary:hover:not(:disabled),
+.portal-primary:hover:not(:disabled) {
+  border-color: var(--ofsocio-brand-hover) !important;
+  background: var(--ofsocio-brand-hover) !important;
+}
+
+.ofsocio-app .button.outline,
+.portal-secondary {
+  border: 1px solid var(--ofsocio-line) !important;
+  border-radius: 10px !important;
+  background: var(--ofsocio-surface) !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .button.outline:hover,
+.portal-secondary:hover {
+  border-color: #b7cecd !important;
+  background: var(--ofsocio-surface-soft) !important;
+}
+
+.ofsocio-app .button,
+.ofsocio-app .quiet-button,
+.ofsocio-app .filter {
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.ofsocio-app input,
+.ofsocio-app textarea,
+.ofsocio-app select,
+.portal-card input {
+  border-color: #cbd7d8 !important;
+  border-radius: 10px;
+  background: var(--ofsocio-surface) !important;
+  color: var(--ofsocio-ink) !important;
+  font-family: var(--ofsocio-font);
+}
+
+.ofsocio-app input::placeholder,
+.ofsocio-app textarea::placeholder,
+.portal-card input::placeholder {
+  color: #829099 !important;
+  opacity: 1;
+}
+
+.ofsocio-app .panel,
+.ofsocio-app .post,
+.ofsocio-app .person-card,
+.ofsocio-app .group-card,
+.ofsocio-app .listing-card,
+.ofsocio-app .event-card,
+.ofsocio-app .reel-card,
+.ofsocio-app .rail-promo,
+.ofsocio-app .discover-topics,
+.ofsocio-app .membership-grid .plan-card,
+.ofsocio-app .support-ticket-workspace,
+.ofsocio-app .faq-list details {
+  border: 1px solid var(--ofsocio-line) !important;
+  border-radius: 14px !important;
+  background: var(--ofsocio-surface) !important;
+  box-shadow: none !important;
+  color: var(--ofsocio-ink);
+}
+
+.ofsocio-app .view-heading h1,
+.ofsocio-app .main-column h1,
+.ofsocio-app .main-column h2,
+.ofsocio-app .main-column h3,
+.ofsocio-app .section-title h2 {
+  color: var(--ofsocio-ink) !important;
+  font-family: var(--ofsocio-font);
+}
+
+.ofsocio-app .view-heading {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.ofsocio-app .view-heading h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.ofsocio-app .view-heading p,
+.ofsocio-app .post-by > span,
+.ofsocio-app .post-reactions,
+.ofsocio-app .rail-footer {
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .post {
+  padding: 18px;
+}
+
+.ofsocio-app .post-by strong {
+  color: var(--ofsocio-ink) !important;
+  font-size: 14px;
+}
+
+.ofsocio-app .post-copy {
+  color: #273943 !important;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.ofsocio-app .post-actions button,
+.ofsocio-app .composer-tools button,
+.ofsocio-app .text-link {
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .post-actions button:hover,
+.ofsocio-app .post-actions .save-action.is-saved,
+.ofsocio-app .text-link:hover {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .verified,
+.ofsocio-app .profile-progress strong,
+.ofsocio-app .text-link,
+.ofsocio-app .setting-icon,
+.ofsocio-app .mobile-more-group > button > svg {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .composer,
+.ofsocio-app .stories-panel,
+.ofsocio-app .stories-strip {
+  border-color: var(--ofsocio-line) !important;
+  background: var(--ofsocio-surface) !important;
+}
+
+.ofsocio-app .composer textarea {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .composer-tools button:hover,
+.ofsocio-app .mobile-nav button.active,
+.ofsocio-app .mobile-more-group > button.active {
+  background: var(--ofsocio-brand-soft) !important;
+  color: var(--ofsocio-brand-hover) !important;
+}
+
+.ofsocio-app .story-ring,
+.ofsocio-app .story-thumb {
+  border-color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .story-ring,
+.ofsocio-app .story-ring.tone-1,
+.ofsocio-app .story-ring.tone-2 {
+  background: var(--ofsocio-brand-soft) !important;
+}
+
+.ofsocio-app .message-bubble,
+.ofsocio-app .assistant-message p {
+  border-color: var(--ofsocio-line) !important;
+  background: #f1f5f5 !important;
+  color: #273943 !important;
+}
+
+.ofsocio-app .message-bubble.mine,
+.ofsocio-app .user-message {
+  border-color: #c5e1e0 !important;
+  background: var(--ofsocio-brand-soft) !important;
+  color: var(--ofsocio-brand-hover) !important;
+}
+
+.ofsocio-app .support-main,
+.ofsocio-app .support-sidebar,
+.ofsocio-app .support-ticket-list,
+.ofsocio-app .support-thread,
+.ofsocio-app .support-ticket-workspace {
+  border-color: var(--ofsocio-line) !important;
+  border-radius: 14px !important;
+  background: var(--ofsocio-surface) !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .support-head,
+.ofsocio-app .support-thread-messages,
+.ofsocio-app .support-reply-form {
+  border-color: var(--ofsocio-line) !important;
+}
+
+.ofsocio-app .support-head strong,
+.ofsocio-app .human-help strong,
+.ofsocio-app .topic-link,
+.ofsocio-app .faq-list summary {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .support-head span,
+.ofsocio-app .support-note,
+.ofsocio-app .human-help p,
+.ofsocio-app .faq-list details p {
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .support-spark,
+.ofsocio-app .assistant-avatar,
+.ofsocio-app .prompt-chips button {
+  border-color: #c5e1e0 !important;
+  background: var(--ofsocio-brand-soft) !important;
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .support-input {
+  border-color: var(--ofsocio-line) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+}
+
+.ofsocio-app .support-input input {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .support-input button {
+  border-radius: 8px !important;
+  background: var(--ofsocio-brand) !important;
+  color: #fff !important;
+}
+
+.ofsocio-app .support-ticket-row.selected {
+  border-color: #c5e1e0 !important;
+  background: var(--ofsocio-brand-soft) !important;
+}
+
+.ofsocio-app .support-thread-message,
+.ofsocio-app .post-reply > div {
+  border-color: var(--ofsocio-line) !important;
+  border-radius: 11px !important;
+  background: #f7f9f9 !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .support-thread-message.staff {
+  border-color: #c5e1e0 !important;
+  background: var(--ofsocio-brand-soft) !important;
+}
+
+.ofsocio-app .support-thread-message strong,
+.ofsocio-app .support-thread-message time {
+  color: var(--ofsocio-muted) !important;
+}
+
+.ofsocio-app .support-thread-message p {
+  color: #273943 !important;
+}
+
+.ofsocio-app .topic-link {
+  border-color: var(--ofsocio-line) !important;
+}
+
+.ofsocio-app .faq-list details {
+  border-color: var(--ofsocio-line) !important;
+}
+
+.ofsocio-app .faq-list summary span,
+.ofsocio-app .faq-list summary b,
+.ofsocio-app .topic-link span {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .rail-promo,
+.ofsocio-app .discover-topics,
+.ofsocio-app .person-cover,
+.ofsocio-app .event-card-banner,
+.ofsocio-app.view-membership .view-heading,
+.ofsocio-app.view-membership .plan-card,
+.ofsocio-app.view-membership .plan-symbol {
+  background: var(--ofsocio-surface) !important;
+  background-image: none !important;
+  border-color: var(--ofsocio-line) !important;
+  box-shadow: none !important;
+}
+
+.ofsocio-app .event-card-banner.live-banner {
+  background: #fff5f4 !important;
+}
+
+.ofsocio-app.view-membership .view-heading {
+  padding: 0 !important;
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app.view-membership .view-heading :is(.eyebrow, h1, p) {
+  color: var(--ofsocio-ink) !important;
+}
+
+.ofsocio-app .mobile-nav {
+  border-color: var(--ofsocio-line) !important;
+  background: rgb(255 255 255 / 97%) !important;
+  box-shadow: 0 -4px 18px rgb(27 43 53 / 6%) !important;
+}
+
+.ofsocio-app .mobile-nav button.active {
+  color: var(--ofsocio-brand) !important;
+}
+
+.ofsocio-app .mobile-floating-create {
+  background: var(--ofsocio-brand) !important;
+  box-shadow: 0 8px 20px rgb(8 127 140 / 24%) !important;
+}
+
+.ofsocio-app .mobile-more,
+.ofsocio-app .mobile-more-trigger,
+.ofsocio-app .mobile-menu,
+.ofsocio-app .mobile-more-drawer,
+.ofsocio-app .create-choice-modal {
+  border-color: var(--ofsocio-line) !important;
+  background: var(--ofsocio-surface) !important;
+  color: var(--ofsocio-ink) !important;
+  box-shadow: 0 12px 32px rgb(27 43 53 / 12%) !important;
+}
+
+.ofsocio-app .mobile-more,
+.ofsocio-app .mobile-menu button span,
+.ofsocio-app .mobile-more-header .ofsocio-wordmark {
+  color: var(--ofsocio-brand) !important;
+}
+
+.portal-page {
+  background: var(--ofsocio-canvas) !important;
+  color: var(--ofsocio-ink);
+  font-family: var(--ofsocio-font);
+}
+
+.portal-card {
+  border: 1px solid var(--ofsocio-line) !important;
+  border-radius: 16px !important;
+  background: var(--ofsocio-surface) !important;
+  box-shadow: 0 10px 30px rgb(27 43 53 / 6%) !important;
+}
+
+.portal-brand {
+  color: var(--ofsocio-ink) !important;
+}
+
+.portal-brand span {
+  border-color: #c5e1e0 !important;
+  border-radius: 999px !important;
+  background: var(--ofsocio-brand-soft) !important;
+  color: var(--ofsocio-brand-hover) !important;
+}
+
+.portal-card h1 {
+  color: var(--ofsocio-ink);
+  font-family: var(--ofsocio-font);
+}
+
+.portal-card p,
+.portal-notice {
+  color: var(--ofsocio-muted) !important;
+}
+
+.portal-card label {
+  color: #344852;
+}
+
+.portal-card input {
+  min-height: 46px;
+  padding: 11px 12px;
+}
+
+.portal-primary,
+.portal-secondary {
+  min-height: 42px;
+  padding: 10px 15px;
+  font-family: var(--ofsocio-font);
+}
+
+.portal-header {
+  border-color: var(--ofsocio-line) !important;
+  background: var(--ofsocio-surface) !important;
+}
+
+.portal-content {
+  color: var(--ofsocio-ink);
+  font-family: var(--ofsocio-font);
+}
+
+@media (max-width: 1180px) {
+  .ofsocio-app .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 850px;
+  }
+
+  .ofsocio-app .right-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ofsocio-app .desktop-sidebar {
+    width: 218px;
+    padding-inline: 13px;
+  }
+
+  .ofsocio-app .app-body {
+    margin-left: 218px;
+  }
+
+  .ofsocio-app .workspace,
+  .ofsocio-app .topbar {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ofsocio-app .desktop-sidebar {
+    display: none;
+  }
+
+  .ofsocio-app .app-body {
+    margin-left: 0;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .ofsocio-app .workspace {
+    display: block;
+    padding: 14px 12px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .ofsocio-app .topbar {
+    min-height: 62px;
+    padding-inline: 12px;
+  }
+
+  .ofsocio-app .right-rail {
+    display: none;
+  }
+
+  .ofsocio-app .mobile-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .ofsocio-app .mobile-floating-create {
+    display: grid !important;
+    border-radius: 50% !important;
+  }
+
+  .portal-header {
+    padding-inline: 14px;
+  }
+
+  .portal-content {
+    padding: 16px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,155 @@
+﻿/* OFSOCIO — professional X-inspired mobile navigation */
+@media (max-width: 760px) {
+  .ofsocio-app .mobile-nav {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-flow: column !important;
+    align-items: center !important;
+    gap: 0 !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-height: calc(58px + env(safe-area-inset-bottom)) !important;
+    padding: 5px 8px env(safe-area-inset-bottom) !important;
+    box-sizing: border-box !important;
+    z-index: 1100 !important;
+    background: #fff !important;
+    border-top: 1px solid #e5eaf1 !important;
+  }
+
+  .ofsocio-app .mobile-nav > button {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    padding: 8px 4px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    color: #64748b !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+
+  .ofsocio-app .mobile-nav > button > svg {
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+  }
+
+  .ofsocio-app .mobile-nav .mobile-nav-label {
+    display: none !important;
+  }
+
+  .ofsocio-app .mobile-nav > button.active {
+    color: #2457c5 !important;
+    background: #edf2ff !important;
+  }
+
+  .ofsocio-app .mobile-floating-create {
+    z-index: 1102 !important;
+  }
+}
+
+/* OFSOCIO — refined social feed and green identity */
+.ofsocio-app {
+  --ofsocio-green: #16834a;
+  --ofsocio-green-dark: #11683b;
+  --ofsocio-green-soft: #e9f3eb;
+  --ofsocio-paper: #f5f6f0;
+  --ofsocio-surface: #fffefa;
+  --ofsocio-ink: #202a24;
+  --ofsocio-muted: #69746c;
+  --ofsocio-border: #e2e7df;
+
+  background: var(--ofsocio-paper);
+  color: var(--ofsocio-ink);
+}
+
+/* Feed tabs */
+.ofsocio-app .home-feed-tabs {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  margin: 12px 0 16px;
+  border-bottom: 1px solid var(--ofsocio-border);
+  background: transparent;
+}
+
+.ofsocio-app .home-feed-tabs button {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ofsocio-muted);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ofsocio-app .home-feed-tabs button.active {
+  border-bottom-color: var(--ofsocio-green);
+  background: transparent;
+  color: var(--ofsocio-green-dark);
+}
+
+/* Warm, restrained feed surfaces */
+.ofsocio-app .composer.panel,
+.ofsocio-app .post.panel,
+.ofsocio-app .mobile-suggestions.panel {
+  background: var(--ofsocio-surface);
+  border-color: var(--ofsocio-border);
+  color: var(--ofsocio-ink);
+}
+
+.ofsocio-app .button.primary {
+  background: var(--ofsocio-green);
+  border-color: var(--ofsocio-green);
+  color: #fff;
+}
+
+.ofsocio-app .button.primary:hover {
+  background: var(--ofsocio-green-dark);
+  border-color: var(--ofsocio-green-dark);
+}
+
+/* Floating create button */
+.ofsocio-app .mobile-floating-create {
+  background: var(--ofsocio-green) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 8px 22px rgba(22, 131, 74, 0.28) !important;
+}
+
+.ofsocio-app .mobile-floating-create:hover {
+  background: var(--ofsocio-green-dark) !important;
+}
+
+/* Mobile navigation active state */
+.ofsocio-app .mobile-nav>button.active {
+  color: var(--ofsocio-green-dark) !important;
+  background: var(--ofsocio-green-soft) !important;
+}
+
+@media (max-width: 760px) {
+  .ofsocio-app .home-feed-tabs {
+    position: relative;
+    width: 100%;
+    margin: 8px 0 14px;
+  }
+
+  .ofsocio-app .home-feed-tabs button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+}

@@ -1,0 +1,191 @@
+﻿/* OFSOCIO CLEARLINE — unified platform design system */
+.ofsocio-app {
+  --night: #f5f7f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-soft: #eef4f1;
+  --text: #173b3a;
+  --muted: #647772;
+  --dim: #82918b;
+  --line: #e3ebe6;
+  --teal: #08796f;
+  --green: #08796f;
+  --violet: #08796f;
+  --danger: #c44949;
+  color: var(--text);
+  background: #f5f7f5;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  min-width: 320px;
+}
+
+.ofsocio-app::before,
+.ofsocio-app::after {
+  display: none !important;
+}
+
+.ofsocio-app .desktop-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.ofsocio-app .topbar {
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.ofsocio-app .panel,
+.ofsocio-app .live-activity-card,
+.ofsocio-app .admin-report-panel,
+.ofsocio-app .support-ticket-list,
+.ofsocio-app .support-thread {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(23,59,58,.035);
+}
+
+.ofsocio-app .button.primary,
+.ofsocio-app .top-create {
+  background: #08796f;
+  color: #ffffff;
+  border: 1px solid #08796f;
+  border-radius: 11px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.ofsocio-app .button.primary:hover:not(:disabled),
+.ofsocio-app .top-create:hover {
+  background: #06675f;
+}
+
+.ofsocio-app .button.outline,
+.ofsocio-app .quiet-button {
+  color: #08796f;
+  background: #ffffff;
+  border: 1px solid #cbded7;
+  border-radius: 11px;
+}
+
+.ofsocio-app .side-link {
+  color: #526761;
+  border-radius: 11px;
+}
+
+.ofsocio-app .side-link:hover,
+.ofsocio-app .side-link.active {
+  color: #08796f;
+  background: #edf6f2;
+}
+
+.ofsocio-app .view-heading h1,
+.ofsocio-app .feed-toolbar h2,
+.ofsocio-app .section-title h2 {
+  color: #173b3a;
+  letter-spacing: -.025em;
+}
+
+.ofsocio-app .view-heading p,
+.ofsocio-app .support-note,
+.ofsocio-app .post-by > span {
+  color: #71817b;
+}
+
+.ofsocio-app .eyebrow {
+  color: #71817b;
+  letter-spacing: .09em;
+}
+
+.ofsocio-app input,
+.ofsocio-app textarea,
+.ofsocio-app select {
+  color: #173b3a;
+  background: #ffffff;
+  border-color: #dce7e1;
+  font-family: inherit;
+}
+
+.ofsocio-app input:focus,
+.ofsocio-app textarea:focus,
+.ofsocio-app select:focus {
+  border-color: #08796f;
+  outline: 2px solid rgba(8,121,111,.12);
+}
+
+.ofsocio-app .post-copy {
+  color: #344b45;
+  line-height: 1.7;
+}
+
+.ofsocio-app .post-actions button,
+.ofsocio-app .text-link,
+.ofsocio-app .text-button {
+  color: #08796f;
+}
+
+.ofsocio-app .mobile-nav {
+  background: rgba(255,255,255,.98);
+  border-top: 1px solid var(--line);
+}
+
+.ofsocio-app .mobile-nav button {
+  color: #71817b;
+}
+
+.ofsocio-app .mobile-nav button.active {
+  color: #08796f;
+  background: #edf6f2;
+}
+
+.ofsocio-app .mobile-menu {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(23,59,58,.12);
+}
+
+.ofsocio-app .mobile-menu button {
+  color: #173b3a;
+}
+
+.ofsocio-app .story-ring {
+  border-color: #08796f;
+}
+
+.ofsocio-app :focus-visible {
+  outline: 3px solid rgba(8,121,111,.55);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .ofsocio-app {
+    background: #f5f7f5;
+  }
+
+  .ofsocio-app .workspace {
+    background: transparent;
+  }
+
+  .ofsocio-app .panel {
+    border-radius: 14px;
+  }
+
+  .ofsocio-app .view-heading h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ofsocio-app *,
+  .ofsocio-app *::before,
+  .ofsocio-app *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

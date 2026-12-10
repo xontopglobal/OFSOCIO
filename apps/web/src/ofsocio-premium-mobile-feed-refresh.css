@@ -1,0 +1,61 @@
+/* OFSOCIO premium mobile homepage/feed refresh. Additive styles only. */
+:root {
+  --ofsocio-premium-ink: #173b3a;
+  --ofsocio-premium-teal: #0d6962;
+  --ofsocio-premium-muted: #71817d;
+  --ofsocio-premium-line: #e8eeea;
+  --ofsocio-premium-paper: #f7f8f4;
+}
+@media (max-width: 760px) {
+  .view-home { background: var(--ofsocio-premium-paper); }
+  .view-home .home-feed-tabs {
+    gap: 8px; padding: 5px; border: 1px solid var(--ofsocio-premium-line);
+    border-radius: 16px; background: rgba(255,255,255,.88);
+  }
+  .view-home .home-feed-tabs button {
+    min-height: 40px; border-radius: 12px; color: var(--ofsocio-premium-muted); font-weight: 650;
+  }
+  .view-home .home-feed-tabs button.active {
+    color: #fff; background: var(--ofsocio-premium-teal);
+    box-shadow: 0 4px 12px rgba(13,105,98,.16);
+  }
+  .view-home .stories-strip {
+    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+    padding: 12px 2px 16px; scrollbar-width: none;
+  }
+  .view-home .stories-strip::-webkit-scrollbar { display: none; }
+  .view-home .composer.panel, .view-home .post.panel, .view-home .mobile-suggestions.panel {
+    border: 1px solid var(--ofsocio-premium-line); border-radius: 20px;
+    background: #fff; box-shadow: 0 8px 28px rgba(26,58,52,.055);
+  }
+  .view-home .composer.panel { align-items: flex-start; gap: 12px; padding: 15px; }
+  .view-home .composer-main { min-width: 0; }
+  .view-home .composer-main > textarea {
+    min-height: 88px; border: 0; border-radius: 13px; background: #f5f8f5;
+    padding: 13px; color: var(--ofsocio-premium-ink); font-size: 15px; line-height: 1.55; resize: vertical;
+  }
+  .view-home .composer-actions { flex-wrap: wrap; gap: 10px; }
+  .view-home .composer-share-button {
+    min-height: 40px; border-radius: 12px; background: var(--ofsocio-premium-teal);
+  }
+  .view-home .feed-toolbar { margin: 22px 2px 12px; }
+  .view-home .feed-toolbar h2 { color: var(--ofsocio-premium-ink); letter-spacing: -.025em; }
+  .view-home .feed-list { display: grid; gap: 14px; }
+  .view-home .post.panel { overflow: hidden; padding: 15px; }
+  .view-home .post-copy {
+    color: #344845; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere;
+  }
+  .view-home .post-expand-toggle {
+    display: inline-flex; align-items: center; min-height: 34px; margin: 2px 0 10px;
+    padding: 0 10px; border: 0; border-radius: 9px; background: #edf5f2;
+    color: var(--ofsocio-premium-teal); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer;
+  }
+  .view-home .post-image img {
+    display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 14px;
+  }
+  .view-home .post-actions {
+    display: flex; justify-content: space-between; gap: 6px;
+    border-top: 1px solid var(--ofsocio-premium-line); padding-top: 10px;
+  }
+  .view-home .post-actions button { min-height: 40px; border-radius: 10px; font-size: 13px; }
+}

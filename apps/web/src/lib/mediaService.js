@@ -8,6 +8,20 @@ function unwrap(response) {
   return response?.data;
 }
 
+function isMissingStorageObject(error) {
+  const status = Number(error?.statusCode ?? error?.status);
+  return status === 404 || /not found|does not exist/i.test(error?.message || "");
+}
+
+export class StoryMediaCleanupError extends Error {
+  constructor(cause) {
+    super("The Story record was deleted, but its stored media could not be removed. Contact support to clean up the private media file.");
+    this.name = "StoryMediaCleanupError";
+    this.storyRecordDeleted = true;
+    this.cause = cause;
+  }
+}
+
 async function requireUser(client, expectedUserId) {
   if (!client) throw new Error("Supabase is not configured.");
   const { data, error } = await client.auth.getUser();
@@ -58,21 +72,52 @@ export function createMediaService(client = supabase) {
     if (cleanCaption.length > 280) throw new Error("Story captions must be 280 characters or fewer.");
     const path = storagePath(user.id, "stories", extension);
     unwrap(await client.storage.from(BUCKET).upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false }));
-    const response = await client.from("stories")
-      .insert({ user_id: user.id, media_path: path, media_type: mediaType, caption: cleanCaption })
-      .select("id, user_id, media_path, media_type, caption, created_at, expires_at")
-      .single();
-    if (response.error) throw new Error(`The media uploaded, but Ofsocio could not confirm the Story record: ${response.error.message}`);
-    return withSignedUrl(client, response.data, "media_path", "media_url");
+    let response;
+    try {
+      response = await client.from("stories")
+        .insert({ user_id: user.id, media_path: path, media_type: mediaType, caption: cleanCaption })
+        .select("id, user_id, media_path, media_type, caption, created_at, expires_at")
+        .single();
+      if (response.error) throw response.error;
+      if (!response.data?.id) throw new Error("The Story record was not returned after publishing.");
+    } catch (recordError) {
+      let cleanupError = null;
+      try {
+        const cleanup = await client.storage.from(BUCKET).remove([path]);
+        cleanupError = cleanup.error;
+      } catch (error) {
+        cleanupError = error;
+      }
+      if (cleanupError) {
+        throw new Error(`The Story record could not be published: ${recordError.message}. Uploaded media cleanup also failed: ${cleanupError.message}`);
+      }
+      throw new Error(`The media uploaded, but Ofsocio could not confirm the Story record: ${recordError.message}`);
+    }
+
+    try {
+      return await withSignedUrl(client, response.data, "media_path", "media_url");
+    } catch (urlError) {
+      return { ...response.data, media_url: "", media_url_error: urlError.message || "A secure preview link could not be prepared." };
+    }
   }
 
   async function deleteStory(expectedUserId, story) {
     const user = await requireUser(client, expectedUserId);
-    if (!story?.id || story.user_id !== user.id || !story.media_path) throw new Error("This Story is unavailable.");
-    const deleted = await client.from("stories").delete().eq("id", story.id).eq("user_id", user.id).select("id").maybeSingle();
+    if (!story?.id || story.user_id !== user.id) throw new Error("This Story is unavailable.");
+    const deleted = await client.from("stories").delete().eq("id", story.id).eq("user_id", user.id).select("id, media_path").maybeSingle();
     if (deleted.error) throw deleted.error;
     if (!deleted.data) throw new Error("This Story is unavailable.");
-    unwrap(await client.storage.from(BUCKET).remove([story.media_path]));
+    const mediaPath = deleted.data.media_path || story.media_path;
+    if (!mediaPath) return;
+    let removed;
+    try {
+      removed = await client.storage.from(BUCKET).remove([mediaPath]);
+    } catch (error) {
+      throw new StoryMediaCleanupError(error);
+    }
+    if (removed.error && !isMissingStorageObject(removed.error)) {
+      throw new StoryMediaCleanupError(removed.error);
+    }
   }
 
   async function recordStoryView(expectedUserId, storyId) {
