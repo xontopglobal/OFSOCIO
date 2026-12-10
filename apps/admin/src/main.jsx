@@ -68,3 +68,5 @@ function AdminApp() {
   return <div className="ofsocio-app portal-app"><header className="portal-header"><a href="/" className="portal-brand">OFSOCIO <span>ADMIN</span></a><div><span>{session.user.email}</span><button className="portal-secondary" onClick={signOut}>Sign out</button></div></header><main className="portal-content"><AdminDashboard supabase={supabase} currentUser={session.user} role={role} onNotice={setNotice}/><p className="portal-notice" role="status">{notice}</p></main></div>;
 }
 createRoot(document.getElementById('root')).render(<AdminApp />);
+
+import './admin-dashboard.css';
