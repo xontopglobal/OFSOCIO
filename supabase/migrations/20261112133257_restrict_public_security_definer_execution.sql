@@ -11,5 +11,11 @@ revoke execute on function public.is_account_restricted(uuid, text) from public,
 revoke execute on function public.is_age_eligible(uuid) from public, anon;
 revoke execute on function public.is_approved_follower(uuid, uuid) from public, anon;
 revoke execute on function public.is_staff() from public, anon;
-revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+DO $$
+BEGIN
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated';
+  END IF;
+END
+$$;
 commit;
