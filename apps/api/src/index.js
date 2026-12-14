@@ -1,4 +1,4 @@
-﻿import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -9,6 +9,7 @@ import { BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime';
 import { createSupabaseStaffData } from './staffData.js';
 import { registerStaffRoutes } from './staffRoutes.js';
 import { createWritingAssistantHandler } from './writingAssistant.js';
+import { createAiSupportHandler } from './aiSupport.js';
 
 dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') });
 
@@ -67,7 +68,7 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
 
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'Mavora API', version: '0.2.0' }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'OFSOCIO API', version: '0.2.0' }));
 app.get('/api/status', (_req, res) => res.json({ name: 'Mavora', modules: ['auth-foundation','social-shell','groups-shell','messages-shell','marketplace-shell'] }));
 
 app.post('/api/ai/write', createWritingAssistantHandler({
@@ -77,6 +78,12 @@ app.post('/api/ai/write', createWritingAssistantHandler({
   modelId: process.env.BEDROCK_MODEL_ID || 'amazon.nova-lite-v1:0'
 }));
 
+app.post('/api/ai/support', createAiSupportHandler({
+  supabaseUrl: process.env.SUPABASE_URL,
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
+  bedrockClient: new BedrockRuntimeClient({ region: process.env.AWS_REGION || 'us-east-1' }),
+  modelId: process.env.BEDROCK_MODEL_ID || 'amazon.nova-lite-v1:0'
+}));
 // Webhook foundation only. Verify the provider signature and then fetch the
 // transaction from Flutterwave server-to-server before any entitlement update.
 // Persist provider event IDs/references with a unique constraint for idempotency.
@@ -97,4 +104,5 @@ const staffData = createSupabaseStaffData({
 registerStaffRoutes(app, staffData);
 
 const port = Number(process.env.PORT || 8787);
-app.listen(port, () => console.log(`Mavora API listening on ${port}`));
+app.listen(port, () => console.log(`OFSOCIO API listening on ${port}`));
+
