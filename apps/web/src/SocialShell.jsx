@@ -6,6 +6,7 @@ import EventsLiveView from './EventsLiveView';
 import CreatePostView from './CreatePostView';
 import LiveReelsView from './components/ReelsView';
 import SupportDesk from './SupportDesk';
+import AiSupportPanel from './components/AiSupportPanel';
 import LiveCirclesView from './LiveCirclesView';
 import { LiveMessagesView, LiveGroupsView, LiveBusinessView } from './LiveSocialFeatures';
 import { searchPeople } from './lib/circleService';
@@ -367,7 +368,7 @@ function GroupsView(props) { return <LiveGroupsView {...props}/>; }
 
 function BusinessView(props) { return <LiveBusinessView {...props}/>; }
 
-function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) {
+function MembershipView({ catalog, profile, accessToken, onCheckout, initialPlan = 'free' }) {
  const [selected, setSelected] = useState(initialPlan);
  useEffect(() => { setSelected(initialPlan); }, [initialPlan]);
  const [billingPeriod, setBillingPeriod] = useState('monthly');
@@ -425,6 +426,9 @@ function MembershipView({ catalog, profile, onCheckout, initialPlan = 'free' }) 
  <div className="membership-benefit-groups">{activePlan.benefits.map(group => <article className="membership-benefit-group" key={group[0]}><h3>{group[0]}</h3><ul>{group.slice(1).map(item => <li key={item}><MobileNavIcon name="check" size={14}/>{item}</li>)}</ul></article>)}</div>
  <div className="membership-eligibility"><strong>Eligibility and availability</strong><p>{activePlan.eligibility}</p></div>
  </section>
+   {(activePlan.code === 'premium' || activePlan.code === 'business_pro') && (
+     <AiSupportPanel accessToken={accessToken} />
+   )}
  <div className="notice panel"><MobileNavIcon name="info" size={20}/><p>Checkout and payment are not enabled until regional prices, server-side payment verification and membership activation are configured. No payment will be taken from this preview.</p></div>
  </>;
 }
@@ -998,7 +1002,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {view === 'reels' && <LiveReelsView userId={currentUser?.id} startCreate={startReelCreation}/>}
  {(view === 'business' || view === 'promote') && <BusinessView supabase={supabase} user={currentUser} onNotice={setApiNotice} openAdsCentre={view === 'promote'}/>}
  {view === 'dashboard' && <BusinessDashboard user={currentUser} onNavigate={navigate}/>}
- {view === 'membership' && <MembershipView catalog={membershipCatalog} profile={remoteProfile} initialPlan={membershipFocus} onCheckout={accessToken && !preview ? startCheckout : undefined}/>}
+         {view === 'membership' && <MembershipView catalog={membershipCatalog} profile={remoteProfile} accessToken={accessToken} initialPlan={membershipFocus} onCheckout={accessToken && !preview ? startCheckout : undefined}/>}
  {view === 'kyc' && <KycView applications={kycApplications} onSubmitApplication={accessToken && !preview ? submitKyc : undefined} accessToken={accessToken && !preview ? accessToken : undefined}/>}
 
  {view === 'support' && <SupportDesk supabase={supabase} user={currentUser} staff={false} canReviewReports={false} onNotice={setApiNotice}/>}
