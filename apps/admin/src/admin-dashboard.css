@@ -463,3 +463,27 @@
     flex-direction: column;
   }
 }
+
+/* ADVERTISING REVIEW QUEUE */
+.staff-admin-ads { display: grid; gap: 16px; }
+.staff-admin-ads-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.staff-admin-ads-toolbar label { color: #607188; font-size: 12px; font-weight: 750; }
+.staff-admin-ads-toolbar select { min-height: 39px; padding: 8px 11px; border: 1px solid #d8e1ec; border-radius: 9px; background: #fff; color: #17243a; font: inherit; font-size: 12px; }
+.staff-admin-ads-list { display: grid; gap: 12px; }
+.staff-admin-ad-card { display: grid; gap: 14px; min-width: 0; padding: 17px; border: 1px solid #e2eaf3; border-radius: 13px; background: #fff; }
+.staff-admin-ad-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.staff-admin-ad-card-head > div { display: grid; gap: 5px; min-width: 0; }
+.staff-admin-ad-card-head strong { color: #203b5f; font-size: 14px; overflow-wrap: anywhere; }
+.staff-admin-ad-card-head small { color: #7b899b; font-size: 10px; overflow-wrap: anywhere; }
+.staff-admin-ad-status { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #dce7f5; border-radius: 999px; background: #f2f6fc; color: #315d99; font-size: 10px; font-weight: 800; }
+.staff-admin-ad-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.staff-admin-ad-facts span { display: grid; gap: 4px; color: #304a68; font-size: 12px; overflow-wrap: anywhere; }
+.staff-admin-ad-facts b { color: #8290a2; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+.staff-admin-ad-destination { width: fit-content; max-width: 100%; color: #285eb4; font-size: 11px; overflow-wrap: anywhere; }
+.staff-admin-ad-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 3px; }
+@media (max-width: 650px) {
+  .staff-admin-ad-card-head { flex-direction: column; }
+  .staff-admin-ad-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-admin-ad-actions { display: grid; grid-template-columns: 1fr; }
+  .staff-admin-ad-actions button { width: 100%; }
+}

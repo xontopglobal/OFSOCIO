@@ -31,6 +31,8 @@ export default function StaffAdminDashboard({
   const [appliedSearch, setAppliedSearch] = useState('');
   const [auditRows, setAuditRows] = useState([]);
   const [reports, setReports] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [campaignStatus, setCampaignStatus] = useState('pending_review');
   const [busyId, setBusyId] = useState('');
   const [status, setStatus] = useState('Loading secure admin workspace…');
 
@@ -71,6 +73,17 @@ export default function StaffAdminDashboard({
     setReports(data || []);
   }, [supabase]);
 
+  const loadCampaigns = useCallback(async (filter = campaignStatus) => {
+    const { data, error } = await supabase
+      .from('ad_campaigns')
+      .select('id,advertiser_id,title,destination_url,budget,currency,status,objective,audience,duration_days,estimated_reach_low,estimated_reach_high,created_at')
+      .eq('status', filter)
+      .order('created_at', { ascending: true })
+      .limit(100);
+    if (error) throw error;
+    setCampaigns(data || []);
+  }, [supabase, campaignStatus]);
+
   const loadAudit = useCallback(async () => {
     const { data, error } = await supabase.rpc('admin_list_staff_audit', {
       p_limit: 50
@@ -87,7 +100,8 @@ export default function StaffAdminDashboard({
         loadSummary(),
         loadMembers(),
         loadAudit(),
-        loadReports()
+        loadReports(),
+        loadCampaigns()
       ]);
 
       setStatus(
@@ -96,7 +110,7 @@ export default function StaffAdminDashboard({
     } catch (error) {
       setStatus(`Admin data could not load: ${error.message}. Confirm the required admin migrations and staff permissions.`);
     }
-  }, [loadSummary, loadMembers, loadAudit, loadReports]);
+  }, [loadSummary, loadMembers, loadAudit, loadReports, loadCampaigns]);
 
   useEffect(() => {
     refresh();
@@ -133,6 +147,46 @@ export default function StaffAdminDashboard({
       await Promise.all([loadReports(), loadSummary(), loadAudit()]);
     } catch (error) {
       setStatus(`Report review failed: ${error.message}`);
+    } finally {
+      setBusyId('');
+    }
+  }
+
+  async function reviewCampaign(campaign, decision) {
+    let reason = null;
+    if (decision !== 'approved') {
+      reason = window.prompt(
+        decision === 'rejected' ? 'Reason for rejecting this campaign:' : 'What changes must the advertiser make?',
+        ''
+      );
+      if (reason === null) return;
+      reason = reason.trim();
+      if (reason.length < 3 || reason.length > 500) {
+        setStatus('Enter a review reason between 3 and 500 characters.');
+        return;
+      }
+    }
+
+    const actionLabel = decision === 'approved'
+      ? 'approve this campaign for payment'
+      : decision === 'rejected' ? 'reject this campaign' : 'request changes to this campaign';
+    if (!window.confirm(`Are you sure you want to ${actionLabel}? Approval does not start ad delivery; payment must be completed and verified separately.`)) return;
+
+    setBusyId(campaign.id);
+    setStatus('Submitting advertising review decision…');
+    try {
+      const { data, error } = await supabase.rpc('admin_review_ad_campaign', {
+        p_campaign_id: campaign.id,
+        p_decision: decision,
+        p_reason: reason
+      });
+      if (error) throw error;
+      await Promise.all([loadCampaigns(), loadSummary(), loadAudit()]);
+      const next = data?.status || (decision === 'approved' ? 'approved_pending_payment' : decision);
+      setStatus(`Campaign review saved. Status: ${pretty(next)}. The decision was recorded in the audit log.`);
+      onNotice?.('Advertising review decision saved.');
+    } catch (error) {
+      setStatus(`Advertising review failed: ${error.message}. Confirm the ads.review staff permission and applied review migration.`);
     } finally {
       setBusyId('');
     }
@@ -352,7 +406,7 @@ export default function StaffAdminDashboard({
       </div>
 
       <div className="live-profile-tabs staff-admin-tabs" role="tablist" aria-label="Admin sections">
-        {['Overview', 'Members & roles', 'Content reports', 'Audit log'].map(item => (
+        {['Overview', 'Members & roles', 'Content reports', 'Advertising review', 'Audit log'].map(item => (
           <button
             type="button"
             role="tab"
@@ -663,6 +717,71 @@ export default function StaffAdminDashboard({
           ) : (
             <div className="empty-state">No open content reports.</div>
           )}
+        </section>
+      )}
+
+      {section === 'Advertising review' && (
+        <section className="panel staff-admin-audit staff-admin-ads">
+          <div className="staff-admin-section-head">
+            <div>
+              <h2>Advertising review</h2>
+              <p>Check campaign details and record a staff decision before payment.</p>
+            </div>
+            <button type="button" className="button outline small-button" onClick={() => loadCampaigns()} disabled={Boolean(busyId)}>Refresh queue</button>
+          </div>
+
+          <div className="staff-admin-ads-toolbar">
+            <label htmlFor="ad-review-status">Campaign status</label>
+            <select id="ad-review-status" value={campaignStatus} onChange={async event => {
+              const next = event.target.value;
+              setCampaignStatus(next);
+              setStatus('Loading advertising queue…');
+              try { await loadCampaigns(next); setStatus('Advertising queue loaded.'); }
+              catch (error) { setStatus(`Could not load advertising queue: ${error.message}`); }
+            }}>
+              <option value="pending_review">Pending review</option>
+              <option value="changes_requested">Changes requested</option>
+              <option value="approved_pending_payment">Approved · awaiting payment</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <span className="staff-admin-count">{campaigns.length} campaigns</span>
+          </div>
+
+          {campaigns.length ? (
+            <div className="staff-admin-ads-list">
+              {campaigns.map(campaign => (
+                <article className="staff-admin-ad-card" key={campaign.id}>
+                  <div className="staff-admin-ad-card-head">
+                    <div>
+                      <strong>{campaign.title}</strong>
+                      <small>Submitted {formatDate(campaign.created_at)} · Advertiser {campaign.advertiser_id}</small>
+                    </div>
+                    <span className={`staff-admin-ad-status status-${campaign.status}`}>{pretty(campaign.status)}</span>
+                  </div>
+                  <div className="staff-admin-ad-facts">
+                    <span><b>Budget</b>{campaign.currency} {Number(campaign.budget).toLocaleString()}</span>
+                    <span><b>Objective</b>{pretty(campaign.objective || 'business_discovery')}</span>
+                    <span><b>Audience</b>{campaign.audience || 'Not specified'}</span>
+                    <span><b>Duration</b>{campaign.duration_days || '—'} days</span>
+                    <span><b>Estimated reach</b>{Number(campaign.estimated_reach_low || 0).toLocaleString()}–{Number(campaign.estimated_reach_high || 0).toLocaleString()}</span>
+                  </div>
+                  <a className="staff-admin-ad-destination" href={campaign.destination_url} target="_blank" rel="noreferrer">Open campaign destination</a>
+                  {campaign.status === 'pending_review' || campaign.status === 'changes_requested' ? (
+                    <div className="staff-admin-ad-actions">
+                      <button type="button" className="button primary small-button" disabled={Boolean(busyId)} onClick={() => reviewCampaign(campaign, 'approved')}>Approve for payment</button>
+                      <button type="button" className="button outline small-button" disabled={Boolean(busyId)} onClick={() => reviewCampaign(campaign, 'changes_requested')}>Request changes</button>
+                      <button type="button" className="button outline small-button" disabled={Boolean(busyId)} onClick={() => reviewCampaign(campaign, 'rejected')}>Reject</button>
+                    </div>
+                  ) : campaign.status === 'approved_pending_payment' ? (
+                    <p className="staff-admin-security-note">Approved by staff. Awaiting verified payment; this campaign is not live and no ad delivery has started.</p>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">No campaigns in this status.</div>
+          )}
+          <p className="staff-admin-security-note">Staff approval is a review decision only. It does not charge the advertiser, verify a Flutterwave transaction, activate the campaign, or guarantee estimated reach. Payment verification and ad delivery remain separate workflows.</p>
         </section>
       )}
 
