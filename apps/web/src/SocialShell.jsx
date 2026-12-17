@@ -266,6 +266,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
   : visiblePosts;
 
  return <>
+ <div className="home-content-card">
  <div className="home-feed-tabs" role="group" aria-label="Choose your home feed">
   <button type="button" aria-pressed={feedMode === 'space'} className={feedMode === 'space' ? 'active' : ''} onClick={() => setFeedMode('space')}>Your Space</button>
   <button type="button" aria-pressed={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following</button>
@@ -312,6 +313,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  : feedPosts.length === 0 && feedMode === 'following' ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">YOUR FOLLOWING FEED</span><h2>No posts from accounts you follow yet.</h2><p>Follow members to see their posts here. Your Space continues to show the existing general feed.</p><button className="button outline" type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'discover' }))}>Discover members</button></div></section>
  : feedPosts.length === 0 ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">A FRESH START</span><h2>Your feed is ready to grow.</h2><p>Updates from people and communities you follow will appear here. Share a post or discover your community to get started.</p><div className="home-empty-actions"><button className="button primary" type="button" onClick={()=>document.querySelector('.composer textarea')?.focus()}>Create your first post</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Discover people</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'groups'}))}>Explore groups</button></div></div></section> : <div className="feed-list">{feedPosts.map((post) => <article className="post panel" data-post-id={post.id} tabIndex={-1} key={post.id}>
  <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified"><MobileNavIcon name="check" size={12}/></span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}><MobileNavIcon name="moreVertical" size={18}/></button></header>
+
  {(() => {
  const postText = String(post.text || '');
  const isLongPost = postText.length > 280;
@@ -323,8 +325,11 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  <div className="post-actions"><button type="button" className={liked.includes(post.id) ? 'is-liked' : ''} aria-pressed={liked.includes(post.id)} onClick={() => onToggleLike ? onToggleLike(post.id, liked.includes(post.id)) : setLiked((current) => current.includes(post.id) ? current.filter((id) => id !== post.id) : [...current, post.id])}><MobileNavIcon name="heart" size={17}/> <span>Appreciate</span></button><button type="button" onClick={()=>openComments(remotePosts?.find(item=>item.id===post.id)||post)}><MobileNavIcon name="reply" size={17}/> <span>Reply</span></button><button type="button" onClick={()=>sharePost(post)}><MobileNavIcon name="share" size={17}/> <span>Share</span></button></div>
  </article>)}</div>}
  <aside className="mobile-suggestions panel"><div className="section-title"><div><span className="eyebrow">DISCOVER</span><h2>Find your next circle</h2></div><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'friends'}))}>Search members </button></div></aside>
- {reportPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel report-modal"><header><h2>Report this post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report">x</button></header><p className="support-note">Reports are reviewed by authorized Ofsocio staff. Please report content that violates community rules.</p><form onSubmit={submitReport}><label>Reason<select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option value="spam">Spam or misleading</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate or abusive content</option><option value="scam">Scam or fraud</option><option value="unsafe">Unsafe content</option><option value="other">Other</option></select></label><textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} placeholder="Additional details (optional)" maxLength={2000}/><button className="button primary" disabled={reportBusy}>{reportBusy?'Submitting...':'Submit report'}</button></form></section></div>}
- {commentPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel"><header><h2>Replies</h2><button type="button" onClick={()=>setCommentPost(null)} aria-label="Close replies">x</button></header><div className="comments-list">{comments.length?comments.map(comment=><article className="comment-row" key={comment.id}><strong>{comment.author?.display_name||comment.author?.username||'Ofsocio member'}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString()}</small></article>):<div className="empty-state">No replies yet. Start the conversation.</div>}</div><form onSubmit={submitComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a reply..." maxLength={2000} required/><button className="button primary" disabled={commentBusy}>{commentBusy?'Sending...':'Reply'}</button></form></section></div>}
+ </div>
+ {reportPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel report-modal"><header><h2>Report this post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report">x</button></header>
+<p className="support-note">Reports are reviewed by authorized Ofsocio staff. Please report content that violates community rules.</p><form onSubmit={submitReport}><label>Reason<select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option value="spam">Spam or misleading</option><option value="harassment">Harassment or bullying</option><option value="hate">Hate or abusive content</option><option value="scam">Scam or fraud</option><option value="unsafe">Unsafe content</option><option value="other">Other</option></select></label><textarea value={reportDescription} onChange={e=>setReportDescription(e.target.value)} placeholder="Additional details (optional)" maxLength={2000}/><button className="button primary" disabled={reportBusy}>{reportBusy?'Submitting...':'Submit report'}</button></form></section></div>}
+ {commentPost&&<div className="comments-overlay" role="dialog" aria-modal="true"><section className="comments-modal panel"><header><h2>Replies</h2><button type="button" onClick={()=>setCommentPost(null)} aria-label="Close replies">x</button></header>
+<div className="comments-list">{comments.length?comments.map(comment=><article className="comment-row" key={comment.id}><strong>{comment.author?.display_name||comment.author?.username||'Ofsocio member'}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString()}</small></article>):<div className="empty-state">No replies yet. Start the conversation.</div>}</div><form onSubmit={submitComment}><textarea value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a reply..." maxLength={2000} required/><button className="button primary" disabled={commentBusy}>{commentBusy?'Sending...':'Reply'}</button></form></section></div>}
  {storyViewer && <>
   <div className="story-viewer" role="dialog" aria-modal="true" aria-label="Story viewer">
    <button className="story-viewer-close" onClick={() => setStoryViewer(null)} type="button" aria-label="Close story">×</button>
@@ -986,8 +991,62 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
   </div>
 </header>
+{mobileMenu && (
+  <>
+    <button
+      type="button"
+      className="ofsocio-menu-backdrop"
+      aria-label="Close navigation menu"
+      onClick={() => setMobileMenu(false)}
+    />
+    <nav
+      id="ofsocio-mobile-more-menu"
+      className="mobile-menu mobile-menu-text ofsocio-navigation-drawer"
+      aria-label="Main navigation"
+    >
+      <div className="ofsocio-drawer-heading">
+        <div>
+          <span className="eyebrow">OFSOCIO NAVIGATION</span>
+          <strong>Explore Ofsocio</strong>
+        </div>
+        <button type="button" onClick={() => setMobileMenu(false)}
+          aria-label="Close menu">×</button>
+      </div>
+
+      <button type="button" className="ofsocio-drawer-link"
+        onClick={() => navigate('home')}>
+        <span>⌂</span> Home
+      </button>
+
+      {navigation.map((group) => (
+        <section className="ofsocio-drawer-section" key={group.section}>
+          <span className="ofsocio-drawer-label">{group.section}</span>
+          {group.items.map(([id, label]) => (
+            <button type="button" key={id}
+              className={`ofsocio-drawer-link ${view === id ? 'active' : ''}`}
+              onClick={() => navigate(id)}>
+              <span aria-hidden="true">›</span>{label}
+            </button>
+          ))}
+        </section>
+      ))}
+
+      <div className="ofsocio-drawer-footer">
+        <button type="button" className="ofsocio-drawer-link"
+          onClick={() => {
+            setMobileMenu(false);
+            onExit();
+          }}>
+          <span>↪</span>
+          {exitLabel || (preview ? 'Exit preview' : 'Sign out')}
+        </button>
+      </div>
+    </nav>
+  </>
+)}
  {notificationsOpen && <section className="notification-panel panel" role="dialog" aria-label="Notifications"><div className="notification-panel-head"><div><span className="eyebrow">YOUR UPDATES</span><h2>Notifications</h2></div><button type="button" className="notification-close" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)}>x</button></div><div className="notification-empty"><span className="notification-empty-icon"></span><h3>You're all caught up</h3><p>When someone interacts with your posts, follows you, or sends an update, you'll see it here.</p><button type="button" className="text-link" onClick={() => navigate('privacy')}>Review account settings </button></div></section>}
- {showCreateChooser && <div className="create-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="create-choice-title" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateChooser(false); }}><section className="create-choice-modal panel"><header><div><span className="eyebrow">SHARE SOMETHING</span><h2 id="create-choice-title">What would you like to create?</h2><p>Choose a format to continue.</p></div><button type="button" className="create-choice-close" onClick={() => setShowCreateChooser(false)} aria-label="Close create menu">x</button></header><div className="create-choice-options"><button type="button" onClick={() => chooseContentType('post')}><span className="create-choice-icon post-icon"></span><span><strong>Post</strong><small>Share an update, photo or video with your audience.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('story')}><span className="create-choice-icon story-icon"></span><span><strong>Story</strong><small>Share a moment that disappears after 24 hours.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('reel')}><span className="create-choice-icon reel-icon">Play</span><span><strong>Reel</strong><small>Publish a short video for the Ofsocio community.</small></span><b></b></button></div></section></div>}
+ {showCreateChooser && <div className="create-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="create-choice-title" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateChooser(false); }}><section className="create-choice-modal panel"><header><div><span className="eyebrow">SHARE SOMETHING</span><h2 id="create-choice-title">What would you like to create?</h2><p>Choose a format to continue.</p></div><button type="button" className="create-choice-close" onClick={() => setShowCreateChooser(false)} aria-label="Close create menu">x</button></header>
+<div className="create-choice-options"><button type="button" onClick={() => chooseContentType('post')}><span className="create-choice-icon post-icon"></span><span><strong>Post</strong><small>Share an update, photo or video with your audience.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('story')}><span className="create-choice-icon story-icon"></span><span><strong>Story</strong><small>Share a moment that disappears after 24 hours.</small></span><b></b></button><button type="button" onClick={() => chooseContentType('reel')}><span className="create-choice-icon reel-icon">Play</span><span><strong>Reel</strong><small>Publish a short video for the Ofsocio community.</small></span><b></b></button></div></section></div>}
  {preview && <div className="preview-banner"><span>LOCAL PREVIEW</span> Sample content and local-only interactions. Your Ofsocio account data is not connected in this preview.<button onClick={onExit} type="button">{exitLabel || 'Exit preview'} <b>x</b></button></div>}
  {!preview && apiNotice && <div className="member-toast" role="status" aria-live="polite">{apiNotice}</div>}
  <div className={`workspace workspace-${view}`}><main className="main-column" aria-label={titles[view]}>
@@ -1012,53 +1071,46 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {view === 'privacy' && <CentreView privacy isPrivate={isPrivate} setIsPrivate={updatePrivacy}/>}
  {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
  </>}
- <footer className="member-brand-footer" aria-label="Ofsocio company information">
-  <div className="ofsocio-footer-brand">
-    <strong className="ofsocio-footer-logo">ofsocio</strong>
-    <span className="ofsocio-tagline">
-      <span className="brand-tag-social">Social</span>
-      <span className="tag-separator"> | </span>
-      <span className="brand-tag-business">Business</span>
-      <span className="tag-separator"> | </span>
-      <span className="brand-tag-commerce">Commerce</span>
-    </span>
-    <span className="ofsocio-footer-connect">Connecting the World</span>
-  </div>
-  <address>200C Aba Owerri Road, Aba, Abia State, Nigeria 450272</address>
-  <small>Developed by Ofsocio Technology</small>
-</footer>
- </main><RightRail view={view} currentUser={currentUser} remoteProfile={remoteProfile}/></div>
- <nav className="mobile-nav" aria-label="Primary navigation">
- <button className={view === 'home' ? 'active' : ''} type="button" aria-label="Home" title="Home" onClick={() => { setMobileMenu(false); navigate('home'); }}><MobileNavIcon name="home"/><span className="mobile-nav-label">Home</span></button>
- <button className={view === 'search' ? 'active' : ''} type="button" aria-label="Search" title="Search" onClick={() => { setMobileMenu(false); navigate('search'); }}><MobileNavIcon name="discover"/><span className="mobile-nav-label">Search</span></button>
- <button className={`mobile-nav-notifications${notificationsOpen ? ' active' : ''}`} type="button" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen} onClick={() => { setMobileMenu(false); setNotificationsOpen(open => !open); }}><MobileNavIcon name="alerts"/><span className="mobile-nav-label">Notifications</span></button>
- <button className={view === 'messages' ? 'active' : ''} type="button" aria-label="Messages" title="Messages" onClick={() => { setMobileMenu(false); navigate('messages'); }}><MobileNavIcon name="messages"/><span className="mobile-nav-label">Messages</span></button>
- </nav>
- <button className="mobile-floating-create" type="button" aria-label="Create a post" title="Create" onClick={() => setShowCreateChooser(true)}><MobileNavIcon name="create"/></button>
- {mobileMenu && (
- <div className="mobile-more-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMobileMenu(false); }}>
-  <aside className="mobile-more-drawer" id="ofsocio-mobile-more-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title">
-   <header className="mobile-more-header"><span className="ofsocio-wordmark" id="mobile-more-title">ofsocio</span><button type="button" aria-label="Close menu" onClick={() => setMobileMenu(false)}>x</button></header>
-   <button className="mobile-more-profile" type="button" onClick={() => { setMobileMenu(false); navigate('profile'); }}>
-    <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'}/>
-    <span><strong>{remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Your profile'}</strong><small>{remoteProfile?.username ? `@${remoteProfile.username}` : 'View your profile'}</small></span>
-    <b aria-hidden="true">&gt;</b>
-   </button>
-   <div className="mobile-more-scroll" tabIndex="0" aria-label="More navigation options">
-    {navigation.map(group => <section className="mobile-more-group" key={group.section}>
-     <h2>{group.section}</h2>
-     {group.items.map(([id, label]) => <button className={view === id ? 'active' : ''} key={id} type="button" onClick={() => { setMobileMenu(false); navigate(id); }}>{label}{id === 'messages' && <i className="unread-dot"/>}</button>)}
-    </section>)}
-    <section className="mobile-more-group mobile-more-settings"><h2>SETTINGS & SUPPORT</h2>
-     <button type="button" onClick={() => { setMobileMenu(false); navigate('privacy'); }}>Privacy settings</button>
-     <button type="button" onClick={() => { setMobileMenu(false); onExit?.(); }}>{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button>
-    </section>
-    <ThemeControl theme={theme} onThemeChange={setTheme}/>
-   </div>
-  </aside>
- </div>
- )} </div>
- </div>;
+
+<footer className="member-brand-footer ofsocio-corporate-footer" aria-label="Ofsocio company information">
+         <div className="ofsocio-footer-main">
+           <div className="ofsocio-footer-brand">
+             <strong className="ofsocio-footer-logo">ofsocio</strong>
+
+             <span className="ofsocio-tagline">
+               <span className="brand-tag-social">Social</span>
+               <span className="tag-separator"> | </span>
+               <span className="brand-tag-business">Business</span>
+               <span className="tag-separator"> | </span>
+               <span className="brand-tag-commerce">Commerce</span>
+             </span>
+
+             <span className="ofsocio-footer-connect">Connecting the World</span>
+           </div>
+
+           <div className="ofsocio-footer-details">
+             <span className="ofsocio-footer-label">REGISTERED OFFICE</span>
+             <address>
+               200C Aba Owerri Road,<br />
+               Aba, Abia State,<br />
+               Nigeria 450272
+             </address>
+           </div>
+         </div>
+
+         <div className="ofsocio-footer-bottom">
+           <span>© {new Date().getFullYear()} OFSOCIO Technology. All rights reserved.</span>
+           <small>Designed and developed by <strong>Ofsocio Technology</strong></small>
+          </div>
+      </footer>
+      </main>
+        <RightRail
+          view={view}
+          currentUser={currentUser}
+          remoteProfile={remoteProfile}
+        />
+      </div>
+    </div>
+  </div>;
 }
-import './ofsocio-clearline-platform.css';
 
