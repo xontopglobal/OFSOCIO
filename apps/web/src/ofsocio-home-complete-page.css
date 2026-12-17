@@ -680,3 +680,232 @@
     padding-top: 13px !important;
   }
 }
+
+/* =========================================================
+   OFSOCIO HOME — CORPORATE FOOTER OVERRIDE
+   Fixes legacy Home-page footer rules
+   ========================================================= */
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 38px 0 12px !important;
+  overflow: hidden !important;
+  border: 1px solid #30343a !important;
+  border-radius: 18px !important;
+  background: #08090d !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.16) !important;
+  color: #ffffff !important;
+  text-align: left !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-main {
+  display: grid !important;
+  grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) !important;
+  align-items: center !important;
+  gap: 36px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 38px 42px !important;
+  background: transparent !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-bottom {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 19px 42px !important;
+  border: 0 !important;
+  border-top: 1px solid #30343a !important;
+  background: #0c0e12 !important;
+  color: #c2cad3 !important;
+  text-align: left !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-brand {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 13px !important;
+  grid-row: auto !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-logo {
+  display: block !important;
+  color: #ffffff !important;
+  font-size: clamp(38px,5vw,58px) !important;
+  font-weight: 950 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -2px !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-tagline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+  letter-spacing: 1.3px !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .brand-tag-social {
+  color: #ffffff !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .brand-tag-business {
+  color: #22d3c5 !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .brand-tag-commerce {
+  color: #f01859 !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .tag-separator {
+  color: #78818d !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-connect {
+  color: #22d3c5 !important;
+  font-size: 19px !important;
+  font-weight: 850 !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-details {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 8px 0 8px 28px !important;
+  border: 0 !important;
+  border-left: 3px solid #f01859 !important;
+  background: transparent !important;
+  text-align: left !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-label {
+  display: block !important;
+  margin: 0 0 12px !important;
+  color: #22d3c5 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-details address {
+  display: block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #f1f3f5 !important;
+  font-size: 14px !important;
+  font-weight: 550 !important;
+  font-style: normal !important;
+  line-height: 1.9 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  text-align: left !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-bottom small {
+  display: inline !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #c2cad3 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+}
+
+.ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-bottom strong {
+  color: #ffffff !important;
+  font-weight: 850 !important;
+}
+
+@media (max-width: 850px) {
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-main {
+    gap: 24px !important;
+    padding: 30px 26px !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-bottom {
+    padding: 17px 26px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer {
+    margin: 25px 0 10px !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-main {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 25px !important;
+    padding: 30px 20px !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-brand {
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-logo {
+    font-size: 43px !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-tagline {
+    justify-content: center !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-details {
+    padding: 20px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid #343941 !important;
+    text-align: center !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-details address {
+    text-align: center !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer > .ofsocio-footer-bottom {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 17px 15px !important;
+    text-align: center !important;
+  }
+
+  .ofsocio-app.view-home .member-brand-footer.ofsocio-corporate-footer .ofsocio-footer-bottom small {
+    text-align: center !important;
+  }
+}
