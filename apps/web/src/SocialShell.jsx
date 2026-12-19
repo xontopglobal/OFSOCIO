@@ -41,6 +41,7 @@ function MobileNavIcon({ name, size = 21 }) {
  const paths = {
   home: <><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></>,
   discover: <><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></>,
+  compass: <><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></>,
   create: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,
   photo: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></>,
   story: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M8 10h8M8 14h6"/></>,
@@ -113,9 +114,9 @@ const initialMessages = [
 
 const imageUrl = (id, width = 120, height = width) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&h=${height}&q=82`;
 
-function Avatar({ image, name, size = 'normal' }) {
- const source = image?.startsWith('https://') ? image : imageUrl(image);
- return <img className={`avatar ${size}`} src={source} alt={name} />;
+function Avatar({ image, name, size = 'normal', priority = false }) {
+ const source = /^https?:\/\//i.test(image || '') ? image : imageUrl(image);
+ return <img className={`avatar ${size}`} src={source} alt={name} loading={priority ? 'eager' : undefined} fetchpriority={priority ? 'high' : undefined} decoding="async" />;
 }
 
 function IconButton({ children, label, className = '' }) {
@@ -692,6 +693,38 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const [notificationsOpen, setNotificationsOpen] = useState(false);
  const [kycApplications, setKycApplications] = useState([]);
  const [apiNotice, setApiNotice] = useState('');
+ const refreshRemoteProfile = async () => {
+  if (!supabase || !currentUser?.id) return;
+
+  const { data, error } = await supabase
+   .from('profiles')
+   .select('id,username,display_name,bio,country_code,preferred_currency,avatar_url,is_private,follower_list_visibility,created_at')
+   .eq('id', currentUser.id)
+   .maybeSingle();
+
+  if (error) throw error;
+
+  let avatarUrl = data?.avatar_url || '';
+
+  if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
+   const { data: signed, error: signError } = await supabase.storage
+    .from('avatars')
+    .createSignedUrl(avatarUrl, 3600);
+
+   if (signError) throw signError;
+   if (!signed?.signedUrl) throw new Error('Could not create a profile photo URL.');
+
+   avatarUrl = signed.signedUrl;
+  }
+
+  setRemoteProfile(previous => data ? {
+   ...data,
+   avatar_url: avatarUrl,
+   personal_verified: previous?.personal_verified ?? false
+  } : null);
+
+  setIsPrivate(Boolean(data?.is_private));
+ };
 
  useEffect(() => {
   window.localStorage.setItem('ofsocio-theme', theme);
@@ -726,12 +759,30 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  let active = true;
  async function loadCore() {
  try {
+ const profilePromise = (async () => {
+ const profileResult = await supabase.from('profiles').select('id,username,display_name,bio,country_code,preferred_currency,avatar_url,is_private,follower_list_visibility,created_at').eq('id', currentUser.id).maybeSingle();
+ if (profileResult.error) throw profileResult.error;
+
+ let currentAvatar = profileResult.data?.avatar_url || '';
+ if (currentAvatar && !currentAvatar.startsWith('http')) {
+ const { data: signedAvatar } = await supabase.storage.from('avatars').createSignedUrl(currentAvatar, 3600);
+ currentAvatar = signedAvatar?.signedUrl || '';
+ }
+
+ if (active) {
+ setRemoteProfile(profileResult.data ? {...profileResult.data, avatar_url: currentAvatar, personal_verified: false} : null);
+ setIsPrivate(Boolean(profileResult.data?.is_private));
+ }
+
+ return profileResult;
+ })();
+
  const [profileResult, feedResult, storyResult] = await Promise.all([
- supabase.from('profiles').select('id,username,display_name,bio,country_code,preferred_currency,avatar_url,is_private,follower_list_visibility,created_at').eq('id', currentUser.id).maybeSingle(),
+ profilePromise,
  supabase.from('posts').select('id,author_id,body,media_urls,visibility,created_at').order('created_at', { ascending: false }).limit(30),
  supabase.from('stories').select('id,user_id,media_path,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(40),
  ]);
- if (profileResult.error) throw profileResult.error;
+
  if (feedResult.error) throw feedResult.error;
  if (storyResult.error) throw storyResult.error;
  const authorIds = [...new Set([...(feedResult.data || []).map(post => post.author_id),...(storyResult.data || []).map(story => story.user_id)])];
@@ -767,10 +818,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  reactionRows = reactions.data || []; commentRows = comments.data || [];
  }
  if (!active) return;
- let currentAvatar = profileResult.data?.avatar_url || '';
- if (currentAvatar && !currentAvatar.startsWith('http')) { const { data: signedAvatar } = await supabase.storage.from('avatars').createSignedUrl(currentAvatar, 3600); currentAvatar = signedAvatar?.signedUrl || ''; }
- setRemoteProfile({...profileResult.data, avatar_url: currentAvatar, personal_verified: verifiedIds.has(currentUser.id) });
- setIsPrivate(Boolean(profileResult.data?.is_private));
+ setRemoteProfile(current => current ? {...current, personal_verified: verifiedIds.has(currentUser.id)} : current);
  setRemotePosts(await Promise.all((feedResult.data || []).map(async post => {
  const mediaUrls = await Promise.all((post.media_urls || []).map(async value => {
  if (!value || value.startsWith('http')) return value;
@@ -967,7 +1015,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  <Sidebar view={view} setView={navigate} onSignOut={onExit} preview={preview} exitLabel={exitLabel} currentUser={currentUser} remoteProfile={remoteProfile}/>
  <div className="app-body"><header className="topbar">
   <button className="top-avatar header-profile" onClick={() => navigate('profile')} type="button" aria-label="Your profile">
-    <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'}/>
+    <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'} priority/>
   </button>
   <button className="mobile-brand header-brand-center" onClick={() => navigate('home')} type="button" aria-label="Ofsocio home">
     <span className="ofsocio-brand-lockup">
@@ -978,7 +1026,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
   </button>
   <div className="header-right">
     <div className="global-search">
-      <span className="header-search-icon" aria-hidden="true">&#128269;</span>
+      <button className="header-search-icon" type="button" aria-label="Open search" onClick={() => navigate('search')}>&#128269;</button>
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people, circles and ideas" aria-label="Search Ofsocio"/>
       <kbd>Ctrl K</kbd>
     </div>
@@ -991,6 +1039,23 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
   </div>
 </header>
+<nav className="mobile-nav" aria-label="Mobile primary navigation">
+  <button type="button" className={view === 'home' ? 'active' : ''} aria-label="Home" title="Home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>
+    <MobileNavIcon name="home" size={24}/>
+  </button>
+  <button type="button" className={view === 'search' ? 'active' : ''} aria-label="Search" title="Search" aria-current={view === 'search' ? 'page' : undefined} onClick={() => navigate('search')}>
+    <MobileNavIcon name="discover" size={24}/>
+  </button>
+  <button type="button" className={view === 'discover' ? 'active' : ''} aria-label="Discover" title="Discover" aria-current={view === 'discover' ? 'page' : undefined} onClick={() => navigate('discover')}>
+    <MobileNavIcon name="compass" size={24}/>
+  </button>
+  <button type="button" className={view === 'profile' ? 'active' : ''} aria-label="Profile" title="Profile" aria-current={view === 'profile' ? 'page' : undefined} onClick={() => navigate('profile')}>
+    <MobileNavIcon name="profile" size={24}/>
+  </button>
+  <button type="button" className={(view === 'membership' && membershipFocus === 'premium') ? 'active' : ''} aria-label="Upgrade" title="Upgrade" onClick={() => navigate('premium')}>
+    <MobileNavIcon name="membership" size={24}/>
+  </button>
+</nav>
 {mobileMenu && (
   <>
     <button
@@ -1013,6 +1078,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
           aria-label="Close menu">×</button>
       </div>
 
+      <div className="ofsocio-drawer-scroll">
       <button type="button" className="ofsocio-drawer-link"
         onClick={() => navigate('home')}>
         <span>⌂</span> Home
@@ -1031,6 +1097,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
         </section>
       ))}
 
+      </div>
       <div className="ofsocio-drawer-footer">
         <button type="button" className="ofsocio-drawer-link"
           onClick={() => {
@@ -1066,7 +1133,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
 
  {view === 'support' && <SupportDesk supabase={supabase} user={currentUser} staff={false} canReviewReports={false} onNotice={setApiNotice}/>}
  {view === 'faq' && <SupportView/>}
- {view === 'profile' && <LiveProfileView supabase={supabase} user={currentUser} isPrivate={isPrivate} onPrivacyChange={updatePrivacy} onNotice={setApiNotice} onStoryPublished={() => setStoryRefreshKey(key => key + 1)} onOpenStory={openProfileStory} startStoryCreation={startStoryCreation}/>}
+ {view === 'profile' && <LiveProfileView supabase={supabase} user={currentUser} isPrivate={isPrivate} onPrivacyChange={updatePrivacy} onNotice={setApiNotice} onStoryPublished={() => setStoryRefreshKey(key => key + 1)} onOpenStory={openProfileStory} onProfileUpdated={refreshRemoteProfile} startStoryCreation={startStoryCreation}/>}
  {view === 'security' && <SecurityCentre supabase={supabase} user={currentUser} onNotice={setApiNotice}/>}
  {view === 'privacy' && <CentreView privacy isPrivate={isPrivate} setIsPrivate={updatePrivacy}/>}
  {view === 'create' && <CreatePostView user={currentUser} profile={remoteProfile} onCreatePost={accessToken && !preview ? createPost : undefined}/>}
@@ -1113,4 +1180,5 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
   </div>;
 }
+
 

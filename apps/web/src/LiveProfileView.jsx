@@ -19,7 +19,7 @@ async function mapLimit(items, concurrency, mapper) {
   return results;
 }
 
-export default function LiveProfileView({ supabase, user, isPrivate = false, onPrivacyChange, onNotice, onStoryPublished, onOpenStory, startStoryCreation = false }) {
+export default function LiveProfileView({ supabase, user, isPrivate = false, onPrivacyChange, onNotice, onStoryPublished, onOpenStory, onProfileUpdated, startStoryCreation = false }) {
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [stories, setStories] = useState([]);
@@ -262,7 +262,15 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
       if (uploadError) throw uploadError;
       const { error: updateError } = await supabase.from('profiles').update({ avatar_url: path, updated_at: new Date().toISOString() }).eq('id', user.id);
       if (updateError) throw updateError;
-      await load(); onNotice?.('Profile photo updated.');
+      uploadedPath = null;
+      await load();
+      try {
+        await onProfileUpdated?.();
+      } catch (refreshError) {
+        onNotice?.(`Photo saved, but the header could not refresh: ${refreshError.message}`);
+        return;
+      }
+      onNotice?.('Profile photo updated.');
     } catch (error) { if (uploadedPath) await supabase.storage.from('avatars').remove([uploadedPath]); onNotice?.(error.message); }
     finally { setSaving(false); event.target.value = ''; }
   }
