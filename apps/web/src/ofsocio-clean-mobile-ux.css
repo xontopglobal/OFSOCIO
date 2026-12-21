@@ -230,3 +230,99 @@
     scrollbar-gutter: stable !important;
   }
 }
+
+/* OFSOCIO FINAL MOBILE NOTIFICATION VISIBILITY AND BRAND COLOUR FIX */
+@media (max-width: 620px) {
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 1px solid #F01859 !important;
+    border-radius: 50% !important;
+    background: #F01859 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 7px rgba(240, 24, 89, .24) !important;
+    outline: none !important;
+    filter: none !important;
+  }
+
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button svg,
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button svg * {
+    display: block !important;
+    stroke: #FFFFFF !important;
+    color: #FFFFFF !important;
+    fill: none !important;
+  }
+
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button:focus,
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button:focus-visible,
+  .ofsocio-app .app-body > .topbar .top-actions .notification-button:active {
+    background: #F01859 !important;
+    border-color: #F01859 !important;
+    color: #FFFFFF !important;
+    outline: none !important;
+    box-shadow: 0 2px 7px rgba(240, 24, 89, .24) !important;
+  }
+}
+
+/* OFSOCIO — BLACK NOTIFICATION BUTTON WITH RED BELL */
+.ofsocio-app .app-body > .topbar .top-actions .notification-button,
+.ofsocio-app .app-body > .topbar .top-actions .notification-button:hover,
+.ofsocio-app .app-body > .topbar .top-actions .notification-button:focus,
+.ofsocio-app .app-body > .topbar .top-actions .notification-button:focus-visible,
+.ofsocio-app .app-body > .topbar .top-actions .notification-button:active {
+  background: #08090D !important;
+  border-color: #34363D !important;
+  color: #F01859 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg,
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg * {
+  stroke: #F01859 !important;
+  color: #F01859 !important;
+  fill: none !important;
+}
+
+/* OFSOCIO — TWO-TONE RED AND WHITE NOTIFICATION BELL */
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg path:first-child {
+  stroke: #F01859 !important;
+  fill: none !important;
+}
+
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg path:last-child {
+  stroke: #FFFFFF !important;
+  fill: none !important;
+}
+
+/* OFSOCIO — PRESERVE RED COVER AND WHITE BELL INTERIOR */
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg path:nth-child(1) {
+  fill: #F01859 !important;
+  stroke: #F01859 !important;
+}
+
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg path:nth-child(2),
+.ofsocio-app .app-body > .topbar .top-actions .notification-button svg path:nth-child(3) {
+  fill: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* OFSOCIO — SEARCH PAGE WHITE TEXT CONTRAST */
+.ofsocio-app .search-results-live .view-heading .eyebrow,
+.ofsocio-app .search-results-live .view-heading h1,
+.ofsocio-app .search-results-live .view-heading p {
+  color: #FFFFFF !important;
+}
+
+/* OFSOCIO — SEARCH RESULTS TEXT CONTRAST FIX */
+.ofsocio-app .app-body .workspace .main-column .search-results-live .view-heading .eyebrow,
+.ofsocio-app .app-body .workspace .main-column .search-results-live .view-heading h1,
+.ofsocio-app .app-body .workspace .main-column .search-results-live .view-heading p {
+  color: #FFFFFF !important;
+}

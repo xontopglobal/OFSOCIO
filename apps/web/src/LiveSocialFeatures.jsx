@@ -82,7 +82,27 @@ export function LiveGroupsView({supabase,user,onNotice,initialSearch='',onSearch
 
 export function LiveBusinessView({supabase,user,onNotice}) {
  const blank={name:'',description:'',website_url:'',country_code:'NG',business_type:'other',registration_status:'unregistered',registration_number:'',contact_email:'',contact_phone:'',address_line:'',city:'',state_region:'',postal_code:''};
- const [items,setItems]=useState([]),[form,setForm]=useState(blank),[editingBusiness,setEditingBusiness]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[selected,setSelected]=useState(null),[documents,setDocuments]=useState([]),[uploadFile,setUploadFile]=useState(null),[uploadBusy,setUploadBusy]=useState(false),[promotionOpen,setPromotionOpen]=useState(false),[promotionHistory,setPromotionHistory]=useState([]),[promotion,setPromotion]=useState({objective:'website_visits',offer:'',budget:'',currency:'NGN',duration:'7',audience:'Nigeria'});
+  const [items, setItems] = useState([]);
+  const [form, setForm] = useState(blank);
+  const [editingBusiness, setEditingBusiness] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [selected, setSelected] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [promotionOpen, setPromotionOpen] = useState(false);
+  const [promotionHistory, setPromotionHistory] = useState([]);
+  const [promotion, setPromotion] = useState({
+    objective: 'website_visits',
+    offer: '',
+    budget: '',
+    currency: 'NGN',
+    duration: '7',
+    audience: 'Nigeria'
+  });
+  const [creativeFiles, setCreativeFiles] = useState([]);
  const load=async()=>{const {data,error}=await supabase.from('businesses').select('id,owner_id,name,description,website_url,country_code,status,business_type,registration_status,registration_number,contact_email,contact_phone,address_line,city,state_region,postal_code,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;setItems(data||[]);};
  useEffect(()=>{load().catch(e=>setError(businessSchemaMessage(e)));},[supabase,user?.id]);
  useEffect(()=>{let active=true;supabase.from('ad_campaigns').select('id,title,budget,currency,status,duration_days,estimated_reach_low,estimated_reach_high,created_at').eq('advertiser_id',user.id).order('created_at',{ascending:false}).limit(20).then(({data,error})=>{if(!active)return;if(!error)setPromotionHistory(data||[]);});return()=>{active=false;};},[supabase,user?.id]);
@@ -119,7 +139,7 @@ export function LiveBusinessView({supabase,user,onNotice}) {
   window.scrollTo({top:0,behavior:'smooth'});
  }
  function cancelBusinessEdit(){setEditingBusiness(null);setForm(blank);setError('');setNotice('Editing cancelled. Your saved business was not changed.');}
- async function uploadDocument(e){e.preventDefault();if(!selected||!uploadFile||uploadBusy)return;setUploadBusy(true);setError('');setNotice('');try{if(uploadFile.size>15*1024*1024)throw new Error('Choose a file smaller than 15 MB.');const safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${user.id}/${selected.id}/${Date.now()}-${safeName}`;const {error:uploadError}=await supabase.storage.from('business-documents').upload(path,uploadFile,{contentType:uploadFile.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const {data,error:recordError}=await supabase.from('business_documents').insert({business_id:selected.id,owner_id:user.id,file_name:uploadFile.name,storage_path:path,content_type:uploadFile.type||'application/octet-stream',file_size:uploadFile.size}).select('id,business_id,file_name,content_type,file_size,created_at,storage_path').single();if(recordError){await supabase.storage.from('business-documents').remove([path]);throw recordError;}setDocuments(prev=>[record,...prev]);setUploadFile(null);e.target.reset();setNotice('Document uploaded to your private business storage. Only you can access it.');}catch(e){setError(e.message||'Document upload failed. Apply the business-document migration and check storage permissions.');}finally{setUploadBusy(false);}}
+ async function uploadDocument(e){e.preventDefault();if(!selected||!uploadFile||uploadBusy)return;setUploadBusy(true);setError('');setNotice('');try{if(uploadFile.size>15*1024*1024)throw new Error('Choose a file smaller than 15 MB.');const safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${user.id}/${selected.id}/${Date.now()}-${safeName}`;const {error:uploadError}=await supabase.storage.from('business-documents').upload(path,uploadFile,{contentType:uploadFile.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const {data,error:recordError}=await supabase.from('business_documents').insert({business_id:selected.id,owner_id:user.id,file_name:uploadFile.name,storage_path:path,content_type:uploadFile.type||'application/octet-stream',file_size:uploadFile.size}).select('id,business_id,file_name,content_type,file_size,created_at,storage_path').single();if(recordError){await supabase.storage.from('business-documents').remove([path]);throw recordError;}setDocuments(prev=>[data,...prev]);setUploadFile(null);e.target.reset();setNotice('Document uploaded to your private business storage. Only you can access it.');}catch(e){setError(e.message||'Document upload failed. Apply the business-document migration and check storage permissions.');}finally{setUploadBusy(false);}}
  async function downloadDocument(doc){try{const {data,error}=await supabase.storage.from('business-documents').createSignedUrl(doc.storage_path,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');}catch(e){setError(e.message||'Unable to open this private document.');}}
  async function shareBusiness(b){
   const address=[b.address_line,b.city,b.state_region,b.postal_code,b.country_code].filter(Boolean).join(', ');
@@ -135,14 +155,146 @@ export function LiveBusinessView({supabase,user,onNotice}) {
   try{const {error:storageError}=await supabase.storage.from('business-documents').remove([doc.storage_path]);if(storageError)throw storageError;const {error:rowError}=await supabase.from('business_documents').delete().eq('id',doc.id).eq('owner_id',user.id);if(rowError)throw rowError;setDocuments(prev=>prev.filter(item=>item.id!==doc.id));setNotice('Private business document deleted.');}catch(e){setError(e.message||'Document could not be deleted.');}
  }
  async function publishBusiness(b){try{const next=b.status==='published'?'draft':'published';const {data,error}=await supabase.from('businesses').update({status:next}).eq('id',b.id).eq('owner_id',user.id).select().single();if(error)throw error;setItems(prev=>prev.map(x=>x.id===b.id?data:x));if(selected?.id===b.id)setSelected(data);setNotice(next==='published'?'Business page published. Public business details and contact links can now be shared.':'Business page returned to draft.');}catch(e){setError(e.message);}}
- function boost(b){setSelected(b);setPromotionOpen(true);setError('');setNotice('Choose your goal, budget and duration. Your request will be sent for review; it will not run until approved and paid.')}
+  function boost(b) {
+    setSelected(b);
+    setPromotionOpen(true);
+    setCreativeFiles([]);
+    setError('');
+    setNotice('Choose your goal, budget and duration. Your request will be sent for review; it will not run until approved and paid.');
+
+    window.requestAnimationFrame(() => {
+      document.querySelector('.business-promotion-form')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
  const updatePromotion=e=>setPromotion(current=>({...current,[e.target.name]:e.target.value}));
  const cpm={NGN:2500,USD:2.5,GBP:2.0,EUR:2.3};
  const promoBudget=Number(promotion.budget)||0;
  const estimatedImpressions=promoBudget>0?(promoBudget/cpm[promotion.currency])*1000:0;
  const estimatedReachLow=Math.max(0,Math.floor(estimatedImpressions/2.5));
  const estimatedReachHigh=Math.max(0,Math.floor(estimatedImpressions/1.6));
- async function submitPromotion(event){event.preventDefault();if(!selected||selected.owner_id!==user.id)return;const budget=Number(promotion.budget);if(!Number.isFinite(budget)||budget<=0){setError('Enter a campaign budget greater than zero.');return;}setBusy(true);setError('');setNotice('');try{const {data,error}=await supabase.from('ad_campaigns').insert({advertiser_id:user.id,title:`${selected.name} · ${promotion.offer.trim()||promotion.objective.replaceAll('_',' ')}`,destination_url:selected.website_url||window.location.origin,budget,currency:promotion.currency,status:'pending_review',objective:promotion.objective,audience:promotion.audience.trim()||'Nigeria',duration_days:Number(promotion.duration),estimated_reach_low:estimatedReachLow,estimated_reach_high:estimatedReachHigh}).select('id,title,budget,currency,status,duration_days,estimated_reach_low,estimated_reach_high,created_at').single();if(error)throw error;setPromotionOpen(false);setPromotionHistory(prev=>[data,...prev]);setNotice(`Promotion request submitted for review (${data.id.slice(0,8)}). Estimated reach: ${estimatedReachLow.toLocaleString()}–${estimatedReachHigh.toLocaleString()} people. This is an estimate, not a guarantee.`);onNotice?.('Promotion request submitted for review.');}catch(e){setError(/column .* does not exist|schema cache/i.test(e.message||'')?'Promotion details migration is not applied yet. Apply the new Ofsocio promotion campaign migration in Supabase, then retry.':e.message||'Promotion request could not be submitted.');}finally{setBusy(false);}}
+
+  async function submitPromotion(event) {
+    event.preventDefault();
+
+    if (!selected || selected.owner_id !== user.id) return;
+
+    const budget = Number(promotion.budget);
+
+    if (!Number.isFinite(budget) || budget <= 0) {
+      setError('Enter a campaign budget greater than zero.');
+      return;
+    }
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'video/mp4',
+      'video/webm'
+    ];
+
+    if (creativeFiles.length < 1 || creativeFiles.length > 6) {
+      setError('Select between 1 and 6 advertising creatives.');
+      return;
+    }
+
+    for (const file of creativeFiles) {
+      if (!allowedTypes.includes(file.type)) {
+        setError(`Unsupported creative format: ${file.name}`);
+        return;
+      }
+
+      if (file.size <= 0 || file.size > 20 * 1024 * 1024) {
+        setError(`${file.name} must be larger than 0 and no more than 20 MB.`);
+        return;
+      }
+    }
+
+    setBusy(true);
+    setError('');
+    setNotice('');
+
+    const uploadedPaths = [];
+
+    try {
+      for (const file of creativeFiles) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const uniqueName = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+        const path = `${user.id}/${uniqueName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('ad-creatives')
+          .upload(path, file, {
+            contentType: file.type,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        uploadedPaths.push(path);
+      }
+
+      const { data, error } = await supabase
+        .from('ad_campaigns')
+        .insert({
+          advertiser_id: user.id,
+          title: `${selected.name} · ${promotion.offer.trim() ||
+            promotion.objective.replaceAll('_', ' ')
+            }`,
+          destination_url: selected.website_url || window.location.origin,
+          budget,
+          currency: promotion.currency,
+          status: 'pending_review',
+          objective: promotion.objective,
+          audience: promotion.audience.trim() || 'Nigeria',
+          duration_days: Number(promotion.duration),
+          estimated_reach_low: estimatedReachLow,
+          estimated_reach_high: estimatedReachHigh,
+          creative_urls: uploadedPaths
+        })
+        .select(
+          'id,title,budget,currency,status,duration_days,estimated_reach_low,estimated_reach_high,created_at'
+        )
+        .single();
+
+      if (error) throw error;
+
+      setPromotionOpen(false);
+      setCreativeFiles([]);
+      setPromotionHistory(prev => [data, ...prev]);
+
+      setNotice(
+        `Promotion request submitted for review (${data.id.slice(0, 8)}). Estimated reach: ${estimatedReachLow.toLocaleString()}–${estimatedReachHigh.toLocaleString()} people. This is an estimate, not a guarantee.`
+      );
+
+      onNotice?.('Promotion request submitted for review.');
+    } catch (e) {
+      if (uploadedPaths.length > 0) {
+        const { error: cleanupError } = await supabase.storage
+          .from('ad-creatives')
+          .remove(uploadedPaths);
+
+        if (cleanupError) {
+          setError(
+            `${e.message || 'Campaign submission failed.'} Some uploaded creatives could not be removed. Please contact support.`
+          );
+        } else {
+          setError(
+            /column .* does not exist|schema cache/i.test(e.message || '')
+              ? 'Promotion details migration is not applied yet. Check your Supabase campaign columns.'
+              : e.message || 'Promotion request could not be submitted.'
+          );
+        }
+      } else {
+        setError(e.message || 'Promotion request could not be submitted.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
  const own=items.filter(b=>b.owner_id===user.id),publicItems=items.filter(b=>b.owner_id!==user.id&&b.status==='published');
  const field=(label,name,opts={})=><label className="business-detail-field" key={name}>{label}{opts.multiline?<textarea name={name} value={form[name]} onChange={update} maxLength={opts.maxLength||1000} placeholder={opts.placeholder||''}/>:<input name={name} type={opts.type||'text'} value={form[name]} onChange={update} required={!!opts.required} maxLength={opts.maxLength||160} placeholder={opts.placeholder||''}/>}</label>;
  return <>
@@ -168,7 +320,7 @@ export function LiveBusinessView({supabase,user,onNotice}) {
    <div className="business-document-section"><div><h3>Business files and supporting documents</h3><p>Private owner-only storage. Add registration papers, brochures, catalogues or other business documents.</p></div><form className="business-document-upload" onSubmit={uploadDocument}><input type="file" onChange={e=>setUploadFile(e.target.files?.[0]||null)} required accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.csv"/><button className="button primary" disabled={!uploadFile||uploadBusy}>{uploadBusy?'Uploading…':'Upload file'}</button><small>Maximum 15 MB per file. Documents are private; they are not automatically shared publicly.</small></form>
     {documents.length>0&&<ul className="business-document-list">{documents.map(doc=><li key={doc.id}><span><strong>{doc.file_name}</strong><small>{Math.max(1,Math.round(doc.file_size/1024))} KB · private</small></span><div className="business-document-actions"><button type="button" className="text-link" onClick={()=>downloadDocument(doc)}>Open securely ↗</button><button type="button" className="text-link danger-link" onClick={()=>removeDocument(doc)}>Delete</button></div></li>)}</ul>}
    </div>
-   {promotionOpen&&<form className="business-promotion-panel business-promotion-form" onSubmit={submitPromotion}><div className="promotion-intro"><span className="eyebrow">OFSOCIO PROMOTE</span><h3>Promote {selected.name}</h3><p>Set a budget and duration. Your campaign is submitted to staff for review before payment or delivery.</p></div><div className="business-promotion-fields"><label>What are you promoting?<input name="offer" value={promotion.offer} onChange={updatePromotion} maxLength={100} placeholder="Product or service name"/></label><label>Goal<select name="objective" value={promotion.objective} onChange={updatePromotion}><option value="website_visits">Website visits</option><option value="business_discovery">Business discovery</option><option value="product_interest">Product / service interest</option></select></label><label>Budget<input type="number" name="budget" min="1" step="1" value={promotion.budget} onChange={updatePromotion} placeholder="Enter budget" required/></label><label>Currency<select name="currency" value={promotion.currency} onChange={updatePromotion}><option value="NGN">NGN</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label><label>Duration<select name="duration" value={promotion.duration} onChange={updatePromotion}>{['1','3','7','14','30'].map(days=><option value={days} key={days}>{days} {Number(days)===1?'day':'days'}{days==='7'?' · 1 week':days==='14'?' · 2 weeks':days==='30'?' · 1 month':''}</option>)}</select></label><label className="promotion-audience">Target audience / location<input name="audience" value={promotion.audience} onChange={updatePromotion} placeholder="Country, region or audience"/></label></div><div className="promotion-reach-preview"><span>Estimated audience reach</span><strong>{promoBudget>0?`${estimatedReachLow.toLocaleString()}–${estimatedReachHigh.toLocaleString()}`:'Enter a budget to estimate'}</strong><small>Provisional estimate model: NGN 2,500 / USD 2.50 / GBP 2.00 / EUR 2.30 per 1,000 impressions. Actual unique reach depends on audience, inventory and delivery; staff may adjust before approval.</small></div><div className="business-promotion-actions"><button type="button" className="button outline" onClick={()=>setPromotionOpen(false)}>Cancel</button><button type="submit" className="button primary" disabled={busy||promoBudget<=0}>{busy?'Submitting…':'Submit for review'}</button></div></form>}
+   {promotionOpen&&<form className="business-promotion-panel business-promotion-form" onSubmit={submitPromotion}><div className="promotion-intro"><span className="eyebrow">OFSOCIO PROMOTE</span><h3>Promote {selected.name}</h3><p>Set a budget and duration. Your campaign is submitted to staff for review before payment or delivery.</p></div><div className="business-promotion-fields"><label>What are you promoting?<input name="offer" value={promotion.offer} onChange={updatePromotion} maxLength={100} placeholder="Product or service name"/></label><label>Goal<select name="objective" value={promotion.objective} onChange={updatePromotion}><option value="website_visits">Website visits</option><option value="business_discovery">Business discovery</option><option value="product_interest">Product / service interest</option></select></label><label>Budget<input type="number" name="budget" min="1" step="1" value={promotion.budget} onChange={updatePromotion} placeholder="Enter budget" required/></label><label>Currency<select name="currency" value={promotion.currency} onChange={updatePromotion}><option value="NGN">NGN</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></label><label>Duration<select name="duration" value={promotion.duration} onChange={updatePromotion}>{['1','3','7','14','30'].map(days=><option value={days} key={days}>{days} {Number(days)===1?'day':'days'}{days==='7'?' · 1 week':days==='14'?' · 2 weeks':days==='30'?' · 1 month':''}</option>)}</select></label><label className="promotion-audience">Target audience / location<input name="audience" value={promotion.audience} onChange={updatePromotion} placeholder="Country, region or audience"/></label><label className="promotion-audience">Advertising creatives (1–6 files)<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple required onChange={event=>{const files=Array.from(event.target.files||[]);if(files.length>6){setCreativeFiles([]);event.target.value='';setError('You can select a maximum of 6 creatives.');return;}setError('');setCreativeFiles(files);}}/><small>Select 1–6 images or videos. Maximum 20 MB per file. Accepted formats: JPG, PNG, WebP, GIF, MP4 and WebM.</small>{creativeFiles.length>0&&<small>{creativeFiles.length} creative(s) selected: {creativeFiles.map(file=>file.name).join(', ')}</small>}</label></div><div className="promotion-reach-preview"><span>Estimated audience reach</span><strong>{promoBudget>0?`${estimatedReachLow.toLocaleString()}–${estimatedReachHigh.toLocaleString()}`:'Enter a budget to estimate'}</strong><small>Provisional estimate model: NGN 2,500 / USD 2.50 / GBP 2.00 / EUR 2.30 per 1,000 impressions. Actual unique reach depends on audience, inventory and delivery; staff may adjust before approval.</small></div><div className="business-promotion-actions"><button type="button" className="button outline" onClick={()=>{setPromotionOpen(false);setCreativeFiles([]);setError('');}}>Cancel</button><button type="submit" className="button primary" disabled={busy||promoBudget<=0||creativeFiles.length<1||creativeFiles.length>6}>{busy?'Submitting…':'Submit for review'}</button></div></form>}
   </section>}
   <section className="business-directory-section promotion-history-section"><div className="live-feature-toolbar"><h2>Your promotion requests</h2><span>{promotionHistory.length} campaigns</span></div>{promotionHistory.length?<div className="promotion-history-list">{promotionHistory.map(campaign=><article className="promotion-history-row panel" key={campaign.id}><div><strong>{campaign.title}</strong><small>{campaign.currency} {Number(campaign.budget).toLocaleString()} · {campaign.duration_days} days · submitted {new Date(campaign.created_at).toLocaleDateString()}</small><small>Estimated reach: {Number(campaign.estimated_reach_low||0).toLocaleString()}–{Number(campaign.estimated_reach_high||0).toLocaleString()}</small></div><span className={`campaign-status status-${campaign.status}`}>{String(campaign.status).replaceAll('_',' ')}</span></article>)}</div>:<div className="empty-state">Your submitted promotion requests and review status will appear here.</div>}</section>
   <section className="business-directory-section"><div className="live-feature-toolbar"><h2>Your business pages</h2><span>{own.length} pages</span></div><div className="live-feature-grid">{own.map(b=><article className="live-feature-card panel business-listing-card" key={b.id}><span className="live-feature-kicker">{b.business_type?.replaceAll('_',' ')||'BUSINESS'} · {b.registration_status||'unregistered'}</span><h3>{b.name}</h3><p>{b.description||'Business profile on Ofsocio.'}</p><p className="business-listing-contact">{b.contact_email||''} {b.contact_phone||''}</p><div className="business-listing-actions"><button type="button" className="button outline" onClick={()=>editSavedBusiness(b)}>Edit business profile</button><button type="button" className="button primary" onClick={()=>void publishBusiness(b)}>{b.status==='published'?'Unpublish business':'Publish business'}</button><button type="button" className="button outline" onClick={()=>{setSelected(b);setPromotionOpen(false);}}>Manage files &amp; sharing</button><button type="button" className="button outline" onClick={()=>shareBusiness(b)}>Share</button><button type="button" className="button outline" onClick={()=>boost(b)}>Promote / Boost</button></div></article>)}{!own.length&&<Empty title="No business pages yet" body="Create a business profile above. It will be saved as a draft until you publish it."/>}</div></section>

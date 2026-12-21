@@ -58,7 +58,7 @@
     color: #2457c5 !important;
     background: #edf2ff !important;
   }
-  .ofsocio-app .mobile-menu {
+  .ofsocio-app .mobile-menu:not(.ofsocio-navigation-drawer) {
     display: grid !important;
     position: fixed !important;
     right: 10px !important;
@@ -75,7 +75,7 @@
     background: #fff !important;
     box-shadow: 0 16px 44px rgba(15, 30, 55, .2) !important;
   }
-  .ofsocio-app .mobile-menu button {
+  .ofsocio-app .mobile-menu:not(.ofsocio-navigation-drawer) button {
     display: flex !important;
     align-items: center !important;
     min-height: 42px !important;
@@ -93,7 +93,7 @@
 }
 @media (min-width: 621px) {
   .ofsocio-app .mobile-nav,
-  .ofsocio-app .mobile-menu { display: none !important; }
+  .ofsocio-app .mobile-menu:not(.ofsocio-navigation-drawer) { display: none !important; }
 }
 
 /* Final icon-only mobile navigation: four primary actions, remaining actions in More. */

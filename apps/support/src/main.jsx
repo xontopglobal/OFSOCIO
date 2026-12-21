@@ -83,6 +83,6 @@ function SupportApp() {
       </main>
     );
   }
-  return <div className="ofsocio-app portal-app"><header className="portal-header"><a href="/" className="portal-brand">OFSOCIO <span>SUPPORT</span></a><div><span>{session.user.email}</span><button className="portal-secondary" onClick={signOut}>Sign out</button></div></header><main className="portal-content"><SupportDesk supabase={supabase} user={session.user} staff={true} canReviewReports={false} showAiSupport={false} onNotice={setNotice}/><p className="portal-notice" role="status">{notice}</p></main></div>;
+  return <div className="ofsocio-app portal-app"><header className="portal-header"><a href="/" className="portal-brand">OFSOCIO <span>SUPPORT</span></a><div><span>{session.user.email}</span><button className="portal-secondary" onClick={signOut}>Sign out</button></div></header><main className="portal-content"><SupportDesk supabase={supabase} user={session.user} staff={true} canReviewReports={false} onNotice={setNotice}/><p className="portal-notice" role="status">{notice}</p></main></div>;
 }
 createRoot(document.getElementById('root')).render(<SupportApp />);

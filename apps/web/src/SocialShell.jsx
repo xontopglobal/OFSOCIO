@@ -56,7 +56,7 @@ function MobileNavIcon({ name, size = 21 }) {
   moreVertical: <><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></>,
   close: <path d="m18 6-12 12M6 6l12 12"/>,
   promote: <><path d="m3 11 17-7v16L3 13z"/><path d="M7 14.5 9 21h4l-2-5.2"/><path d="M20 10h1a2 2 0 0 1 0 4h-1"/></>,
-  alerts: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
+  alerts: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#F01859" stroke="#F01859"/><path d="M7.5 9a4.5 4.5 0 0 1 9 0c0 4.1 1 6.1 1.8 7.5H5.7C6.5 15.1 7.5 13.1 7.5 9Z" fill="#FFFFFF" stroke="#FFFFFF"/><path d="M10 21h4" stroke="#FFFFFF"/></>,
   messages: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
   more: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
   friends: <><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/></>,
@@ -115,8 +115,32 @@ const initialMessages = [
 const imageUrl = (id, width = 120, height = width) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&h=${height}&q=82`;
 
 function Avatar({ image, name, size = 'normal', priority = false }) {
- const source = /^https?:\/\//i.test(image || '') ? image : imageUrl(image);
- return <img className={`avatar ${size}`} src={source} alt={name} loading={priority ? 'eager' : undefined} fetchpriority={priority ? 'high' : undefined} decoding="async" />;
+ const [loaded, setLoaded] = useState(false);
+ const [failed, setFailed] = useState(false);
+ const source = image
+  ? (/^https?:\/\//i.test(image) ? image : imageUrl(image))
+  : '';
+
+ useEffect(() => {
+  setLoaded(false);
+  setFailed(false);
+ }, [source]);
+
+ if (!source || failed) {
+  return <span className={`avatar ${size} avatar-empty`} role="img" aria-label={`${name || 'Member'} profile photo unavailable`} />;
+ }
+
+ return <img
+  className={`avatar ${size}`}
+  src={source}
+  alt={name}
+  loading={priority ? 'eager' : undefined}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding="async"
+  onLoad={() => setLoaded(true)}
+  onError={() => setFailed(true)}
+  style={{ visibility: loaded ? 'visible' : 'hidden' }}
+ />;
 }
 
 function IconButton({ children, label, className = '' }) {
@@ -254,7 +278,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  author: post.author,
  name: post.author?.display_name || post.author?.username || 'Ofsocio member',
  location: post.createdAt ? new Date(post.createdAt).toLocaleString() : 'Recently',
- image: post.author?.avatar_url || 'photo-1534528741775-53994a69daeb',
+ image: post.author?.avatar_url || '',
  text: post.body || '',
  photo: 'photo-1473116763249-2faaef81ccda',
  photoUrl: post.mediaUrls?.[0] || null,
@@ -290,7 +314,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
   >
     <span className="story-ring tone-0">
       <Avatar
-        image={story.author?.avatar_url || 'photo-1534528741775-53994a69daeb'}
+        image={story.author?.avatar_url || ''}
         name={story.author?.display_name || story.author?.username || 'Member'}
       />
     </span>
@@ -299,7 +323,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
     </span>
   </button>
 ))}</div>
- <section className="composer panel"><Avatar image={userAvatar || 'photo-1534528741775-53994a69daeb'} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
+ <section className="composer panel"><Avatar image={userAvatar || ''} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
  <div className="composer-tools" aria-label="Post options">
  <label className="composer-file-button" title="Attach a photo or video"><MobileNavIcon name="photo" size={17}/><span>Photo/video</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event=>setMediaFile(event.target.files?.[0]||null)}/></label>
  <button type="button" className="composer-story-action" onClick={() => onCreateStory?.()} title="Create a story"><MobileNavIcon name="story" size={17}/><span>Story</span></button>
@@ -657,12 +681,12 @@ function SearchResults({ term, supabase, currentUser, onNotice, onSearchChange, 
 
 function Sidebar({ view, setView, onSignOut, preview, exitLabel, currentUser, remoteProfile }) {
  const accountName = remoteProfile?.username || remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Ofsocio member';
- return <aside className="desktop-sidebar"><a className="wordmark" href="#home" aria-label="Ofsocio home" onClick={(event) => { event.preventDefault(); setView('home'); }}><span className="ofsocio-wordmark">ofsocio</span><small className="ofsocio-tagline"><span className="brand-tag-social">social</span><span className="tag-separator"> | </span><span className="brand-tag-business">business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">commerce</span></small></a><button className="account-chip" type="button" onClick={() => setView('profile')} aria-label={`Open profile ${accountName}`}><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={accountName}/><span className="account-chip-name"><strong>{accountName}</strong></span></button><div className="side-nav">{navigation.map((group) => <div className="nav-group" key={group.section}><div className="nav-caption">{group.section}</div>{group.items.map(([id, label]) => <button className={`side-link ${view === id ? 'active' : ''}`} type="button" key={id} onClick={() => setView(id)}><span className="side-link-label">{label}</span>{id === 'messages' && <i className="unread-dot"/>}</button>)}</div>)}</div><div className="sidebar-bottom"><button className="side-link" onClick={() => setView('privacy')} type="button">Privacy settings</button><button className="side-link" onClick={onSignOut} type="button">{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button></div></aside>;
+ return <aside className="desktop-sidebar"><a className="wordmark" href="#home" aria-label="Ofsocio home" onClick={(event) => { event.preventDefault(); setView('home'); }}><span className="ofsocio-wordmark" aria-label="Ofsocio"><span className="brand-of">Of</span><span className="brand-so">so</span><span className="brand-cio">cio</span></span><small className="ofsocio-tagline"><span className="brand-tag-social">social</span><span className="tag-separator"> | </span><span className="brand-tag-business">business</span><span className="tag-separator"> | </span><span className="brand-tag-commerce">commerce</span></small></a><button className="account-chip" type="button" onClick={() => setView('profile')} aria-label={`Open profile ${accountName}`}><Avatar image={remoteProfile?.avatar_url || ''} name={accountName}/><span className="account-chip-name"><strong>{accountName}</strong></span></button><div className="side-nav">{navigation.map((group) => <div className="nav-group" key={group.section}><div className="nav-caption">{group.section}</div>{group.items.map(([id, label]) => <button className={`side-link ${view === id ? 'active' : ''}`} type="button" key={id} onClick={() => setView(id)}><span className="side-link-label">{label}</span>{id === 'messages' && <i className="unread-dot"/>}</button>)}</div>)}</div><div className="sidebar-bottom"><button className="side-link" onClick={() => setView('privacy')} type="button">Privacy settings</button><button className="side-link" onClick={onSignOut} type="button">{exitLabel || (preview ? 'Exit preview' : 'Sign out')}</button></div></aside>;
 }
 
 function RightRail({ view, currentUser, remoteProfile }) {
  const name = remoteProfile?.username || remoteProfile?.display_name || currentUser?.email?.split('@')[0] || 'Ofsocio member';
- return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-block"><div className="rail-heading"><div><span className="eyebrow">DISCOVER</span><h3>Find good people</h3></div></div><p className="support-note">Search by username or display name to find members and follow or request to follow them.</p><button className="text-link" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Search members </button></div><div className="rail-promo"><span className="promo-star"></span><span className="eyebrow">OFSOCIO PLUS</span><h3>Turn your presence into opportunity.</h3><p>Unlock creator tools, promote your products and services, and access exclusive features.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore OFSOCIO PLUS </button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo">ofsocio</strong><span>Social | Business | Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About | Community | Privacy | Terms<br/>(c) 2026 Ofsocio</small></footer></aside>;
+ return <aside className="right-rail"><div className="rail-block profile-nudge"><div className="rail-heading"><span className="eyebrow">YOUR SPACE</span><button type="button" className="text-link" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'profile'}))}>Edit</button></div><div className="mini-profile"><Avatar image={remoteProfile?.avatar_url || ''} name={name} size="large"/><div><strong>{name}</strong><span>{remoteProfile?.username?`@${remoteProfile.username}`:currentUser?.email||''}</span></div></div><div className="profile-progress"><div><span>Account</span><strong>{remoteProfile?.is_private?'Private':'Public'}</strong></div><small>Keep your profile details current and choose your privacy in Profile.</small></div></div><div className="rail-promo"><span className="promo-star"></span><span className="eyebrow">OFSOCIO PLUS</span><h3>Turn your presence into opportunity.</h3><p>Unlock creator tools, promote your products and services, and access exclusive features.</p><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'premium' }))}>Explore OFSOCIO PLUS </button></div><footer className="rail-footer ofsocio-official-footer"><strong className="ofsocio-footer-logo" aria-label="Ofsocio"><span className="brand-of">Of</span><span className="brand-so">so</span><span className="brand-cio">cio</span></strong><span>Social | Business | Commerce</span><span>200C Aba Owerri Road</span><span>Aba, Abia State, Nigeria 450272</span><span className="ofsocio-developer-credit">Developed by Ofsocio Technology</span><small>About | Community | Privacy | Terms<br/>(c) 2026 Ofsocio</small></footer></aside>;
 }
 
 export default function SocialShell({ preview = false, onExit, accessToken, exitLabel, supabase, currentUser }) {
@@ -764,9 +788,11 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  if (profileResult.error) throw profileResult.error;
 
  let currentAvatar = profileResult.data?.avatar_url || '';
- if (currentAvatar && !currentAvatar.startsWith('http')) {
- const { data: signedAvatar } = await supabase.storage.from('avatars').createSignedUrl(currentAvatar, 3600);
- currentAvatar = signedAvatar?.signedUrl || '';
+ if (currentAvatar && !/^https?:\/\//i.test(currentAvatar)) {
+ const { data: signedAvatar, error: avatarSignError } = await supabase.storage.from('avatars').createSignedUrl(currentAvatar, 3600);
+ if (avatarSignError) throw avatarSignError;
+ if (!signedAvatar?.signedUrl) throw new Error('Supabase did not return a signed profile photo URL.');
+ currentAvatar = signedAvatar.signedUrl;
  }
 
  if (active) {
@@ -1015,7 +1041,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  <Sidebar view={view} setView={navigate} onSignOut={onExit} preview={preview} exitLabel={exitLabel} currentUser={currentUser} remoteProfile={remoteProfile}/>
  <div className="app-body"><header className="topbar">
   <button className="top-avatar header-profile" onClick={() => navigate('profile')} type="button" aria-label="Your profile">
-    <Avatar image={remoteProfile?.avatar_url || 'photo-1534528741775-53994a69daeb'} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'} priority/>
+    <Avatar image={remoteProfile?.avatar_url || ''} name={remoteProfile?.display_name || currentUser?.email || 'Ofsocio member'} priority/>
   </button>
   <button className="mobile-brand header-brand-center" onClick={() => navigate('home')} type="button" aria-label="Ofsocio home">
     <span className="ofsocio-brand-lockup">
@@ -1026,7 +1052,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
   </button>
   <div className="header-right">
     <div className="global-search">
-      <button className="header-search-icon" type="button" aria-label="Open search" onClick={() => navigate('search')}>&#128269;</button>
+
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people, circles and ideas" aria-label="Search Ofsocio"/>
       <kbd>Ctrl K</kbd>
     </div>
@@ -1142,7 +1168,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
 <footer className="member-brand-footer ofsocio-corporate-footer" aria-label="Ofsocio company information">
          <div className="ofsocio-footer-main">
            <div className="ofsocio-footer-brand">
-             <strong className="ofsocio-footer-logo">ofsocio</strong>
+             <strong className="ofsocio-footer-logo" aria-label="Ofsocio"><span className="brand-of">Of</span><span className="brand-so">so</span><span className="brand-cio">cio</span></strong>
 
              <span className="ofsocio-tagline">
                <span className="brand-tag-social">Social</span>
@@ -1180,5 +1206,3 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
   </div>;
 }
-
-
