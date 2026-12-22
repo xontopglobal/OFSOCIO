@@ -59,3 +59,9 @@
   }
   .view-home .post-actions button { min-height: 40px; border-radius: 10px; font-size: 13px; }
 }
+/* FINAL FIX: Membership hero text must remain white */
+.ofsocio-app.view-membership .view-heading :is(.eyebrow, h1, p) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
