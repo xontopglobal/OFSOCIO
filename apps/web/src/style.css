@@ -30,3 +30,163 @@ body{background:#fffaf1!important;color:#203452!important}
 .auth{background:radial-gradient(ellipse at top left,#eaf1ff 0%,transparent 48%),linear-gradient(135deg,#fffaf1,#f4f7ff)!important}
 .card{background:#fffdf9!important;color:#203452!important}
 .card h1,.card label{color:#172b4d!important}
+
+/* =========================================
+   OFSOCIO AUTH — PROFESSIONAL BRAND REFRESH
+   ========================================= */
+
+.auth {
+  min-height: 100vh;
+  padding: 28px 16px;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(33, 91, 190, .09), transparent 40%),
+    radial-gradient(ellipse at 90% 90%, rgba(44, 157, 104, .09), transparent 42%),
+    #f7f9fc !important;
+}
+
+.auth .card {
+  width: min(100%, 440px);
+  padding: 38px 34px;
+  background: #ffffff !important;
+  color: #18233d !important;
+  border: 1px solid #e8edf2;
+  border-radius: 22px;
+  box-shadow: 0 22px 65px rgba(24, 35, 61, .10);
+}
+
+.auth .brand {
+  display: inline-block;
+  font-size: 30px;
+  font-weight: 950;
+  letter-spacing: 4px;
+  background: linear-gradient(100deg, #2457c5 0%, #2457c5 34%, #22945f 34%, #22945f 67%, #c52e43 67%, #c52e43 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.auth .muted {
+  color: #718096 !important;
+  font-size: 14px;
+}
+
+.auth .card h1 {
+  color: #17243b !important;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  margin: 30px 0 20px;
+}
+
+.auth .card input {
+  min-height: 50px;
+  padding: 14px 15px;
+  border: 1px solid #dce3eb;
+  border-radius: 12px;
+  background: #fbfcfe !important;
+  color: #17243b !important;
+}
+
+.auth .card input:focus {
+  border-color: #2457c5;
+  box-shadow: 0 0 0 3px rgba(36, 87, 197, .10);
+}
+
+.auth .card form > button[type="submit"] {
+  min-height: 50px;
+  margin-top: 14px;
+  background: #c52e43 !important;
+  color: #ffffff !important;
+  border-radius: 12px;
+  font-weight: 750;
+}
+
+.auth .card form > button[type="submit"]:hover:not(:disabled) {
+  background: #a92337 !important;
+}
+
+.auth .auth-method-toggle {
+  background: #f0f5f2;
+  border: 1px solid #e5eee8;
+}
+
+.auth .auth-method-toggle button.active {
+  color: #176b48 !important;
+  background: #ffffff !important;
+}
+
+.auth .text-button {
+  color: #2457c5 !important;
+  font-weight: 650;
+}
+
+.auth .text-button:hover {
+  color: #c52e43 !important;
+}
+
+.auth .age-field label {
+  color: #17243b !important;
+}
+
+.auth .age-field p,
+.auth .age-google-note,
+.auth .small {
+  color: #718096 !important;
+}
+
+.auth .status {
+  color: #176b48 !important;
+}
+
+@media (max-width: 520px) {
+  .auth {
+    padding: 16px 12px;
+  }
+
+  .auth .card {
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .auth .brand {
+    font-size: 27px;
+  }
+
+  .auth .card h1 {
+    font-size: 24px;
+  }
+}
+
+/* OFSOCIO AUTH — CENTER ALL CARD CONTENT */
+.auth .card {
+  text-align: center !important;
+}
+
+.auth .brand,
+.auth .muted,
+.auth .card h1,
+.auth .small,
+.auth .status {
+  text-align: center !important;
+}
+
+.auth .card input {
+  text-align: center !important;
+}
+
+.auth .auth-method-toggle button,
+.auth .card button,
+.auth .text-button {
+  text-align: center !important;
+}
+
+.auth .age-field {
+  text-align: center !important;
+}
+
+.auth .age-field label,
+.auth .age-field p {
+  text-align: center !important;
+}
+
