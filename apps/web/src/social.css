@@ -492,3 +492,103 @@
 .ofsocio-app .live-feature-kicker { line-height: 1.5; }
 .ofsocio-app .live-feature-form select { min-height: 46px; }
 .ofsocio-app .live-feature-form label { color: #f5f8ff; }
+
+/* =========================================
+   OFSOCIO - Homepage Story and Reel Cards
+   ========================================= */
+
+.ofsocio-app .stories-strip {
+  align-items: stretch;
+  gap: 16px;
+}
+
+.ofsocio-app .story-create-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 0 0 116px;
+}
+
+.ofsocio-app .story-create-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 43px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff18;
+  border-radius: 7px;
+  background: linear-gradient(120deg, #182438, #121d2c);
+  color: #eaf0fa;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.ofsocio-app .story-create-card:hover {
+  border-color: #5be3cf70;
+  background: #1b2a3b;
+}
+
+.ofsocio-app .story-create-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #5be3cf15;
+  color: var(--teal);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.ofsocio-app .story-create-reel .story-create-icon {
+  color: #d4baff;
+  background: #b69cff18;
+}
+
+.ofsocio-app .story-members-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ofsocio-app .story-members-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .ofsocio-app .stories-strip {
+    gap: 10px;
+  }
+
+  .ofsocio-app .story-create-stack {
+    flex-basis: 104px;
+    gap: 6px;
+  }
+
+  .ofsocio-app .story-create-card {
+    min-height: 40px;
+    padding: 6px 7px;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .ofsocio-app .story-create-icon {
+    flex-basis: 23px;
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+  }
+
+  .ofsocio-app .story-members-row {
+    gap: 10px;
+  }
+}

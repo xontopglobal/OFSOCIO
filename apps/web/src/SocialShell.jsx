@@ -147,7 +147,7 @@ function IconButton({ children, label, className = '' }) {
  return <button className={`icon-button ${className}`} type="button" aria-label={label} title={label}>{children}</button>;
 }
 
-function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onCreateStory, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken, storyViewer, setStoryViewer, onDeleteStory }) {
+function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onCreateStory, onCreateReel, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken, storyViewer, setStoryViewer, onDeleteStory }) {
  const [draft, setDraft] = useState('');
  const [audience, setAudience] = useState('public');
  const [expandedPostIds, setExpandedPostIds] = useState(() => new Set());
@@ -296,34 +296,47 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
   <button type="button" aria-pressed={feedMode === 'space'} className={feedMode === 'space' ? 'active' : ''} onClick={() => setFeedMode('space')}>Your Space</button>
   <button type="button" aria-pressed={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following</button>
  </div>
- <div className="stories-strip"><button className="story create-story" type="button" onClick={() => onCreateStory?.()}><span className="story-ring add-ring">+</span><span>Your story</span></button>{remoteStories.map(story => (
-  <button
-    className="story"
-    key={story.id}
-    type="button"
-    disabled={!story.signed_url}
-    onClick={() => {
-      if (story.signed_url) setStoryViewer(story);
-    }}
-    aria-label={
-      story.signed_url
-        ? `View story from ${story.author?.display_name || story.author?.username || 'Member'}`
-        : 'Story media is currently unavailable'
-    }
-    title={!story.signed_url ? 'Story media is currently unavailable' : 'View story'}
-  >
-    <span className="story-ring tone-0">
-      <Avatar
-        image={story.author?.avatar_url || ''}
-        name={story.author?.display_name || story.author?.username || 'Member'}
-      />
-    </span>
-    <span>
-      {(story.author?.display_name || story.author?.username || 'Member').split(' ')[0]}
-    </span>
-  </button>
-))}</div>
- <section className="composer panel"><Avatar image={userAvatar || ''} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
+ <div className="stories-strip">
+  <div className="story-create-stack">
+    <button className="story-create-card story-create-story" type="button" onClick={() => onCreateStory?.()}>
+      <span className="story-create-icon">+</span>
+      <span>Create Story</span>
+    </button>
+    <button className="story-create-card story-create-reel" type="button" onClick={() => onCreateReel?.()}>
+      <span className="story-create-icon">▶</span>
+      <span>Create Reel</span>
+    </button>
+  </div>
+  <div className="story-members-row">
+    {remoteStories.map(story => (
+      <button
+        className="story"
+        key={story.id}
+        type="button"
+        disabled={!story.signed_url}
+        onClick={() => {
+          if (story.signed_url) setStoryViewer(story);
+        }}
+        aria-label={
+          story.signed_url
+            ? `View story from ${story.author?.display_name || story.author?.username || 'Member'}`
+            : 'Story media is currently unavailable'
+        }
+        title={!story.signed_url ? 'Story media is currently unavailable' : 'View story'}
+      >
+        <span className="story-ring tone-0">
+          <Avatar
+            image={story.author?.avatar_url || ''}
+            name={story.author?.display_name || story.author?.username || 'Member'}
+          />
+        </span>
+        <span>
+          {(story.author?.display_name || story.author?.username || 'Member').split(' ')[0]}
+        </span>
+      </button>
+    ))}
+  </div>
+</div> <section className="composer panel"><Avatar image={userAvatar || ''} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
  <div className="composer-tools" aria-label="Post options">
  <label className="composer-file-button" title="Attach a photo or video"><MobileNavIcon name="photo" size={17}/><span>Photo/video</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden onChange={event=>setMediaFile(event.target.files?.[0]||null)}/></label>
  <button type="button" className="composer-story-action" onClick={() => onCreateStory?.()} title="Create a story"><MobileNavIcon name="story" size={17}/><span>Story</span></button>
@@ -1144,7 +1157,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {!preview && apiNotice && <div className="member-toast" role="status" aria-live="polite">{apiNotice}</div>}
  <div className={`workspace workspace-${view}`}><main className="main-column" aria-label={titles[view]}>
  {(view === 'search' || search.trim()) ? <SearchResults term={search} supabase={supabase} currentUser={currentUser} onNotice={setApiNotice} onSearchChange={setSearch} onOpenPerson={person => openSearchPerson(person, search)} onOpenGroup={openSearchGroup} onOpenPost={openSearchPost}/> : <>
- {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onCreateStory={() => chooseContentType('story')} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined} storyViewer={storyViewer} setStoryViewer={setStoryViewer} onDeleteStory={preview ? undefined : deleteOwnStory}/>}
+ {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onCreateStory={() => chooseContentType('story')} onCreateReel={() => chooseContentType('reel')} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined} storyViewer={storyViewer} setStoryViewer={setStoryViewer} onDeleteStory={preview ? undefined : deleteOwnStory}/>}
  {view === 'discover' && <DiscoverView supabase={supabase} user={currentUser} onNotice={setApiNotice} initialSearch={discoverSearchSeed} onSearchSeedConsumed={setDiscoverSearchSeed}/>}
  {view === 'events' && <EventsLiveView supabase={supabase} user={currentUser} mode="events" onNotice={setApiNotice}/>}
  {view === 'live' && <EventsLiveView supabase={supabase} user={currentUser} mode="live" onNotice={setApiNotice}/>}
