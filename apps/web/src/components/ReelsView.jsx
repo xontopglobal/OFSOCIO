@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { createReel, deleteReel, listReels } from "../lib/mediaService.js";
+import React, { useEffect, useRef, useState } from "react";
+import { createReel, deleteReel, listReels, recordReelView, getReelViewCount } from "../lib/mediaService.js";
 
 export default function ReelsView({ userId, startCreate = false }) {
   const [reels, setReels] = useState([]);
@@ -11,6 +11,7 @@ export default function ReelsView({ userId, startCreate = false }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const recordedViews = useRef(new Set());
 
   async function refresh() {
     setError("");
@@ -37,6 +38,25 @@ export default function ReelsView({ userId, startCreate = false }) {
     return () => { active = false; };
   }, [userId]);
 
+  async function handleReelPlay(reelId) {
+    if (!reelId || recordedViews.current.has(reelId)) return;
+
+    recordedViews.current.add(reelId);
+
+    try {
+      await recordReelView(userId, reelId);
+      const count = await getReelViewCount(userId, reelId);
+
+      setReels((current) => current.map((item) =>
+        item.id === reelId
+          ? { ...item, view_count: Number(count) }
+          : item
+      ));
+    } catch (trackingError) {
+      // A statistics failure must never interrupt video playback.
+      console.warn("Reel view tracking unavailable:", trackingError);
+    }
+  }
   async function submit(event) {
     event.preventDefault();
     if (!file || uploading) return;
@@ -77,6 +97,8 @@ export default function ReelsView({ userId, startCreate = false }) {
     {error && <div className="business-feedback error" role="alert">{error}<button className="text-link" type="button" onClick={() => void refresh()}>Retry</button></div>}
     {notice && <div className="business-feedback success" role="status">{notice}</div>}
     {uploadOpen && <form className="reel-create-form panel" onSubmit={submit}><label htmlFor="reel-video">Video file<input id="reel-video" type="file" accept="video/mp4,video/webm" required disabled={uploading} onChange={(event) => setFile(event.target.files?.[0] || null)}/></label><label htmlFor="reel-caption">Caption (optional)<textarea id="reel-caption" value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={2200} rows={3} disabled={uploading}/></label><p>MP4 or WebM, up to 100 MB. Your video uploads to private storage before the Reel is published.</p><button className="button primary" type="submit" disabled={!file || uploading}>{uploading ? "Uploading and publishing…" : "Publish Reel"}</button></form>}
-    {loading ? <div className="business-state panel" role="status">Loading published Reels…</div> : reels.length ? <div className="reels-feed">{reels.map((reel) => <article className="reel-card panel" key={reel.id}><video src={reel.video_url} poster={reel.cover_url || undefined} controls playsInline preload="metadata" onError={() => setError("A Reel could not be played. Try refreshing or check your connection.")}/><div className="reel-card-copy"><strong>{reel.creator?.display_name?.trim() || (reel.creator?.username ? `@${reel.creator.username}` : "Ofsocio member")}</strong><time dateTime={reel.created_at}>{new Date(reel.created_at).toLocaleDateString()}</time>{reel.caption && <p>{reel.caption}</p>}{reel.creator_id === userId && <button className="business-danger" type="button" onClick={() => void removeReel(reel)} disabled={deleting === reel.id}>{deleting === reel.id ? "Deleting…" : "Delete Reel"}</button>}</div></article>)}</div> : <div className="business-state panel">No published Reels are available yet. Create a Reel to share a video with the community.</div>}
+    {loading ? <div className="business-state panel" role="status">Loading published Reels…</div> : reels.length ? <div className="reels-feed">{reels.map((reel) => <article className="reel-card panel" key={reel.id}><video src={reel.video_url} poster={reel.cover_url || undefined} controls playsInline preload="metadata" onPlay={() => void handleReelPlay(reel.id)} onError={() => setError("A Reel could not be played. Try refreshing or check your connection.")}/><div className="reel-card-copy"><strong>{reel.creator?.display_name?.trim() || (reel.creator?.username ? `@${reel.creator.username}` : "Ofsocio member")}</strong><time dateTime={reel.created_at}>{new Date(reel.created_at).toLocaleDateString()}</time>{reel.caption && <p>{reel.caption}</p>}
+              {typeof reel.view_count === "number" && Number.isFinite(reel.view_count) && <div className="reel-view-count" aria-label={`${reel.view_count} unique views`}>◉ {reel.view_count.toLocaleString()} unique views</div>}{reel.creator_id === userId && <button className="business-danger" type="button" onClick={() => void removeReel(reel)} disabled={deleting === reel.id}>{deleting === reel.id ? "Deleting…" : "Delete Reel"}</button>}</div></article>)}</div> : <div className="business-state panel">No published Reels are available yet. Create a Reel to share a video with the community.</div>}
   </>;
 }
+

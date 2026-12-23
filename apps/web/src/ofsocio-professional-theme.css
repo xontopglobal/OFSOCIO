@@ -1624,3 +1624,28 @@
     text-align: center !important;
   }
 }
+
+/* Membership hero: protect text contrast from later global theme overrides */
+.ofsocio-app.view-membership .view-heading .eyebrow {
+  color: #e4ebff !important;
+  opacity: 1 !important;
+}
+
+.ofsocio-app.view-membership .view-heading h1 {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.ofsocio-app.view-membership .view-heading p {
+  color: #f1f4ff !important;
+  opacity: 1 !important;
+}
+
+
+/* Membership hero text contrast fix */
+.ofsocio-app.view-membership .view-heading .eyebrow,
+.ofsocio-app.view-membership .view-heading h1,
+.ofsocio-app.view-membership .view-heading p {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}

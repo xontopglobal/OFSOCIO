@@ -294,8 +294,57 @@ export default function LiveProfileView({ supabase, user, isPrivate = false, onP
     {storyNotice && <p className="story-publish-notice" role="status">{storyNotice}</p>}
     <div className="live-profile-tabs">{['Posts','Stories','Following','About'].map(name => <button key={name} className={tab===name?'active':''} onClick={()=>setTab(name)}>{name}</button>)}</div>
     <div className="live-profile-content">
-      {tab==='Posts' && (posts.length ? posts.map(post => <article className="live-activity-card" key={post.id}><time>{new Date(post.created_at).toLocaleString()}</time><p>{post.body || ''}</p>{(post.signed_media || []).filter(Boolean).map(url => <img className="live-post-media" key={url} src={url} alt="Post media"/>)}<small>Audience: {post.visibility}</small></article>) : <div className="empty-state">Your posts will appear here when you share something.</div>)}
-      {tab==='Stories' && (stories.length ? stories.map(story => <article className="live-activity-card" key={story.id}><button className="live-story-card-open" type="button" onClick={() => onOpenStory?.(story)} aria-label={`View story from ${displayName}`}><time>Expires {new Date(story.expires_at).toLocaleString()}</time>{story.caption && <p>{story.caption}</p>}{story.signed_url && (story.media_type === 'video' ? <video className="live-post-media" src={story.signed_url} muted playsInline preload="metadata"/> : <img className="live-post-media" src={story.signed_url} alt={story.caption || 'Story'}/>)}</button></article>) : <div className="empty-state">You have no active stories. Stories expire after 24 hours.</div>)}
+      {tab === 'Posts' && (
+        posts.length ? (
+          posts.map(post => (
+            <article className="live-activity-card live-profile-post" key={post.id}>
+              <header className="live-profile-post-header">
+                <div className="live-profile-post-avatar">
+                  {avatarUrl
+                    ? <img src={avatarUrl} alt={displayName} />
+                    : <span>{initials(displayName)}</span>
+                  }
+                </div>
+
+                <div className="live-profile-post-author">
+                  <strong>{displayName}</strong>
+                  {profile?.username && <span>@{profile.username}</span>}
+                  <time>
+                    {post.created_at
+                      ? new Date(post.created_at).toLocaleString()
+                      : 'Date unavailable'}
+                  </time>
+                  <small className="live-profile-post-audience">
+                    {post.visibility === 'public'
+                      ? '🌐 Everyone'
+                      : post.visibility === 'followers'
+                        ? '👥 Followers'
+                        : post.visibility === 'only_me'
+                          ? '🔒 Only you'
+                          : 'Audience'}
+                  </small>
+                </div>
+              </header>
+
+              <p>{post.body || ''}</p>
+
+              {(post.signed_media || []).filter(Boolean).map(url => (
+                <img
+                  className="live-post-media"
+                  key={url}
+                  src={url}
+                  alt="Post media"
+                />
+              ))}
+            </article>
+          ))
+        ) : (
+          <div className="empty-state">
+            Your posts will appear here when you share something.
+          </div>
+        )
+      )}
+      {tab === 'Stories' && (stories.length ? stories.map(story => <article className="live-activity-card" key={story.id}><button className="live-story-card-open" type="button" onClick={() => onOpenStory?.(story)} aria-label={`View story from ${displayName}`}><strong className="live-story-creator-name">{displayName}</strong><time>Expires {new Date(story.expires_at).toLocaleString()}</time>{story.caption && <p>{story.caption}</p>}{story.signed_url && (story.media_type === 'video' ? <video className="live-post-media" src={story.signed_url} muted playsInline preload="metadata"/> : <img className="live-post-media" src={story.signed_url} alt={story.caption || 'Story'}/>)}</button></article>) : <div className="empty-state">You have no active stories. Stories expire after 24 hours.</div>)}
       {tab==='Following' && (following.length ? <ul className="live-follow-list">{following.map(row=><li key={row.followed_id}>{row.profile?.display_name || row.profile?.username || row.followed_id}</li>)}</ul> : <div className="empty-state">You are not following anyone yet.</div>)}
       {tab==='About' && profile?.bio?.trim() && <article className="live-activity-card profile-about-card"><h2>About this member</h2><p className="profile-about-bio">{profile.bio.trim()}</p></article>}
     </div>

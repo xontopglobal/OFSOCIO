@@ -271,21 +271,25 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  catch(error){if(error?.name!=='AbortError')window.dispatchEvent(new CustomEvent('ofsocio:notice',{detail:error.message||'Could not share this post.'}));}
  }
 
- const visiblePosts = remotePosts === null ? [] : remotePosts.map((post) => ({
- id: post.id,
- authorId: post.author_id,
- createdAt: post.created_at || post.createdAt,
- author: post.author,
- name: post.author?.display_name || post.author?.username || 'Ofsocio member',
- location: post.createdAt ? new Date(post.createdAt).toLocaleString() : 'Recently',
- image: post.author?.avatar_url || '',
- text: post.body || '',
- photo: 'photo-1473116763249-2faaef81ccda',
- photoUrl: post.mediaUrls?.[0] || null,
- caption: post.mediaUrls?.length ? 'Shared with your circle' : '',
- likes: String(post.likeCount ?? 0),
- replies: String(post.replyCount ?? 0)
- }));
+  const visiblePosts = remotePosts === null ? [] : remotePosts.map((post) => ({
+    id: post.id,
+    authorId: post.author_id,
+    createdAt: post.created_at || post.createdAt,
+    author: post.author,
+    name: post.author?.display_name || post.author?.username || 'Ofsocio member',
+    username: post.author?.username || '',
+    visibility: post.visibility || 'public',
+    location: (post.created_at || post.createdAt)
+      ? new Date(post.created_at || post.createdAt).toLocaleString()
+      : 'Date unavailable',
+    image: post.author?.avatar_url || '',
+    text: post.body || '',
+    photo: 'photo-1473116763249-2faaef81ccda',
+    photoUrl: post.mediaUrls?.[0] || null,
+    caption: post.mediaUrls?.length ? 'Shared with your circle' : '',
+    likes: String(post.likeCount ?? 0),
+    replies: String(post.replyCount ?? 0)
+  }));
  const feedPosts = feedMode === 'following'
   ? visiblePosts.filter((post) => followedAuthorIds.includes(post.authorId))
   : visiblePosts;
@@ -308,33 +312,67 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
     </button>
   </div>
   <div className="story-members-row">
-    {remoteStories.map(story => (
-      <button
-        className="story"
-        key={story.id}
-        type="button"
-        disabled={!story.signed_url}
-        onClick={() => {
-          if (story.signed_url) setStoryViewer(story);
-        }}
-        aria-label={
-          story.signed_url
-            ? `View story from ${story.author?.display_name || story.author?.username || 'Member'}`
-            : 'Story media is currently unavailable'
-        }
-        title={!story.signed_url ? 'Story media is currently unavailable' : 'View story'}
-      >
-        <span className="story-ring tone-0">
-          <Avatar
-            image={story.author?.avatar_url || ''}
-            name={story.author?.display_name || story.author?.username || 'Member'}
-          />
-        </span>
-        <span>
-          {(story.author?.display_name || story.author?.username || 'Member').split(' ')[0]}
-        </span>
-      </button>
-    ))}
+
+
+         {remoteStories.map(story => {
+           const authorName =
+             story.author?.display_name ||
+             story.author?.username ||
+             'Ofsocio member';
+
+           const mediaUrl = story.signed_url || '';
+
+           const mediaType = String(story.media_type || '').toLowerCase();
+           const isVideo = mediaType.startsWith('video/');
+
+           return (
+             <button
+               className="story story-preview-card"
+               key={story.id}
+               type="button"
+               disabled={!mediaUrl}
+               onClick={() => {
+                 if (mediaUrl) setStoryViewer(story);
+               }}
+               aria-label={`View story from ${authorName}`}
+               title={`View story from ${authorName}`}
+             >
+               <span className="story-preview-media">
+                 {mediaUrl && (
+                   isVideo ? (
+                     <video
+                       src={mediaUrl}
+                       muted
+                       autoPlay
+                       loop
+                       playsInline
+                       preload="metadata"
+                     />
+                   ) : (
+                     <img
+                       src={mediaUrl}
+                       alt={`${authorName}'s published story`}
+                       loading="lazy"
+                     />
+                   )
+                 )}
+               </span>
+
+               <span className="story-preview-avatar">
+                 <Avatar
+                   image={story.author?.avatar_url || ''}
+                   name={authorName}
+                 />
+               </span>
+
+               <span className="story-preview-name">
+                 {authorName}
+               </span>
+             </button>
+           );
+         })}
+
+
   </div>
 </div> <section className="composer panel"><Avatar image={userAvatar || ''} name={userName || 'You'} /><div className="composer-main"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="What would you like to share?" aria-label="Write a post" /><div className="composer-actions">
  <div className="composer-tools" aria-label="Post options">
@@ -350,7 +388,50 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  : feedMode === 'following' && followingError ? <section className="home-empty-state panel" role="alert"><div className="home-empty-copy"><span className="eyebrow">FEED UNAVAILABLE</span><h2>Following posts could not be loaded.</h2><p>{followingError}</p><button className="button outline" type="button" onClick={() => setFollowingRetry((retry) => retry + 1)}>Try again</button></div></section>
  : feedPosts.length === 0 && feedMode === 'following' ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">YOUR FOLLOWING FEED</span><h2>No posts from accounts you follow yet.</h2><p>Follow members to see their posts here. Your Space continues to show the existing general feed.</p><button className="button outline" type="button" onClick={() => window.dispatchEvent(new CustomEvent('ofsocio:navigate', { detail: 'discover' }))}>Discover members</button></div></section>
  : feedPosts.length === 0 ? <section className="home-empty-state panel"><div className="home-empty-copy"><span className="eyebrow">A FRESH START</span><h2>Your feed is ready to grow.</h2><p>Updates from people and communities you follow will appear here. Share a post or discover your community to get started.</p><div className="home-empty-actions"><button className="button primary" type="button" onClick={()=>document.querySelector('.composer textarea')?.focus()}>Create your first post</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'discover'}))}>Discover people</button><button className="button outline" type="button" onClick={()=>window.dispatchEvent(new CustomEvent('ofsocio:navigate',{detail:'groups'}))}>Explore groups</button></div></div></section> : <div className="feed-list">{feedPosts.map((post) => <article className="post panel" data-post-id={post.id} tabIndex={-1} key={post.id}>
- <header className="post-header"><Avatar image={post.image} name={post.name} /><div className="post-by"><strong>{post.name} {post.author?.personal_verified && <span className="verified" title="Personally verified" aria-label="Personally verified"><MobileNavIcon name="check" size={12}/></span>}</strong><span>{post.location}</span></div><button className="more-button" type="button" aria-label="Report post" title="Report post" onClick={()=>setReportPost(post)}><MobileNavIcon name="moreVertical" size={18}/></button></header>
+   <header className="post-header">
+     <Avatar image={post.image} name={post.name} />
+
+     <div className="post-by">
+       <strong>
+         {post.name}{' '}
+         {post.author?.personal_verified && (
+           <span
+             className="verified"
+             title="Personally verified"
+             aria-label="Personally verified"
+           >
+             <MobileNavIcon name="check" size={12} />
+           </span>
+         )}
+       </strong>
+
+       {post.username && (
+         <span>@{post.username}</span>
+       )}
+
+       <span>{post.location}</span>
+
+       <span className="post-audience">
+         {post.visibility === 'public'
+           ? '🌐 Everyone'
+           : post.visibility === 'followers'
+             ? '👥 Followers'
+             : post.visibility === 'only_me'
+               ? '🔒 Only you'
+               : 'Audience'}
+       </span>
+     </div>
+
+     <button
+       className="more-button"
+       type="button"
+       aria-label="Report post"
+       title="Report post"
+       onClick={() => setReportPost(post)}
+     >
+       <MobileNavIcon name="moreVertical" size={18} />
+     </button>
+   </header>
 
  {(() => {
  const postText = String(post.text || '');

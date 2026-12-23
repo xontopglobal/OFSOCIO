@@ -464,6 +464,18 @@
   font-size: 12px !important;
   line-height: 1.35 !important;
 }
+.ofsocio-app .post-by .post-audience {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border: 1px solid var(--ui-line);
+  border-radius: 20px;
+  color: var(--ui-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
 
 .ofsocio-app .verified {
   display: inline-grid;
@@ -1879,5 +1891,79 @@
     width: 100% !important;
     font-size: 11px !important;
     text-align: center !important;
+  }
+}
+
+/* Profile timeline publisher identity */
+.ofsocio-app .live-profile-post-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+
+.ofsocio-app .live-profile-post-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ui-hover);
+  color: var(--ui-text);
+  font-weight: 700;
+}
+
+.ofsocio-app .live-profile-post-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ofsocio-app .live-profile-post-author {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ofsocio-app .live-profile-post-author strong {
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ofsocio-app .live-profile-post-author>span,
+.ofsocio-app .live-profile-post-author time {
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ofsocio-app .live-profile-post-audience {
+  width: fit-content;
+  padding: 2px 7px;
+  border: 1px solid var(--ui-line);
+  border-radius: 20px;
+  font-size: 11px !important;
+}
+
+.ofsocio-app .live-profile-post>p {
+  margin: 10px 0 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+  .ofsocio-app .live-profile-post-header {
+    gap: 9px;
+  }
+
+  .ofsocio-app .live-profile-post-avatar {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
   }
 }

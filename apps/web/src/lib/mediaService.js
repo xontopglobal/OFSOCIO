@@ -149,7 +149,39 @@ export function createMediaService(client = supabase) {
     const profiles = new Map((profileResponse.data || []).map((profile) => [profile.id, profile]));
     return Promise.all(rows.map(async (row) => {
       const withVideo = await withSignedUrl(client, { ...row, creator: profiles.get(row.creator_id) || null }, "video_path", "video_url");
-      return withSignedUrl(client, withVideo, "cover_path", "cover_url");
+      const withCover = await withSignedUrl(client, withVideo, "cover_path", "cover_url");
+
+      let viewCount = null;
+      try {
+        const countResponse = await client.rpc("get_reel_view_count", {
+          p_reel_id: row.id
+        });
+        if (!countResponse.error && countResponse.data !== null) {
+          viewCount = Number(countResponse.data);
+        }
+      } catch {
+        // Keep the Reel feed available if statistics cannot load.
+      }
+
+      return { ...withCover, view_count: viewCount };
+    }));
+  }
+
+  async function recordReelView(expectedUserId, reelId) {
+    await requireUser(client, expectedUserId);
+    if (!reelId) throw new Error("This Reel is unavailable.");
+
+    return unwrap(await client.rpc("record_reel_view", {
+      p_reel_id: reelId
+    }));
+  }
+
+  async function getReelViewCount(expectedUserId, reelId) {
+    await requireUser(client, expectedUserId);
+    if (!reelId) throw new Error("This Reel is unavailable.");
+
+    return unwrap(await client.rpc("get_reel_view_count", {
+      p_reel_id: reelId
     }));
   }
 
@@ -172,7 +204,17 @@ export function createMediaService(client = supabase) {
       .select("id, creator_id, video_path, cover_path, caption, status, created_at")
       .single();
     if (published.error) throw new Error(`The Reel was saved as a draft, but publishing failed: ${published.error.message}`);
-    const withVideo = await withSignedUrl(client, published.data, "video_path", "video_url");
+    const profileResponse = await client.from("profiles")
+      .select("id, username, display_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const reelWithCreator = {
+      ...published.data,
+      creator: profileResponse.error ? null : profileResponse.data
+    };
+
+    const withVideo = await withSignedUrl(client, reelWithCreator, "video_path", "video_url");
     return withSignedUrl(client, withVideo, "cover_path", "cover_url");
   }
 
@@ -187,7 +229,7 @@ export function createMediaService(client = supabase) {
     if (removed.error) throw new Error("The Reel was deleted, but its stored media could not be removed. Contact support so it can be cleaned up.");
   }
 
-  return { listStories, createStory, deleteStory, recordStoryView, getStoryViewCount, listReels, createReel, deleteReel };
+  return { listStories, createStory, deleteStory, recordStoryView, getStoryViewCount, listReels, recordReelView, getReelViewCount, createReel, deleteReel };
 }
 
 const mediaService = createMediaService();
@@ -197,5 +239,8 @@ export const deleteStory = (...args) => mediaService.deleteStory(...args);
 export const recordStoryView = (...args) => mediaService.recordStoryView(...args);
 export const getStoryViewCount = (...args) => mediaService.getStoryViewCount(...args);
 export const listReels = (...args) => mediaService.listReels(...args);
+export const recordReelView = (...args) => mediaService.recordReelView(...args);
+export const getReelViewCount = (...args) => mediaService.getReelViewCount(...args);
 export const createReel = (...args) => mediaService.createReel(...args);
 export const deleteReel = (...args) => mediaService.deleteReel(...args);
+
