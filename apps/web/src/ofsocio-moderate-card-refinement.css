@@ -1,0 +1,216 @@
+﻿/* OFSOCIO — unified professional, moderate card refinement.
+   Additive presentation layer only; preserves component structure and behavior. */
+
+.ofsocio-app {
+  --ofs-card-radius: 14px;
+  --ofs-card-border: #e7ebf0;
+  --ofs-card-shadow: 0 2px 9px rgba(15, 23, 42, .045);
+  --ofs-card-space: 14px;
+}
+
+.ofsocio-app :is(
+  .panel, .home-content-card, .home-empty-state, .composer, .post,
+  .person-card, .group-card, .business-card, .rail-block, .rail-promo,
+  .live-feature-card, .reel-card, .profile-about-card, .profile-nudge,
+  .support-main, .support-sidebar, .mobile-suggestions, .notification-panel,
+  .stories-panel, .story-create-form, .plan-card, .membership-details,
+  .verification-card, .kyc-form, .kyc-status-panel, .business-complete-form,
+  .business-owner-panel, .business-directory-section, .live-activity-card
+) {
+  border-radius: var(--ofs-card-radius) !important;
+  box-shadow: var(--ofs-card-shadow) !important;
+}
+
+.ofsocio-app :is(
+  .person-card, .group-card, .business-card, .rail-block, .rail-promo,
+  .live-feature-card, .reel-card-copy, .profile-about-card, .profile-nudge,
+  .support-main, .support-sidebar, .stories-panel, .story-create-form,
+  .plan-card, .membership-details, .verification-card, .kyc-form,
+  .kyc-status-panel, .business-complete-form, .business-owner-panel,
+  .business-directory-section, .live-activity-card
+) {
+  padding: var(--ofs-card-space) !important;
+}
+
+.ofsocio-app :is(.home-content-card, .home-empty-state, .composer, .post.panel) {
+  border: 1px solid var(--ofs-card-border) !important;
+  box-shadow: var(--ofs-card-shadow) !important;
+}
+
+.ofsocio-app :is(.person-card, .group-card, .business-card, .reel-card) {
+  overflow: hidden;
+}
+
+.ofsocio-app :is(.person-card, .group-card, .business-card, .reel-card) :is(h2,h3) {
+  line-height: 1.3 !important;
+}
+
+.ofsocio-app .stories-strip {
+  gap: 10px !important;
+  padding: 8px 2px 12px !important;
+  margin-bottom: 10px !important;
+  align-items: stretch !important;
+}
+
+.ofsocio-app .story-create-stack {
+  flex: 0 0 104px !important;
+  width: 104px !important;
+  gap: 8px !important;
+}
+
+.ofsocio-app .story-create-card {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  border-radius: 12px !important;
+  padding: 10px 8px !important;
+  gap: 7px !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  box-shadow: 0 2px 7px rgba(15,23,42,.08) !important;
+}
+
+.ofsocio-app .story-create-icon {
+  width: 31px !important;
+  height: 31px !important;
+  font-size: 19px !important;
+}
+
+.ofsocio-app .story-members-row { gap: 9px !important; }
+
+.ofsocio-app .story-preview-card {
+  flex: 0 0 112px !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  height: 214px !important;
+  min-height: 214px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 8px rgba(15,23,42,.10) !important;
+}
+
+.ofsocio-app .story-preview-media,
+.ofsocio-app .story-preview-media img,
+.ofsocio-app .story-preview-media video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.ofsocio-app .story-preview-name {
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+
+.ofsocio-app .composer {
+  padding: 13px !important;
+  gap: 10px !important;
+}
+
+.ofsocio-app .composer textarea {
+  min-height: 58px !important;
+  height: 58px !important;
+  padding: 10px 11px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+}
+
+.ofsocio-app .composer-tools { gap: 7px !important; }
+
+.ofsocio-app .composer-tools :is(button, .composer-file-button, .composer-story-action),
+.ofsocio-app .composer-audience-control {
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+}
+
+.ofsocio-app .composer-actions .composer-share-button {
+  min-height: 39px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+}
+
+.ofsocio-app .feed-list { gap: 11px !important; }
+.ofsocio-app .post.panel { padding: 14px !important; }
+.ofsocio-app .post-copy { font-size: 14px !important; line-height: 1.6 !important; }
+.ofsocio-app .post-actions { gap: 5px !important; padding-top: 9px !important; }
+.ofsocio-app .post-actions button { min-height: 36px !important; font-size: 12px !important; }
+
+.ofsocio-app :is(.home-feed-tabs, .home-feed-tabs button) {
+  border-radius: 10px !important;
+}
+.ofsocio-app .home-feed-tabs { padding: 4px !important; gap: 6px !important; }
+.ofsocio-app .home-feed-tabs button {
+  min-height: 36px !important;
+  font-size: 12px !important;
+}
+
+.ofsocio-app :is(.home-empty-state, .mobile-suggestions) { padding: 14px !important; }
+.ofsocio-app .home-empty-copy h2 { font-size: 17px !important; }
+.ofsocio-app .home-empty-copy p { font-size: 12px !important; line-height: 1.55 !important; }
+
+.ofsocio-app :is(.button, .quiet-button, .text-link) { border-radius: 9px; }
+
+@media (min-width: 761px) {
+  .ofsocio-app :is(.person-card, .group-card, .business-card, .rail-block, .rail-promo) {
+    padding: 16px !important;
+  }
+  .ofsocio-app .story-preview-card {
+    flex-basis: 124px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    height: 224px !important;
+    min-height: 224px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .ofsocio-app {
+    --ofs-card-radius: 12px;
+    --ofs-card-space: 12px;
+  }
+  .ofsocio-app :is(.home-content-card, .home-empty-state, .composer, .post.panel) {
+    border-radius: 12px !important;
+  }
+  .ofsocio-app .story-create-stack {
+    flex-basis: 94px !important;
+    width: 94px !important;
+  }
+  .ofsocio-app .story-create-card {
+    border-radius: 10px !important;
+    font-size: 10px !important;
+  }
+  .ofsocio-app .story-preview-card {
+    flex-basis: 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    height: 194px !important;
+    min-height: 194px !important;
+  }
+  .ofsocio-app .composer { padding: 11px !important; }
+  .ofsocio-app .composer textarea {
+    min-height: 54px !important;
+    height: 54px !important;
+    font-size: 12px !important;
+  }
+  .ofsocio-app .post.panel { padding: 12px !important; }
+  .ofsocio-app .post-copy { font-size: 13px !important; }
+  .ofsocio-app .post-actions button { min-height: 34px !important; font-size: 11px !important; }
+  .ofsocio-app :is(.person-card, .group-card, .business-card, .rail-block, .rail-promo, .live-feature-card) {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .ofsocio-app .story-create-stack {
+    flex-basis: 86px !important;
+    width: 86px !important;
+  }
+  .ofsocio-app .story-preview-card {
+    flex-basis: 96px !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    height: 182px !important;
+    min-height: 182px !important;
+  }
+}
