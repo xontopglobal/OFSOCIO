@@ -190,3 +190,173 @@ body{background:#fffaf1!important;color:#203452!important}
   text-align: center !important;
 }
 
+/* =========================================
+   OFSOCIO — PROFESSIONAL REGISTRATION FORM
+   ========================================= */
+
+.auth .policy-acceptance {
+  margin: 22px 0;
+  padding: 18px;
+  background: #f7f9fd;
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.auth .policy-acceptance h3 {
+  margin: 0 0 16px;
+  color: #17243b;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.auth .policy-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 0 14px;
+  color: #46536a;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth .policy-item:last-child {
+  margin-bottom: 0;
+}
+
+.auth .policy-item input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  flex: 0 0 18px;
+  width: 18px !important;
+  min-width: 18px;
+  max-width: 18px;
+  height: 18px;
+  min-height: 18px !important;
+  margin: 2px 0 0;
+  padding: 0 !important;
+  accent-color: #2457c5;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.auth .policy-item span {
+  flex: 1;
+}
+
+.auth .policy-item a {
+  color: #2457c5;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth .policy-item a:hover {
+  color: #c52e43;
+}
+
+@media (max-width: 520px) {
+  .auth .policy-acceptance {
+    padding: 15px;
+  }
+}
+/* =========================================
+   OFSOCIO — PREMIUM SIGN-UP EXPERIENCE
+   ========================================= */
+
+.auth .card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth .card form > input:not([type="checkbox"]):not([type="date"]) {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 14px 17px;
+  border-radius: 12px;
+  background: #f8faff;
+  border: 1px solid #dce4ef;
+  font-size: 14px;
+}
+
+.auth .card form > input:focus {
+  background: #fff;
+  border-color: #315fbd;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(49, 95, 189, .10);
+}
+
+.auth .card form > button[type="submit"] {
+  min-height: 52px;
+  margin: 4px 0 0;
+  border-radius: 12px;
+  background: #c52e43;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: .2px;
+  box-shadow: 0 5px 12px rgba(197, 46, 67, .15);
+}
+
+.auth .card form > button[type="submit"]:hover {
+  background: #ad2539;
+  transform: translateY(-1px);
+}
+
+.auth .policy-acceptance {
+  margin: 8px 0 12px;
+  padding: 17px;
+  border-radius: 14px;
+  background: #f7f9fd;
+  border: 1px solid #e5eaf2;
+}
+
+.auth .policy-acceptance h3 {
+  margin-bottom: 15px;
+  font-size: 14px;
+  letter-spacing: -.1px;
+}
+
+.auth .policy-item {
+  gap: 12px;
+  margin-bottom: 13px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.auth .age-field {
+  margin: 8px 0 12px;
+}
+
+.auth .age-field input[type="date"] {
+  background: #f8faff;
+}
+
+.auth .age-field p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 520px) {
+  .auth .card {
+    padding: 28px 22px;
+  }
+
+  .auth .card form {
+    gap: 11px;
+  }
+
+  .auth .policy-acceptance {
+    padding: 15px;
+  }
+
+  .auth .card form > button[type="submit"] {
+    min-height: 50px;
+  }
+}
+

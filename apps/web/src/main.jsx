@@ -4,19 +4,22 @@ import { createRoot } from 'react-dom/client';
 import { supabase, supabaseConfigStatus } from './lib/supabase';
 import './style.css';
 import SocialShell from './SocialShell';
-import { isAdultDateOfBirth, latestEligibleDateOfBirth } from './lib/ageEligibility';
+import {
+  isAdultDateOfBirth,
+  latestEligibleDateOfBirth
+} from './lib/ageEligibility';
 import './ofsocio-quality-repair.css';
 import './ofsocio-black-header.css';
 
 function App() {
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [communityAccepted, setCommunityAccepted] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [authMethod, setAuthMethod] = useState('email');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpPending, setOtpPending] = useState(false);
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [mode, setMode] = useState('Sign in');
   const [message, setMessage] = useState(
     'Connect. Share. Discover. Grow.'
@@ -28,10 +31,30 @@ function App() {
   useEffect(() => {
     if (!supabase) {
       const reasons = [];
-      if (!supabaseConfigStatus.urlConfigured) reasons.push('Supabase URL is missing');
-      if (!supabaseConfigStatus.keyConfigured) reasons.push('Supabase public/anon key is missing');
-      if (supabaseConfigStatus.urlConfigured && !supabaseConfigStatus.urlValid) reasons.push('Supabase URL must look like https://your-project.supabase.co');
-      setMessage(`Supabase connection is unavailable. ${reasons.join('. ') || 'Check apps/web/.env and restart Vite.'}.`);
+
+      if (!supabaseConfigStatus.urlConfigured) {
+        reasons.push('Supabase URL is missing');
+      }
+
+      if (!supabaseConfigStatus.keyConfigured) {
+        reasons.push('Supabase public/anon key is missing');
+      }
+
+      if (
+        supabaseConfigStatus.urlConfigured &&
+        !supabaseConfigStatus.urlValid
+      ) {
+        reasons.push(
+          'Supabase URL must look like https://your-project.supabase.co'
+        );
+      }
+
+      setMessage(
+        `Supabase connection is unavailable. ${reasons.join('. ') ||
+        'Check apps/web/.env and restart Vite.'
+        }.`
+      );
+
       return;
     }
 
@@ -54,10 +77,13 @@ function App() {
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (mounted) {
-        setSession(newSession);
-        if (_event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!mounted) return;
+
+      setSession(newSession);
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
       }
     });
 
@@ -69,6 +95,10 @@ function App() {
 
   async function submit(e) {
     e.preventDefault();
+if (mode === 'Sign up' && password !== confirmPassword) {
+  setMessage('Passwords do not match.');
+  return;
+}
 
     if (loading) return;
 
@@ -78,25 +108,38 @@ function App() {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim();
 
+    if (!cleanEmail) {
+      setMessage('Please enter your email address.');
+      return;
+    }
     if (mode === 'Sign up') {
       if (!dateOfBirth) {
-        setMessage('Enter your date of birth to confirm you are 18 or older.');
+        setMessage('Enter your date of birth.');
         return;
       }
+
       if (!isAdultDateOfBirth(dateOfBirth)) {
-        setMessage('Ofsocio is available only to people aged 18 and above.');
+        setMessage('OFSOCIO is available only to people aged 18 and above.');
+        return;
+      }
+
+      if (!termsAccepted || !privacyAccepted || !communityAccepted) {
+        setMessage(
+          'Please read and accept all three OFSOCIO policies before registering.'
+        );
         return;
       }
     }
-
-    if (authMethod === 'email' && !cleanEmail) { setMessage('Please enter your email address.'); return; }
-    if (authMethod === 'phone' && !/^\+[1-9]\d{7,14}$/.test(cleanPhone)) { setMessage('Enter a phone number in international E.164 format, e.g. +2348012345678.'); return; }
-    if (!password) { setMessage('Please enter your password.'); return; }
+    if (!password) {
+      setMessage('Please enter your password.');
+      return;
+    }
 
     if (password.length < 8) {
-      setMessage('Your password must contain at least 8 characters.');
+      setMessage(
+        'Your password must contain at least 8 characters.'
+      );
       return;
     }
 
@@ -109,63 +152,75 @@ function App() {
 
     try {
       if (mode === 'Sign up') {
-        const result = authMethod === 'phone'
-          ? await supabase.auth.signUp({ phone: cleanPhone, password, options: { data: { display_name: cleanPhone, date_of_birth: dateOfBirth } } })
-          : await supabase.auth.signUp({ email: cleanEmail, password, options: { data: { display_name: cleanEmail.split('@')[0], date_of_birth: dateOfBirth } } });
-        if (result.error) throw result.error;
-        if (result.data.session) { setSession(result.data.session); setMessage('Your Ofsocio account has been created.'); }
-        else if (authMethod === 'phone') { setOtpPending(true); setMessage('Phone registration started. Enter the SMS verification code below.'); }
-        else { setMessage('Registration successful! Please check your email and confirm your account before signing in.'); }
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            data: {
+              display_name: cleanEmail.split('@')[0],
+              date_of_birth: dateOfBirth,
+              policy_acceptance: {
+                accepted: true,
+                terms_version: '1.0',
+                privacy_version: '1.0',
+                community_version: '1.0'
+              }
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          setSession(data.session);
+          setMessage('Your Ofsocio account has been created.');
+        } else {
+          setMessage(
+            'Registration successful! Please check your email and confirm your account before signing in.'
+          );
+        }
       } else {
-        const result = authMethod === 'phone'
-          ? await supabase.auth.signInWithPassword({ phone: cleanPhone, password })
-          : await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-        if (result.error) throw result.error;
-        setSession(result.data.session); setMessage('Welcome back to Ofsocio!');
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password
+          });
+
+        if (error) throw error;
+
+        setSession(data.session);
+        setMessage('Welcome back to Ofsocio!');
       }
     } catch (error) {
       console.error('Authentication error:', error);
 
-      if (error.message?.toLowerCase().includes('invalid login')) {
+      const detail = (error.message || '').toLowerCase();
+
+      if (detail.includes('invalid login')) {
         setMessage(
-          'Invalid email or password. Check your details or create an account.'
+          'Invalid email or password. Please check your details.'
         );
-      } else if (
-        error.message?.toLowerCase().includes('already registered')
-      ) {
+      } else if (detail.includes('already registered')) {
         setMessage(
           'This email already has an account. Please sign in instead.'
         );
       } else if (
-        error.message?.toLowerCase().includes('18 years') ||
-        error.message?.toLowerCase().includes('date of birth') ||
-        (mode === 'Sign up' && error.message?.toLowerCase().includes('database error saving new user'))
+        detail.includes('18 years') ||
+        detail.includes('date of birth') ||
+        (mode === 'Sign up' &&
+          detail.includes('database error saving new user'))
       ) {
-        setMessage('Ofsocio is available only to people aged 18 and above. Please enter a valid date of birth and try again.');
+        setMessage(
+          'Ofsocio is available only to people aged 18 and above. Please enter a valid date of birth and try again.'
+        );
       } else {
-        setMessage(error.message || 'Authentication failed. Please try again.');
+        setMessage(
+          error.message || 'Authentication failed. Please try again.'
+        );
       }
     } finally {
       setLoading(false);
     }
-  }
-
-  async function requestPhoneOtp() {
-    if (loading) return;
-    if (!supabase || !/^\+[1-9]\d{7,14}$/.test(phone.trim())) { setMessage('Enter a phone number in international E.164 format.'); return; }
-    setLoading(true);
-    try { const { error }=await supabase.auth.signInWithOtp({phone:phone.trim()}); if(error)throw error; setOtpPending(true); setMessage('SMS code sent. Enter it below to verify your phone.'); }
-    catch(error){setMessage(error.message||'Could not send SMS code.');}
-    finally{setLoading(false);}
-  }
-
-  async function verifyPhoneOtp() {
-    if (loading) return;
-    if (!supabase || !otpCode.trim()) { setMessage('Enter the SMS verification code.'); return; }
-    setLoading(true);
-    try { const {data,error}=await supabase.auth.verifyOtp({phone:phone.trim(),token:otpCode.trim(),type:'sms'}); if(error)throw error; setSession(data.session);setOtpPending(false);setOtpCode('');setMessage('Phone verified. Welcome to Ofsocio!'); }
-    catch(error){setMessage(error.message||'Phone verification failed.');}
-    finally{setLoading(false);}
   }
 
   async function reset() {
@@ -198,7 +253,9 @@ function App() {
         'If this email belongs to an account, a password recovery link has been sent.'
       );
     } catch (error) {
-      setMessage(error.message || 'Could not send recovery email.');
+      setMessage(
+        error.message || 'Could not send recovery email.'
+      );
     } finally {
       setLoading(false);
     }
@@ -206,31 +263,68 @@ function App() {
 
   async function updateRecoveredPassword(e) {
     e.preventDefault();
-    if (newPassword.length < 8) { setMessage('Choose a password with at least 8 characters.'); return; }
+
+    if (newPassword.length < 8) {
+      setMessage(
+        'Choose a password with at least 8 characters.'
+      );
+      return;
+    }
+
+    if (!supabase) {
+      setMessage('Supabase connection is unavailable.');
+      return;
+    }
+
     setLoading(true);
+
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
+      });
+
       if (error) throw error;
-      setRecoveryMode(false); setNewPassword(''); setMessage('Password updated. You can continue using Ofsocio.');
-    } catch (error) { setMessage(error.message || 'Could not update password.'); }
-    finally { setLoading(false); }
+
+      setRecoveryMode(false);
+      setNewPassword('');
+      setMessage(
+        'Password updated. You can continue using Ofsocio.'
+      );
+    } catch (error) {
+      setMessage(
+        error.message || 'Could not update password.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function googleSignIn() {
     if (loading) return;
-    if (!supabase) { setMessage('Supabase connection is unavailable.'); return; }
+
+    if (!supabase) {
+      setMessage('Supabase connection is unavailable.');
+      return;
+    }
+
     setLoading(true);
+    setMessage('Connecting to Google...');
+
     try {
-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+
       if (error) throw error;
     } catch (error) {
-      const detail = error.message || '';
-      setMessage(/18 years|date of birth|minimum age|database error saving new user/i.test(detail)
-        ? 'Ofsocio is available only to people aged 18 and above. New accounts must register with email or phone and provide a valid date of birth.'
-        : detail || 'Google sign-in could not start.');
+      setMessage(error.message || 'Google sign-in could not start.');
       setLoading(false);
     }
   }
+
 
   async function signOut() {
     if (loading) return;
@@ -254,16 +348,49 @@ function App() {
   }
 
   function switchMode() {
+    setConfirmPassword('');
     setMode((current) =>
       current === 'Sign in' ? 'Sign up' : 'Sign in'
     );
+
     setMessage('Enter your details to continue.');
     setPassword('');
     setDateOfBirth('');
+    setTermsAccepted(false);
+    setPrivacyAccepted(false);
+    setCommunityAccepted(false);
   }
 
   if (recoveryMode) {
-    return <main className="auth"><section className="card"><div className="brand">OFSOCIO</div><h1>Choose a new password</h1><form onSubmit={updateRecoveredPassword}><input type="password" placeholder="New password (8 characters minimum)" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required/><button type="submit" disabled={loading}>{loading?'Updating…':'Update password'}</button></form><p className="status" role="status">{message}</p></section></main>;
+    return (
+      <main className="auth">
+        <section className="card">
+          <div className="brand">OFSOCIO</div>
+
+          <h1>Choose a new password</h1>
+
+          <form onSubmit={updateRecoveredPassword}>
+            <input
+              type="password"
+              placeholder="New password (8 characters minimum)"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              minLength={8}
+              autoComplete="new-password"
+              required
+            />
+
+            <button type="submit" disabled={loading}>
+              {loading ? 'Updating…' : 'Update password'}
+            </button>
+          </form>
+
+          <p className="status" role="status">
+            {message}
+          </p>
+        </section>
+      </main>
+    );
   }
 
   if (!session) {
@@ -279,9 +406,92 @@ function App() {
           <h1>{mode} to Ofsocio</h1>
 
           <form onSubmit={submit}>
-            <div className="auth-method-toggle"><button type="button" className={authMethod==='email'?'active':''} onClick={()=>setAuthMethod('email')}>Email</button><button type="button" className={authMethod==='phone'?'active':''} onClick={()=>setAuthMethod('phone')}>Phone</button></div>
-            {mode === 'Sign up' && <div className="age-field"><label htmlFor="ofsocio-date-of-birth">Date of birth</label><input id="ofsocio-date-of-birth" type="date" value={dateOfBirth} max={latestEligibleDateOfBirth()} onChange={e=>setDateOfBirth(e.target.value)} autoComplete="bday" required/><p>Ofsocio accounts are for people aged 18 and above. Your date of birth is not shown on your public profile.</p></div>}
-            {authMethod==='email'?<input type="email" placeholder="Email address" value={email} onChange={(e)=>setEmail(e.target.value)} autoComplete="email" required/>:<input type="tel" placeholder="Phone e.g. +2348012345678" value={phone} onChange={(e)=>setPhone(e.target.value)} autoComplete="tel" required/>}
+            {mode === 'Sign up' && (
+              <div className="age-field">
+                <label htmlFor="ofsocio-date-of-birth">
+                  Date of birth
+                </label>
+
+                <input
+                  id="ofsocio-date-of-birth"
+                  type="date"
+                  value={dateOfBirth}
+                  max={latestEligibleDateOfBirth()}
+                  onChange={(e) =>
+                    setDateOfBirth(e.target.value)
+                  }
+                  autoComplete="bday"
+                  required
+                />
+
+                <p>
+                  Ofsocio accounts are for people aged 18 and
+                  above. Your date of birth is not shown on
+                  your public profile.
+                </p>
+              </div>
+            )}
+
+{mode === 'Sign up' && (
+  <div className="policy-acceptance">
+    <h3>Review and accept our policies</h3>
+
+    <label className="policy-item">
+      <input
+        type="checkbox"
+        checked={termsAccepted}
+        onChange={(e) => setTermsAccepted(e.target.checked)}
+        required
+      />
+      <span>
+        I agree to the{' '}
+        <a href="/legal/TERMS_OF_SERVICE.md" target="_blank" rel="noopener noreferrer">
+          Terms of Service
+        </a>.
+      </span>
+    </label>
+
+    <label className="policy-item">
+      <input
+        type="checkbox"
+        checked={privacyAccepted}
+        onChange={(e) => setPrivacyAccepted(e.target.checked)}
+        required
+      />
+      <span>
+        I have read and accept the{' '}
+        <a href="/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>.
+      </span>
+    </label>
+
+    <label className="policy-item">
+      <input
+        type="checkbox"
+        checked={communityAccepted}
+        onChange={(e) => setCommunityAccepted(e.target.checked)}
+        required
+      />
+      <span>
+        I agree to follow the{' '}
+        <a href="/legal/COMMUNITY_POLICY.md" target="_blank" rel="noopener noreferrer">
+          Community Policy
+        </a>.
+      </span>
+    </label>
+  </div>
+)}
+
+
+            <input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
 
             <input
               type="password"
@@ -297,14 +507,34 @@ function App() {
               required
             />
 
+            {mode === 'Sign up' && (
+  <input
+    type="password"
+    placeholder="Confirm password"
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+    autoComplete="new-password"
+    minLength={8}
+    required
+  />
+)}
+
             <button type="submit" disabled={loading}>
               {loading ? 'Please wait...' : mode}
             </button>
           </form>
-          {authMethod==='phone'&&<button type="button" className="text-button" onClick={requestPhoneOtp} disabled={loading}>Sign in / verify with SMS code</button>}
-          {authMethod==='phone'&&otpPending&&<div className="otp-panel"><input inputMode="numeric" placeholder="SMS verification code" value={otpCode} onChange={e=>setOtpCode(e.target.value)} required/><button type="button" onClick={verifyPhoneOtp} disabled={loading}>{loading?'Verifying…':'Verify phone'}</button></div>}
 
-          {authMethod==='email'&&<button type="button" className="text-button" onClick={reset} disabled={loading}>Forgot password?</button>}
+
+          {mode === 'Sign in' && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={reset}
+              disabled={loading}
+            >
+              Forgot password?
+            </button>
+          )}
 
           <button
             type="button"
@@ -316,7 +546,18 @@ function App() {
               ? 'Create an account'
               : 'Already registered? Sign in'}
           </button>
-          {mode === 'Sign in' ? <button type="button" className="text-button" onClick={googleSignIn} disabled={loading}>Continue with Google</button> : <p className="small age-google-note">For new accounts, use email or phone and enter your date of birth. Google is available for existing accounts.</p>}
+
+
+          <button
+            type="button"
+            className="text-button"
+            onClick={googleSignIn}
+            disabled={loading}
+          >
+            {mode === 'Sign up'
+              ? 'Sign up with Google'
+              : 'Continue with Google'}
+          </button>
 
           <p className="status" role="status" aria-live="polite">
             {message}
