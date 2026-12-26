@@ -1,4 +1,4 @@
-﻿import './design-system.css';
+import './design-system.css';
 import React, { useEffect, useState } from 'react';
 import LiveProfileView from './LiveProfileView';
 import DiscoverView from './DiscoverView';
@@ -116,34 +116,34 @@ const initialMessages = [
 const imageUrl = (id, width = 120, height = width) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&h=${height}&q=82`;
 
 function Avatar({ image, name, size = 'normal', priority = false }) {
- const [loaded, setLoaded] = useState(false);
- const [failed, setFailed] = useState(false);
- const source = image
-  ? (/^https?:\/\//i.test(image) ? image : imageUrl(image))
-  : '';
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const source = image
+    ? (/^https?:\/\//i.test(image) ? image : imageUrl(image))
+    : '';
 
- useEffect(() => {
-  setLoaded(false);
-  setFailed(false);
- }, [source]);
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [source]);
 
- if (!source || failed) {
-  return <span className={`avatar ${size} avatar-empty`} role="img" aria-label={`${name || 'Member'} profile photo unavailable`} />;
- }
+  if (!source || failed) {
+    return <span className={`avatar ${size} avatar-empty`} role="img" aria-label={`${name || 'Member'} profile photo unavailable`} />;
+  }
 
- return <img
-  className={`avatar ${size}`}
-  src={source}
-  alt={name}
-  loading={priority ? 'eager' : undefined}
-  fetchpriority={priority ? 'high' : undefined}
-  decoding="async"
-  onLoad={() => setLoaded(true)}
-  onError={() => setFailed(true)}
-  style={{ visibility: loaded ? 'visible' : 'hidden' }}
- />;
+
+  return <img
+    className={`avatar ${size}`}
+    src={source}
+    alt={name}
+    loading={priority ? 'eager' : undefined}
+    fetchpriority={priority ? 'high' : undefined}
+    decoding="async"
+    onLoad={() => setLoaded(true)}
+    onError={() => setFailed(true)}
+    style={{ visibility: loaded ? 'visible' : 'hidden' }}
+  />;
 }
-
 function IconButton({ children, label, className = '' }) {
  return <button className={`icon-button ${className}`} type="button" aria-label={label} title={label}>{children}</button>;
 }
@@ -1193,7 +1193,6 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
   </button>
   <div className="header-right">
     <div className="global-search">
-
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search people, circles and ideas" aria-label="Search Ofsocio"/>
       <kbd>Ctrl K</kbd>
     </div>
