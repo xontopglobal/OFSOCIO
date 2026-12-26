@@ -6,3 +6,5 @@ dist/
 .vercel/
 
 docs/FOUNDER_CONTACT.md
+
+.env.media-transfer

@@ -1,4 +1,4 @@
-import './design-system.css';
+﻿import './design-system.css';
 import React, { useEffect, useState } from 'react';
 import LiveProfileView from './LiveProfileView';
 import DiscoverView from './DiscoverView';
@@ -32,6 +32,7 @@ import './ofsocio-header-refresh.css';
 import './ofsocio-editorial-redesign.css';
 import './ofsocio-mobile-nav-final.css';
 import './ofsocio-premium-mobile-feed-refresh.css';
+import './ofsocio-moderate-card-refinement.css';
 import BusinessDashboard from './BusinessDashboard';
 import SecurityCentre from './SecurityCentre';
 import PersonalVerificationCard from './PersonalVerificationCard';
@@ -147,7 +148,7 @@ function IconButton({ children, label, className = '' }) {
  return <button className={`icon-button ${className}`} type="button" aria-label={label} title={label}>{children}</button>;
 }
 
-function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], onCreatePost, onCreateStory, onCreateReel, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken, storyViewer, setStoryViewer, onDeleteStory }) {
+function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = null, remoteStories = [], storiesLoading = false, storiesError = '', onRetryStories, onCreatePost, onCreateStory, onCreateReel, onToggleLike, userAvatar, userName, supabase, currentUser, onCommentAdded, accessToken, storyViewer, setStoryViewer, onDeleteStory }) {
  const [draft, setDraft] = useState('');
  const [audience, setAudience] = useState('public');
  const [expandedPostIds, setExpandedPostIds] = useState(() => new Set());
@@ -160,6 +161,7 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
  const [storyDeleteOpen, setStoryDeleteOpen] = useState(false);
  const [storyDeleteBusy, setStoryDeleteBusy] = useState(false);
  const [storyDeleteError, setStoryDeleteError] = useState('');
+ const [failedStoryMedia, setFailedStoryMedia] = useState(() => new Set());
  const [commentPost, setCommentPost] = useState(null);
  const [comments, setComments] = useState([]);
  const [commentDraft, setCommentDraft] = useState('');
@@ -312,8 +314,25 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
     </button>
   </div>
   <div className="story-members-row">
-
-
+         {storiesLoading && remoteStories.length === 0 && (
+           <div className="story-feed-state" role="status" aria-live="polite">
+             <strong>Loading Stories</strong>
+             <span>Checking for recent Stories from your community.</span>
+           </div>
+         )}
+         {storiesError && (
+           <div className="story-feed-state is-error" role="alert">
+             <strong>Stories could not be loaded.</strong>
+             <span>{storiesError}</span>
+             <button className="button outline small-button" type="button" onClick={() => onRetryStories?.()}>Try again</button>
+           </div>
+         )}
+         {!storiesLoading && !storiesError && remoteStories.length === 0 && (
+           <div className="story-feed-state" role="status">
+             <strong>No active Stories yet</strong>
+             <span>Published Stories from your community will appear here.</span>
+           </div>
+         )}
          {remoteStories.map(story => {
            const authorName =
              story.author?.display_name ||
@@ -321,6 +340,8 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
              'Ofsocio member';
 
            const mediaUrl = story.signed_url || '';
+           const mediaErrorKey = `${story.id}:${mediaUrl}`;
+           const mediaFailed = Boolean(story.media_url_error) || failedStoryMedia.has(mediaErrorKey);
 
            const mediaType = String(story.media_type || '').toLowerCase();
            const isVideo = mediaType.startsWith('video/');
@@ -330,15 +351,15 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
                className="story story-preview-card"
                key={story.id}
                type="button"
-               disabled={!mediaUrl}
+               disabled={!mediaUrl || mediaFailed}
                onClick={() => {
-                 if (mediaUrl) setStoryViewer(story);
+                 if (mediaUrl && !mediaFailed) setStoryViewer(story);
                }}
-               aria-label={`View story from ${authorName}`}
-               title={`View story from ${authorName}`}
+               aria-label={mediaFailed ? `Story from ${authorName} is unavailable` : `View story from ${authorName}`}
+               title={story.media_url_error || `View story from ${authorName}`}
              >
                <span className="story-preview-media">
-                 {mediaUrl && (
+                 {mediaUrl && !mediaFailed ? (
                    isVideo ? (
                      <video
                        src={mediaUrl}
@@ -347,15 +368,17 @@ function HomeView({ liked, setLiked, following, toggleFollowing, remotePosts = n
                        loop
                        playsInline
                        preload="metadata"
+                       onError={() => setFailedStoryMedia(current => new Set(current).add(mediaErrorKey))}
                      />
                    ) : (
                      <img
                        src={mediaUrl}
                        alt={`${authorName}'s published story`}
                        loading="lazy"
+                       onError={() => setFailedStoryMedia(current => new Set(current).add(mediaErrorKey))}
                      />
                    )
-                 )}
+                 ) : <span className="story-preview-unavailable" title={story.media_url_error || undefined}>{mediaFailed ? 'Story media is unavailable' : 'Preview unavailable'}</span>}
                </span>
 
                <span className="story-preview-avatar">
@@ -804,6 +827,8 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  const [remoteProfile, setRemoteProfile] = useState(null);
  const [remotePosts, setRemotePosts] = useState([]);
  const [remoteStories, setRemoteStories] = useState([]);
+ const [storiesLoading, setStoriesLoading] = useState(Boolean(supabase && currentUser?.id));
+ const [storiesError, setStoriesError] = useState('');
  const [storyViewer, setStoryViewer] = useState(null);
  const [storyRefreshKey, setStoryRefreshKey] = useState(0);
  const [membershipCatalog, setMembershipCatalog] = useState(null);
@@ -871,10 +896,14 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
 
  useEffect(() => {
  if (!supabase || !currentUser?.id) {
- setRemoteProfile(null); setRemotePosts([]);
+ setRemoteProfile(null); setRemotePosts([]); setRemoteStories([]);
+ setStoriesLoading(false); setStoriesError('');
  return undefined;
  }
  let active = true;
+ let storiesLoaded = false;
+ setStoriesLoading(true);
+ setStoriesError('');
  async function loadCore() {
  try {
  const profilePromise = (async () => {
@@ -903,7 +932,6 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  supabase.from('stories').select('id,user_id,media_path,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(40),
  ]);
 
- if (feedResult.error) throw feedResult.error;
  if (storyResult.error) throw storyResult.error;
  const authorIds = [...new Set([...(feedResult.data || []).map(post => post.author_id),...(storyResult.data || []).map(story => story.user_id)])];
  let authorProfiles = [];
@@ -927,6 +955,22 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  }
  authorMap.set(profile.id, {...profile, avatar_url: avatar, personal_verified: verifiedIds.has(profile.id) });
  }
+ const stories = await Promise.all((storyResult.data || []).map(async story => {
+ const { data: signed, error: signedError } = await supabase.storage.from('social-media').createSignedUrl(story.media_path, 3600);
+ return {
+  ...story,
+  signed_url: signed?.signedUrl || '',
+  media_url_error: signedError?.message || (!signed?.signedUrl ? 'Supabase did not return a secure Story media URL.' : ''),
+  author: authorMap.get(story.user_id) || {}
+ };
+ }));
+ if (active) {
+ setRemoteStories(stories);
+ setStoriesError('');
+ setStoriesLoading(false);
+ }
+ storiesLoaded = true;
+ if (feedResult.error) throw feedResult.error;
  const postIds = (feedResult.data || []).map(post => post.id);
  let reactionRows = [], commentRows = [];
  if (postIds.length) {
@@ -947,12 +991,15 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  }));
  return {...post, createdAt: post.created_at, mediaUrls, author: authorMap.get(post.author_id) || {}, likeCount: reactionRows.filter(row => row.post_id === post.id).length, replyCount: commentRows.filter(row => row.post_id === post.id).length, likedByMe: reactionRows.some(row => row.post_id === post.id && row.user_id === currentUser.id) };
  })));
- setRemoteStories(await Promise.all((storyResult.data || []).map(async story => {
- const { data: signed } = await supabase.storage.from('social-media').createSignedUrl(story.media_path, 3600);
- return {...story, signed_url: signed?.signedUrl || '', author: authorMap.get(story.user_id) || {} };
- })));
  setLiked(reactionRows.filter(row => row.user_id === currentUser.id).map(row => row.post_id));
- } catch (error) { if (active) setApiNotice(error.message || 'Could not load Ofsocio data.'); }
+ } catch (error) {
+  if (active) {
+   setApiNotice(error.message || 'Could not load Ofsocio data.');
+   if (!storiesLoaded) setStoriesError(error.message || 'Could not load published Stories.');
+  }
+ } finally {
+  if (active) setStoriesLoading(false);
+ }
  }
  loadCore();
  return () => { active = false; };
@@ -1238,7 +1285,7 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
  {!preview && apiNotice && <div className="member-toast" role="status" aria-live="polite">{apiNotice}</div>}
  <div className={`workspace workspace-${view}`}><main className="main-column" aria-label={titles[view]}>
  {(view === 'search' || search.trim()) ? <SearchResults term={search} supabase={supabase} currentUser={currentUser} onNotice={setApiNotice} onSearchChange={setSearch} onOpenPerson={person => openSearchPerson(person, search)} onOpenGroup={openSearchGroup} onOpenPost={openSearchPost}/> : <>
- {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} onCreatePost={accessToken && !preview ? createPost : undefined} onCreateStory={() => chooseContentType('story')} onCreateReel={() => chooseContentType('reel')} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined} storyViewer={storyViewer} setStoryViewer={setStoryViewer} onDeleteStory={preview ? undefined : deleteOwnStory}/>}
+ {view === 'home' && <HomeView liked={liked} setLiked={setLiked} following={following} toggleFollowing={toggleFollowing} remotePosts={remotePosts} remoteStories={remoteStories} storiesLoading={storiesLoading} storiesError={storiesError} onRetryStories={() => setStoryRefreshKey(key => key + 1)} onCreatePost={accessToken && !preview ? createPost : undefined} onCreateStory={() => chooseContentType('story')} onCreateReel={() => chooseContentType('reel')} onToggleLike={toggleReaction} userAvatar={remoteProfile?.avatar_url} userName={remoteProfile?.display_name} supabase={supabase} currentUser={currentUser} onCommentAdded={commentAdded} accessToken={accessToken && !preview ? accessToken : undefined} storyViewer={storyViewer} setStoryViewer={setStoryViewer} onDeleteStory={preview ? undefined : deleteOwnStory}/>}
  {view === 'discover' && <DiscoverView supabase={supabase} user={currentUser} onNotice={setApiNotice} initialSearch={discoverSearchSeed} onSearchSeedConsumed={setDiscoverSearchSeed}/>}
  {view === 'events' && <EventsLiveView supabase={supabase} user={currentUser} mode="events" onNotice={setApiNotice}/>}
  {view === 'live' && <EventsLiveView supabase={supabase} user={currentUser} mode="live" onNotice={setApiNotice}/>}
@@ -1300,3 +1347,4 @@ export default function SocialShell({ preview = false, onExit, accessToken, exit
     </div>
   </div>;
 }
+
