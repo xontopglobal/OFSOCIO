@@ -403,11 +403,9 @@ function App() {
             <div className="auth-welcome-brand">OFSOCIO</div>
 
             <div className="auth-avatar-group" aria-hidden="true">
-              <span className="auth-avatar avatar-one">A</span>
-              <span className="auth-avatar avatar-two">J</span>
-              <span className="auth-avatar avatar-three">M</span>
-              <span className="auth-avatar avatar-four">S</span>
-              <span className="auth-avatar avatar-five">D</span>
+              <span className="auth-avatar avatar-one" style={{ background: "#2563EB" }} title="Social">S</span>
+              <span className="auth-avatar avatar-two" style={{ background: "#0F9D8A" }} title="Business">B</span>
+              <span className="auth-avatar avatar-three" style={{ background: "#E69A22" }} title="Community">C</span>
             </div>
 
             <div className="auth-welcome-copy">
