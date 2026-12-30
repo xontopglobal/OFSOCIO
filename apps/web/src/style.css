@@ -1081,3 +1081,87 @@ body {
     height: 60px;
   }
 }
+
+
+/* Compact the desktop welcome panel and remove excessive vertical gaps */
+@media (min-width: 761px) {
+  .auth-welcome {
+    justify-content: flex-start;
+  }
+
+  .auth-avatar-group {
+    height: 72px;
+    margin: 72px auto 28px;
+  }
+
+  .auth-welcome-copy {
+    margin: 0 auto;
+  }
+
+  .auth-welcome-footer {
+    margin-top: auto;
+    padding-top: 28px;
+  }
+}
+
+/* Keep the mobile welcome panel compact and balanced */
+@media (max-width: 760px) {
+  .auth-welcome {
+    justify-content: flex-start;
+  }
+
+  .auth-avatar-group {
+    height: 70px;
+    margin: 10px auto 18px;
+  }
+
+  .auth-welcome-copy {
+    margin: 0 auto;
+  }
+}
+
+
+/* Final welcome-panel balance: distribute content instead of leaving a large gap */
+@media (min-width: 761px) {
+  .auth-welcome {
+    justify-content: flex-start;
+  }
+
+  .auth-welcome-brand {
+    flex: 0 0 auto;
+  }
+
+  .auth-avatar-group {
+    flex: 0 0 72px;
+    margin: auto auto 24px;
+  }
+
+  .auth-welcome-copy {
+    flex: 0 0 auto;
+    margin: 0 auto;
+  }
+
+  .auth-welcome-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding-top: 30px;
+  }
+}
+
+
+/* Refine desktop proportions: narrower blue welcome panel, roomier login panel */
+@media (min-width: 761px) {
+  .auth-layout {
+    grid-template-columns: 44% 56%;
+  }
+
+  .auth-welcome {
+    padding-left: 38px;
+    padding-right: 38px;
+  }
+
+  .auth-form-panel {
+    padding-left: 52px !important;
+    padding-right: 52px !important;
+  }
+}
