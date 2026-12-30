@@ -95,10 +95,11 @@ function App() {
 
   async function submit(e) {
     e.preventDefault();
-if (mode === 'Sign up' && password !== confirmPassword) {
-  setMessage('Passwords do not match.');
-  return;
-}
+
+    if (mode === 'Sign up' && password !== confirmPassword) {
+      setMessage('Passwords do not match.');
+      return;
+    }
 
     if (loading) return;
 
@@ -395,180 +396,221 @@ if (mode === 'Sign up' && password !== confirmPassword) {
 
   if (!session) {
     return (
-      <main className="auth">
-        <section className="card">
-          <div className="brand">OFSOCIO</div>
+      <main className="auth auth-split">
+        <section className="auth-layout">
 
-          <p className="muted">
-            Connect. Share. Discover. Grow.
-          </p>
+          <aside className="auth-welcome">
+            <div className="auth-welcome-brand">OFSOCIO</div>
 
-          <h1>{mode} to Ofsocio</h1>
+            <div className="auth-avatar-group" aria-hidden="true">
+              <span className="auth-avatar avatar-one">A</span>
+              <span className="auth-avatar avatar-two">J</span>
+              <span className="auth-avatar avatar-three">M</span>
+              <span className="auth-avatar avatar-four">S</span>
+              <span className="auth-avatar avatar-five">D</span>
+            </div>
 
-          <form onSubmit={submit}>
-            {mode === 'Sign up' && (
-              <div className="age-field">
-                <label htmlFor="ofsocio-date-of-birth">
-                  Date of birth
-                </label>
+            <div className="auth-welcome-copy">
+              <h2>Stay Connected.<br />Share Your World.</h2>
+              <p>
+                Discover people, build meaningful connections,
+                share experiences and grow together on OFSOCIO.
+              </p>
+            </div>
 
-                <input
-                  id="ofsocio-date-of-birth"
-                  type="date"
-                  value={dateOfBirth}
-                  max={latestEligibleDateOfBirth()}
-                  onChange={(e) =>
-                    setDateOfBirth(e.target.value)
-                  }
-                  autoComplete="bday"
-                  required
-                />
+            <div className="auth-welcome-footer">
+              Connect. Share. Discover. Grow.
+            </div>
+          </aside>
 
-                <p>
-                  Ofsocio accounts are for people aged 18 and
-                  above. Your date of birth is not shown on
-                  your public profile.
-                </p>
-              </div>
-            )}
+          <section className="card auth-form-panel">
+            <div className="auth-mobile-brand">OFSOCIO</div>
 
-{mode === 'Sign up' && (
-  <div className="policy-acceptance">
-    <h3>Review and accept our policies</h3>
+            <div className="auth-heading">
+              <span className="auth-eyebrow">WELCOME TO OFSOCIO</span>
+              <h1>{mode === 'Sign in' ? 'Welcome back!' : 'Create your account'}</h1>
+              <p>
+                {mode === 'Sign in'
+                  ? 'Sign in to continue your journey with us.'
+                  : 'Join our community and start connecting.'}
+              </p>
+            </div>
 
-    <label className="policy-item">
-      <input
-        type="checkbox"
-        checked={termsAccepted}
-        onChange={(e) => setTermsAccepted(e.target.checked)}
-        required
-      />
-      <span>
-        I agree to the{' '}
-        <a href="/legal/TERMS_OF_SERVICE.md" target="_blank" rel="noopener noreferrer">
-          Terms of Service
-        </a>.
-      </span>
-    </label>
+            <form onSubmit={submit}>
+              {mode === 'Sign up' && (
+                <>
+                  <div className="age-field">
+                    <label htmlFor="ofsocio-date-of-birth">
+                      Date of birth
+                    </label>
+                    <input
+                      id="ofsocio-date-of-birth"
+                      type="date"
+                      value={dateOfBirth}
+                      max={latestEligibleDateOfBirth()}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      autoComplete="bday"
+                      required
+                    />
+                    <p>
+                      OFSOCIO accounts are for people aged 18 and above.
+                      Your date of birth is not shown on your public profile.
+                    </p>
+                  </div>
 
-    <label className="policy-item">
-      <input
-        type="checkbox"
-        checked={privacyAccepted}
-        onChange={(e) => setPrivacyAccepted(e.target.checked)}
-        required
-      />
-      <span>
-        I have read and accept the{' '}
-        <a href="/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">
-          Privacy Policy
-        </a>.
-      </span>
-    </label>
+                  <div className="policy-acceptance">
+                    <h3>Review and accept our policies</h3>
 
-    <label className="policy-item">
-      <input
-        type="checkbox"
-        checked={communityAccepted}
-        onChange={(e) => setCommunityAccepted(e.target.checked)}
-        required
-      />
-      <span>
-        I agree to follow the{' '}
-        <a href="/legal/COMMUNITY_POLICY.md" target="_blank" rel="noopener noreferrer">
-          Community Policy
-        </a>.
-      </span>
-    </label>
-  </div>
-)}
+                    <label className="policy-item">
+                      <input
+                        type="checkbox"
+                        checked={termsAccepted}
+                        onChange={(e) => setTermsAccepted(e.target.checked)}
+                        required
+                      />
+                      <span>
+                        I agree to the{' '}
+                        <a href="/legal/TERMS_OF_SERVICE.md" target="_blank" rel="noopener noreferrer">
+                          Terms of Service
+                        </a>.
+                      </span>
+                    </label>
 
+                    <label className="policy-item">
+                      <input
+                        type="checkbox"
+                        checked={privacyAccepted}
+                        onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                        required
+                      />
+                      <span>
+                        I have read and accept the{' '}
+                        <a href="/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">
+                          Privacy Policy
+                        </a>.
+                      </span>
+                    </label>
 
-            <input
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
+                    <label className="policy-item">
+                      <input
+                        type="checkbox"
+                        checked={communityAccepted}
+                        onChange={(e) => setCommunityAccepted(e.target.checked)}
+                        required
+                      />
+                      <span>
+                        I agree to follow the{' '}
+                        <a href="/legal/COMMUNITY_POLICY.md" target="_blank" rel="noopener noreferrer">
+                          Community Policy
+                        </a>.
+                      </span>
+                    </label>
+                  </div>
+                </>
+              )}
 
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={
-                mode === 'Sign up'
-                  ? 'new-password'
-                  : 'current-password'
-              }
-              minLength={8}
-              required
-            />
+              <label className="auth-field-label" htmlFor="ofsocio-email">
+                Email address
+              </label>
+              <input
+                id="ofsocio-email"
+                type="email"
+                placeholder="Enter your email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
 
-            {mode === 'Sign up' && (
-  <input
-    type="password"
-    placeholder="Confirm password"
-    value={confirmPassword}
-    onChange={(e) => setConfirmPassword(e.target.value)}
-    autoComplete="new-password"
-    minLength={8}
-    required
-  />
-)}
+              <label className="auth-field-label" htmlFor="ofsocio-password">
+                Password
+              </label>
+              <input
+                id="ofsocio-password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === 'Sign up' ? 'new-password' : 'current-password'}
+                minLength={8}
+                required
+              />
 
-            <button type="submit" disabled={loading}>
-              {loading ? 'Please wait...' : mode}
-            </button>
-          </form>
+              {mode === 'Sign up' && (
+                <>
+                  <label className="auth-field-label" htmlFor="ofsocio-confirm-password">
+                    Confirm password
+                  </label>
+                  <input
+                    id="ofsocio-confirm-password"
+                    type="password"
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                  />
+                </>
+              )}
 
+              {mode === 'Sign in' && (
+                <div className="auth-forgot-row">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={reset}
+                    disabled={loading}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
 
-          {mode === 'Sign in' && (
+              <button type="submit" className="auth-submit" disabled={loading}>
+                {loading ? 'Please wait...' : mode === 'Sign in' ? 'Sign In' : 'Create Account'}
+              </button>
+            </form>
+
+            <div className="auth-divider"><span>OR</span></div>
+
             <button
               type="button"
-              className="text-button"
-              onClick={reset}
+              className="auth-google-button"
+              onClick={googleSignIn}
               disabled={loading}
             >
-              Forgot password?
+              <span className="auth-google-mark" aria-hidden="true">G</span>
+              {mode === 'Sign up' ? 'Sign up with Google' : 'Continue with Google'}
             </button>
-          )}
 
-          <button
-            type="button"
-            className="text-button"
-            onClick={switchMode}
-            disabled={loading}
-          >
-            {mode === 'Sign in'
-              ? 'Create an account'
-              : 'Already registered? Sign in'}
-          </button>
+            <p className="auth-switch">
+              {mode === 'Sign in'
+                ? "Don't have an account?"
+                : 'Already have an account?'}
+              {' '}
+              <button
+                type="button"
+                className="text-button"
+                onClick={switchMode}
+                disabled={loading}
+              >
+                {mode === 'Sign in' ? 'Create an account' : 'Sign in'}
+              </button>
+            </p>
 
+            <p className="status" role="status" aria-live="polite">
+              {message}
+            </p>
 
-          <button
-            type="button"
-            className="text-button"
-            onClick={googleSignIn}
-            disabled={loading}
-          >
-            {mode === 'Sign up'
-              ? 'Sign up with Google'
-              : 'Continue with Google'}
-          </button>
-
-          <p className="status" role="status" aria-live="polite">
-            {message}
-          </p>
-
-          <p className="small">
-            Ofsocio account authentication.
-          </p>
+            <p className="small auth-security-note">
+              Secure authentication powered by OFSOCIO.
+            </p>
+          </section>
         </section>
       </main>
     );
+
   }
 
   return (
