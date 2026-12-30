@@ -1165,3 +1165,7 @@ body {
     padding-right: 52px !important;
   }
 }
+/* Remove duplicate welcome heading */
+.auth-form-panel .auth-eyebrow {
+  display: none !important;
+}
